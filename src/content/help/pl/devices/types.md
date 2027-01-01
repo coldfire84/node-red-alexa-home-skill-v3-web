@@ -2,7 +2,7 @@
 title: "Typy urządzeń i co obsługuje każdy asystent"
 summary: Wybierz właściwy typ i interfejsy i zobacz, co robią z nimi Alexa i Google.
 order: 1
-source: 6
+source: 7
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -26,8 +26,8 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Urządzenie multimedialne | Tak | Tak | Telewizory, odtwarzacze multimedialne, amplitunery |
 | Głośnik | Tak | Tak | Wzmacniacze i głośniki |
 | Czujnik otwarcia | Tak | Tak | Drzwi i okna |
-| Czujnik ruchu | Tak | Nie | Czujki ruchu |
-| Czujnik temperatury / wilgotności | Tak | Nie | Temperatura i wilgotność w pomieszczeniu lub na zewnątrz |
+| Czujnik ruchu | Tak | Tak | Czujki ruchu |
+| Czujnik temperatury / wilgotności | Tak | Tak | Temperatura i wilgotność w pomieszczeniu lub na zewnątrz |
 | Zaawansowane/ inne | Tak | Nie | Wszystko inne (tylko Alexa) |
 
 ## Interfejsy {#interfaces}
@@ -42,16 +42,16 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Zakres | „Open Kitchen Blind”, „Set the fan speed to 3” | Tak | Rolety, wentylatory i termostaty |
 | Termostat | „Set Thermostat to 21 degrees” | Tak | Tak |
 | Zamek | „Lock Front Door” | Tak | Tak, z opcjonalnym kodem PIN |
-| Scena | „Turn on Movie Night” | Tak | Tak |
+| Scena | „Turn on Movie Night” | Włączanie, a po ustawieniu też wyłączanie | Włączanie, a po ustawieniu też wyłączanie |
 | Wejście | „Change the input to HDMI 1 on AV Receiver” | Tak | Tak |
 | Kanał | „Change channel to 101 on Lounge TV” | Tak | Według numeru |
 | Odtwarzanie | „Pause Kitchen TV” | Tak | Pauza, wznowienie, stop, następny, poprzedni |
 | Głośnik | „Set the volume on AV Receiver to 50” | Tak | Głośność i wyciszenie |
-| Głośnik (prosty) | „Turn up the volume on AV Receiver” | Tak | Nie |
+| Głośnik (prosty) | „Turn up the volume on AV Receiver” | Tak | Głośniej i ciszej, wyciszenie |
 | Czujnik otwarcia | „Is Kitchen Window open?” | Tak | Tak |
-| Czujnik ruchu | Uruchamia rutynę Alexy | Tak | Nie |
-| Czujnik temperatury | „What is the temperature in the Lounge?” | Tak | Nie |
-| Czujnik wilgotności | Wyświetlany przy urządzeniu; Alexa nie podaje dla niego żadnych poleceń głosowych | Tak | Tylko termostaty |
+| Czujnik ruchu | Uruchamia rutynę Alexy | Tak | Wyświetlany w aplikacji Google Home |
+| Czujnik temperatury | „What is the temperature in the Lounge?” | Tak | Tak |
+| Czujnik wilgotności | Wyświetlany przy urządzeniu; Alexa nie podaje dla niego żadnych poleceń głosowych | Tak | Tak |
 
 Wersja 0.5.0 węzłów Node-RED przekazuje do Twojego przepływu każde polecenie z tej tabeli, niezależnie od tego, który asystent je wysyła. Co dociera, zobaczysz w [wiadomościach dla każdego interfejsu](/help/reference/messages). Nazwy wejść są w sekcji [Telewizory i amplitunery](/help/recipes/locks-scenes-media#inputs).
 
@@ -61,8 +61,11 @@ Wersja 0.5.0 węzłów Node-RED przekazuje do Twojego przepływu każde poleceni
 - **Zakres** wynosi od 0 (zamknięte) do 100 (otwarte) dla rolet i od 0 do 10 dla innych urządzeń, z poziomami niski (1), średni (5) i wysoki (10).
 - **Pokaż jako zasłonę w Google Home** (typ Roleta wewnętrzna) wysyła roletę do Google jako zasłonę, która przyjmuje te same polecenia. Alexa nadal otrzymuje roletę.
 - **Temperatura barwowa** wymaga zakresu w pełnych kelwinach, od 1000 do 10000. Nazwane odcienie Alexy obejmują od 2200 (ciepła biel) do 7000 (zimna biel).
-- **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa podgłaśnia go lub ścisza krokami.
-- **Czujniki** nie przyjmują poleceń. Włącz Raportuj stan i wysyłaj ich stan ze swojego przepływu.
+- **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa i Google podgłaśniają go lub ściszają krokami.
+- **Można wyłączyć** (dla typu Aktywność/ scena) pozwala poprosić Alexę lub Google o wyłączenie sceny. Zobacz [wyłączanie sceny](/help/recipes/locks-scenes-media#scene-off).
+- **Głośnik (prosty)** z Google oraz **Można wyłączyć** wymagają węzłów Node-RED w wersji 0.5.0. Są dostępne, gdy usługa zobaczy na Twoim koncie bridge'a z tą wersją i żadnego starszego.
+- **Czujniki** nie przyjmują poleceń. Włącz Raportuj stan i wysyłaj ich stan ze swojego przepływu. Google pokazuje czujnik, gdy usługa wyśle do Google listę Twoich urządzeń, a jego odczyt, gdy Twój przepływ jakiś zgłosi.
+- Zakres temperatur termostatu też jest wysyłany do Google, więc Google proponuje tylko temperatury z tego zakresu.
 - **Wilgotność** można dodać do czujnika temperatury lub termostatu. Wymaga węzłów Node-RED w wersji 0.6.0, które wysyłają `humidity` do usługi.
 - Funkcje Alexy różnią się w zależności od kraju i języka. Amazon wymienia je na [liście interfejsów](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
@@ -85,8 +88,8 @@ Amazon i Google mają własną nazwę dla każdego interfejsu. Używaj tych nazw
 | Kanał | `Alexa.ChannelController` | `Channel` |
 | Odtwarzanie | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Głośnik | `Alexa.Speaker` | `Volume` |
-| Głośnik (prosty) | `Alexa.StepSpeaker` | brak |
+| Głośnik (prosty) | `Alexa.StepSpeaker` | `Volume` (jednokierunkowo, bez poziomu głośności) |
 | Czujnik otwarcia | `Alexa.ContactSensor` | `OpenClose` |
-| Czujnik ruchu | `Alexa.MotionSensor` | brak |
-| Czujnik temperatury | `Alexa.TemperatureSensor` | brak |
-| Czujnik wilgotności | `Alexa.HumiditySensor` | `TemperatureSetting` (wilgotność w pomieszczeniu, termostaty) |
+| Czujnik ruchu | `Alexa.MotionSensor` | `OccupancySensing` |
+| Czujnik temperatury | `Alexa.TemperatureSensor` | `TemperatureSetting` (temperatura w pomieszczeniu) |
+| Czujnik wilgotności | `Alexa.HumiditySensor` | `HumiditySetting` (czujniki), `TemperatureSetting` (termostaty) |

@@ -2,7 +2,7 @@
 title: Messaggi per ogni interfaccia
 summary: Cosa contengono msg.command e msg.payload per ogni comando.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ I messaggi di Alexa contengono anche `msg.extraInfo`, che di solito è vuoto. I 
 | Riproduzione | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | uguale a msg.command | Entrambi |
 | Altoparlante | `SetVolume` | da 0 a 100 | Entrambi |
 | Altoparlante | `AdjustVolume` | una variazione, ad esempio 10 o -10; da Google, un numero di passi | Entrambi |
-| Altoparlante (base) | `AdjustVolume` | un numero di passi, ad esempio 10 o -10 | Alexa |
+| Altoparlante (base) | `AdjustVolume` | un numero di passi, ad esempio 10 o -10 | Entrambi |
 | Altoparlante | `SetMute` | `"ON"`, `"OFF"` | Entrambi |
-| Altoparlante (base) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Altoparlante (base) | `SetMute` | `"ON"`, `"OFF"` | Entrambi |
 
 Le temperature del termostato arrivano nella scala del dispositivo, da entrambi, e i comandi contengono anche `msg.temperatureScale`: `CELSIUS` o `FAHRENHEIT`. Una richiesta nell'altra scala viene prima convertita. Un termostato in Fahrenheit usato con Google richiede la versione 0.6.0 dei nodi Node-RED perché la scala indicata sia quella giusta.
 
 - `ON` arriva solo da Google. Chiede al termostato di tornare alla modalità che aveva prima di essere spento. Il nodo di stato non accetta `ON` come stato: riporta il tuo impianto alla sua ultima modalità e segnala quella modalità, ad esempio `HEAT`. Consulta [termostati](/help/recipes/thermostats#on).
 - Google invia Riproduzione come `Play`, `Pause`, `Stop`, `Next` e `Previous`.
 - Google cambia canale per numero. Alexa dà anche il nome di un canale.
-- I nodi passano `Deactivate` quando Alexa o Google lo inviano. Questo servizio configura le scene come scene che non si possono spegnere, quindi di norma non arriva.
+- `Deactivate` arriva per le scene impostate su **Si può spegnere**. Consulta [spegnere una scena](/help/recipes/locks-scenes-media#scene-off).
 - La richiesta di Google di tornare all'ultimo canale (`returnChannel`) non è supportata: viene risposto con un errore.
 - A un comando che i nodi non supportano viene risposto subito con un errore, e il nodo mostra un avviso che lo nomina.
 

@@ -2,7 +2,7 @@
 title: Meddelanden för varje gränssnitt
 summary: Vad msg.command och msg.payload innehåller för varje kommando.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Meddelanden från Alexa har också `msg.extraInfo`, som oftast är tomt. Meddela
 | Uppspelning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | samma som msg.command | Båda |
 | Högtalare | `SetVolume` | 0 till 100 | Båda |
 | Högtalare | `AdjustVolume` | en ändring, till exempel 10 eller -10; från Google ett antal steg | Båda |
-| Högtalare (enkel) | `AdjustVolume` | ett antal steg, till exempel 10 eller -10 | Alexa |
+| Högtalare (enkel) | `AdjustVolume` | ett antal steg, till exempel 10 eller -10 | Båda |
 | Högtalare | `SetMute` | `"ON"`, `"OFF"` | Båda |
-| Högtalare (enkel) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Högtalare (enkel) | `SetMute` | `"ON"`, `"OFF"` | Båda |
 
 Termostattemperaturer kommer fram i enhetens egen skala, från båda, och kommandona har också `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT`. En begäran i den andra skalan räknas först om. En Fahrenheit-termostat som används med Google kräver version 0.6.0 av Node-RED-noderna för rätt märkning.
 
 - `ON` kommer bara från Google. Det ber termostaten att gå tillbaka till det läge den hade innan den stängdes av. Statusnoden accepterar inte `ON` som status: ställ tillbaka din värme till dess senaste läge och rapportera det läget, till exempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
 - Google skickar Uppspelning som `Play`, `Pause`, `Stop`, `Next` och `Previous`.
 - Google byter kanal efter nummer. Alexa ger också kanalens namn.
-- Noderna skickar vidare `Deactivate` när Alexa eller Google skickar det. Den här tjänsten skapar scener som inte går att stänga av, så det kommer normalt inte.
+- `Deactivate` kommer för scener som är inställda på **Kan stängas av**. Se [stänga av en scen](/help/recipes/locks-scenes-media#scene-off).
 - Googles begäran om att gå tillbaka till förra kanalen (`returnChannel`) stöds inte: den besvaras som misslyckad.
 - Ett kommando som noderna inte stöder besvaras direkt som misslyckat, och noden visar en varning som nämner det.
 

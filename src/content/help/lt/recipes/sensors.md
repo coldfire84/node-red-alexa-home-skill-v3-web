@@ -1,13 +1,12 @@
 ---
 title: "Jutikliai: temperatūra, drėgmė, judesys ir kontaktas"
-summary: Siųskite jutiklių rodmenis į Alexa, kad galėtumėte jų paklausti arba paleisti Alexa rutinas.
+summary: Siųskite jutiklių rodmenis į Alexa ir Google, kad galėtumėte jų paklausti arba paleisti Alexa rutinas.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Įrenginių tipai:** Temperatūros / drėgmės jutiklis, Judesio jutiklis, Kontaktinis jutiklis, kiekvienas su to paties pavadinimo sąsaja. Temperatūros jutikliui, kuris matuoja ir drėgmę, pridėkite sąsają **Drėgmė**. Kiekvienam įjunkite **Pranešti būseną**. Google šių jutiklių negauna.
-
+**Įrenginių tipai:** Temperatūros / drėgmės jutiklis, Judesio jutiklis, Kontaktinis jutiklis, kiekvienas su to paties pavadinimo sąsaja. Temperatūros jutikliui, kuris matuoja ir drėgmę, pridėkite sąsają **Drėgmė**. Kiekvienam įjunkite **Pranešti būseną**.
 Jutikliai komandų nepriima: jūsų srautas siunčia jų rodmenis būsenos mazgui.
 
 ## Ką galite pasakyti {#say}
@@ -20,6 +19,16 @@ Jutikliai komandų nepriima: jūsų srautas siunčia jų rodmenis būsenos mazgu
 Amazon nenurodo jokių balso užklausų drėgmei: Alexa gauna rodmenį, o Alexa programėlė rodo jį su įrenginiu.
 
 Judesio ar kontaktinis jutiklis taip pat gali paleisti Alexa rutiną: Alexa programėlėje sukurkite rutiną ir, nustatydami, kas ją paleidžia, skiltyje **Smart Home** pasirinkite jutiklį.
+
+## Google Home programėlėje {#google}
+
+Google rodo temperatūros, drėgmės, judesio ir kontaktinius jutiklius Google Home programėlėje su jų rodmenimis. Judesio jutiklis rodo, ar patalpa užimta.
+
+```say
+"Hey Google, what is the temperature in the lounge?"
+```
+
+Naujas jutiklis rodmenį rodo tik tada, kai jūsų srautas jį atsiunčia. Iki tol Google jį rodo kaip neparengtą.
 
 ## Srautas {#flow}
 

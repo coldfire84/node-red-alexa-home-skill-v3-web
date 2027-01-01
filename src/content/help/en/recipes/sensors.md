@@ -1,12 +1,12 @@
 ---
 title: "Sensors: temperature, humidity, motion and contact"
-summary: Send sensor readings to Alexa, to ask for them or to start Alexa routines.
+summary: Send sensor readings to Alexa and Google, to ask for them or to start Alexa routines.
 order: 6
-revision: 3
+revision: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Device types:** Temperature / humidity sensor, Motion sensor, Contact sensor, each with the interface of the same name. Add the **Humidity** interface to a temperature sensor that also reads humidity. Turn on **Report state** for each. Google does not get these sensors.
+**Device types:** Temperature / humidity sensor, Motion sensor, Contact sensor, each with the interface of the same name. Add the **Humidity** interface to a temperature sensor that also reads humidity. Turn on **Report state** for each.
 
 Sensors take no commands: your flow sends their readings to a state node.
 
@@ -20,6 +20,16 @@ Sensors take no commands: your flow sends their readings to a state node.
 Amazon lists no voice request for humidity: Alexa gets the reading, and the Alexa app shows it with the device.
 
 A motion or contact sensor can also start an Alexa routine: in the Alexa app, create a routine and choose the sensor under **Smart Home** when you set what starts it.
+
+## In Google Home {#google}
+
+Google shows temperature, humidity, motion and contact sensors in the Google Home app, with their readings. A motion sensor shows as occupied or not.
+
+```say
+"Hey Google, what is the temperature in the lounge?"
+```
+
+A new sensor shows a reading only after your flow has sent one. Until then Google shows it as not ready.
 
 ## The flow {#flow}
 

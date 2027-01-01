@@ -2,7 +2,7 @@
 title: "Wiadomości dla każdego interfejsu"
 summary: Co zawierają msg.command i msg.payload dla każdego polecenia.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Wiadomości od Alexy mają też `msg.extraInfo`, które zwykle jest puste. Wiado
 | Odtwarzanie | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | to samo co msg.command | Oba |
 | Głośnik | `SetVolume` | od 0 do 100 | Oba |
 | Głośnik | `AdjustVolume` | zmiana, np. 10 lub -10; od Google liczba kroków | Oba |
-| Głośnik (prosty) | `AdjustVolume` | liczba kroków, np. 10 lub -10 | Alexa |
+| Głośnik (prosty) | `AdjustVolume` | liczba kroków, np. 10 lub -10 | Oba |
 | Głośnik | `SetMute` | `"ON"`, `"OFF"` | Oba |
-| Głośnik (prosty) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Głośnik (prosty) | `SetMute` | `"ON"`, `"OFF"` | Oba |
 
 Temperatury termostatu przychodzą w skali urządzenia, od obu, a polecenia mają też `msg.temperatureScale`: `CELSIUS` lub `FAHRENHEIT`. Żądanie w drugiej skali jest najpierw przeliczane. Termostat w stopniach Fahrenheita używany z Google wymaga węzłów Node-RED w wersji 0.6.0, aby oznaczenie skali było właściwe.
 
 - `ON` przychodzi tylko od Google. Prosi termostat o powrót do trybu, który miał przed wyłączeniem. Węzeł stanu nie przyjmuje `ON` jako stanu: przełącz ogrzewanie z powrotem na ostatni tryb i zgłoś ten tryb, np. `HEAT`. Zobacz [termostaty](/help/recipes/thermostats#on).
 - Z Google Odtwarzanie przychodzi jako `Play`, `Pause`, `Stop`, `Next` i `Previous`.
 - Google zmienia kanały według numeru. Alexa podaje też nazwę kanału.
-- Węzły przekazują `Deactivate`, gdy Alexa lub Google je wyśle. Ta usługa konfiguruje sceny jako takie, których nie da się wyłączyć, więc zwykle ono nie przychodzi.
+- `Deactivate` przychodzi dla scen z ustawieniem **Można wyłączyć**. Zobacz [wyłączanie sceny](/help/recipes/locks-scenes-media#scene-off).
 - Żądanie Google, aby wrócić do ostatniego kanału (`returnChannel`), nie jest obsługiwane: odpowiedzią jest niepowodzenie.
 - Na polecenie, którego węzły nie obsługują, od razu odpowiadają one niepowodzeniem, a węzeł pokazuje ostrzeżenie z jego nazwą.
 

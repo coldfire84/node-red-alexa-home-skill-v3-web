@@ -2,7 +2,7 @@
 title: Tipi di dispositivo e cosa supporta ogni assistente
 summary: Scegli il tipo e le interfacce giuste, e scopri cosa ne fanno Alexa e Google.
 order: 1
-source: 6
+source: 7
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -26,8 +26,8 @@ Alexa riceve tutte le interfacce. Google riceve le interfacce che hanno una funz
 | Dispositivo multimediale | Sì | Sì | TV, lettori multimediali, sintoamplificatori |
 | Altoparlante | Sì | Sì | Amplificatori e altoparlanti |
 | Sensore di contatto | Sì | Sì | Porte e finestre |
-| Sensore di movimento | Sì | No | Rilevatori di movimento |
-| Sensore di temperatura/umidità | Sì | No | Temperatura e umidità interna o esterna |
+| Sensore di movimento | Sì | Sì | Rilevatori di movimento |
+| Sensore di temperatura/umidità | Sì | Sì | Temperatura e umidità interna o esterna |
 | Avanzato/ altro | Sì | No | Tutto il resto (solo Alexa) |
 
 ## Interfacce {#interfaces}
@@ -42,16 +42,16 @@ Alexa riceve tutte le interfacce. Google riceve le interfacce che hanno una funz
 | Intervallo | "Apri Tapparella cucina", "Imposta la velocità del ventilatore a 3" | Sì | Tende, ventilatori e termostati |
 | Termostato | "Imposta Termostato a 21 gradi" | Sì | Sì |
 | Serratura | "Chiudi a chiave Porta d'ingresso" | Sì | Sì, con un PIN facoltativo |
-| Scena | "Attiva Serata film" | Sì | Sì |
+| Scena | "Attiva Serata film" | Attivare, e spegnere se l'opzione è attiva | Attivare, e spegnere se l'opzione è attiva |
 | Ingresso | "Cambia l'ingresso di Sintoamplificatore su HDMI 1" | Sì | Sì |
 | Canale | "Metti il canale 101 su TV soggiorno" | Sì | Per numero |
 | Riproduzione | "Metti in pausa TV cucina" | Sì | Pausa, riprendi, stop, successivo, precedente |
 | Altoparlante | "Imposta il volume di Sintoamplificatore a 50" | Sì | Volume e disattivazione dell'audio |
-| Altoparlante (base) | "Alza il volume di Sintoamplificatore" | Sì | No |
+| Altoparlante (base) | "Alza il volume di Sintoamplificatore" | Sì | Alzare e abbassare il volume, disattivare l'audio |
 | Sensore di contatto | "Finestra cucina è aperta?" | Sì | Sì |
-| Sensore di movimento | Avvia una routine di Alexa | Sì | No |
-| Sensore di temperatura | "Che temperatura c'è in soggiorno?" | Sì | No |
-| Sensore di umidità | Mostrato insieme al dispositivo; Alexa non elenca richieste vocali per questo sensore | Sì | Solo termostati |
+| Sensore di movimento | Avvia una routine di Alexa | Sì | Mostrato nell'app Google Home |
+| Sensore di temperatura | "Che temperatura c'è in soggiorno?" | Sì | Sì |
+| Sensore di umidità | Mostrato insieme al dispositivo; Alexa non elenca richieste vocali per questo sensore | Sì | Sì |
 
 La versione 0.5.0 dei nodi Node-RED passa al tuo flow ogni comando di questa tabella, da qualunque assistente arrivi. Consulta i [messaggi per ogni interfaccia](/help/reference/messages) per sapere cosa arriva. I nomi degli ingressi sono in [TV e sintoamplificatori](/help/recipes/locks-scenes-media#inputs).
 
@@ -60,8 +60,11 @@ La versione 0.5.0 dei nodi Node-RED passa al tuo flow ogni comando di questa tab
 - I **termostati** hanno una sola temperatura desiderata. I termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati. Hanno bisogno della modalità Riscaldamento o Raffreddamento (Alexa ne richiede una). Le temperature arrivano al tuo flusso nella scala del dispositivo, sia da Alexa sia da Google. Un termostato in Fahrenheit usato con Google richiede la versione 0.6.0 dei nodi Node-RED.
 - L'**intervallo** va da 0 (chiuso) a 100 (aperto) per le tende, e da 0 a 10 per gli altri dispositivi, con basso (1), medio (5) e alto (10).
 - La **temperatura colore** ha bisogno di un intervallo in kelvin interi da 1000 a 10000. Le tonalità con nome di Alexa vanno da 2200 (bianco caldo) a 7000 (bianco freddo).
-- **Altoparlante (base)** non può essere impostato su un volume. Alexa lo alza o lo abbassa a passi.
-- I **sensori** non ricevono comandi. Attiva Segnala stato e invia il loro stato dal tuo flow.
+- **Altoparlante (base)** non può essere impostato su un volume. Alexa e Google lo alzano o lo abbassano a passi.
+- **Si può spegnere** (per Attività/ scena) ti permette di dire "spegni" a una scena. Consulta [spegnere una scena](/help/recipes/locks-scenes-media#scene-off).
+- **Altoparlante (base)** con Google, e **Si può spegnere**, richiedono la versione 0.5.0 dei nodi Node-RED. Sono disponibili quando il servizio ha visto sul tuo account un bridge con quella versione, e nessuno più vecchio.
+- I **sensori** non ricevono comandi. Attiva Segnala stato e invia il loro stato dal tuo flow. Google mostra un sensore quando il servizio gli ha inviato l'elenco dei tuoi dispositivi, e la sua lettura quando il tuo flow ne ha segnalata una.
+- L'intervallo di temperatura di un termostato viene inviato anche a Google, quindi Google offre solo temperature al suo interno.
 - **Umidità** si può aggiungere a un sensore di temperatura o a un termostato. Richiede la versione 0.6.0 dei nodi Node-RED, che inviano `humidity` al servizio.
 - **Mostra come tenda in Google Home** (per Tenda interna) invia la tenda a Google come tenda a scorrimento, che accetta gli stessi comandi. Alexa continua a ricevere una tenda interna.
 - Le funzioni di Alexa variano per paese e lingua. Amazon le elenca nel suo [elenco delle interfacce](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
@@ -85,8 +88,8 @@ Amazon e Google hanno ciascuno un proprio nome per ogni interfaccia. Usa questi 
 | Canale | `Alexa.ChannelController` | `Channel` |
 | Riproduzione | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Altoparlante | `Alexa.Speaker` | `Volume` |
-| Altoparlante (base) | `Alexa.StepSpeaker` | nessuno |
+| Altoparlante (base) | `Alexa.StepSpeaker` | `Volume` (in un solo senso, senza livello del volume) |
 | Sensore di contatto | `Alexa.ContactSensor` | `OpenClose` |
-| Sensore di movimento | `Alexa.MotionSensor` | nessuno |
-| Sensore di temperatura | `Alexa.TemperatureSensor` | nessuno |
-| Sensore di umidità | `Alexa.HumiditySensor` | `TemperatureSetting` (umidità della stanza, termostati) |
+| Sensore di movimento | `Alexa.MotionSensor` | `OccupancySensing` |
+| Sensore di temperatura | `Alexa.TemperatureSensor` | `TemperatureSetting` (temperatura della stanza) |
+| Sensore di umidità | `Alexa.HumiditySensor` | `HumiditySetting` (sensori), `TemperatureSetting` (termostati) |

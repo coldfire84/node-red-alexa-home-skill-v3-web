@@ -2,7 +2,7 @@
 title: Schlösser, Szenen und Medien
 summary: Verriegeln und entriegeln, Szenen starten und Fernseher und Receiver steuern.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Der Befehl ist `Activate` mit `msg.payload` `"ON"`. Szenen haben keinen Status: Ein Status-Node ignoriert sie.
+
+### Eine Szene ausschalten {#scene-off}
+
+Setzen Sie bei Aktivität/Szene das Häkchen bei **Kann ausgeschaltet werden**. Dann kann man Alexa oder Google sagen, dass die Szene ausgeschaltet werden soll. Ihr Flow erhält dann `Deactivate` mit `msg.payload` `"OFF"`. Ihr Flow entscheidet, was Ausschalten bedeutet, etwa das Licht wieder so einzustellen, wie es war. Dafür ist Version 0.5.0 der Node-RED-Nodes nötig.
 
 ## Schlösser {#locks}
 
@@ -39,7 +43,7 @@ Google braucht für Schlösser eine PIN: siehe [Räume und PIN-Codes](/help/devi
 
 Eingang, Kanal, Lautstärke und Stummschaltung funktionieren mit Alexa und Google. Google wechselt Kanäle nach Nummer. Wiedergabe funktioniert nur mit Alexa.
 
-Lautsprecher (einfach) hat kein `SetVolume`. Alexa macht ihn in Stufen lauter oder leiser.
+Lautsprecher (einfach) hat kein `SetVolume`. Alexa und Google machen ihn in Stufen lauter oder leiser. Google schaltet ihn auch stumm, mit Version 0.5.0 der Node-RED-Nodes.
 
 ### Eingänge {#inputs}
 

@@ -2,7 +2,7 @@
 title: Katras saskarnes ziņojumi
 summary: Ko katrai komandai satur msg.command un msg.payload.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojum
 | Atskaņošana | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats, kas msg.command | Abi |
 | Skaļrunis | `SetVolume` | no 0 līdz 100 | Abi |
 | Skaļrunis | `AdjustVolume` | izmaiņa, piemēram, 10 vai -10; no Google soļu skaits | Abi |
-| Skaļrunis (vienkāršs) | `AdjustVolume` | soļu skaits, piemēram, 10 vai -10 | Alexa |
+| Skaļrunis (vienkāršs) | `AdjustVolume` | soļu skaits, piemēram, 10 vai -10 | Abi |
 | Skaļrunis | `SetMute` | `"ON"`, `"OFF"` | Abi |
-| Skaļrunis (vienkāršs) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Skaļrunis (vienkāršs) | `SetMute` | `"ON"`, `"OFF"` | Abi |
 
 Termostata temperatūras no abiem pienāk pašas ierīces skalā, un komandās ir arī `msg.temperatureScale`: `CELSIUS` vai `FAHRENHEIT`. Pieprasījums otrā skalā vispirms tiek pārrēķināts. Fārenheita termostatam, ko izmanto ar Google, pareizam apzīmējumam vajadzīga Node-RED mezglu versija 0.6.0.
 
 - `ON` nāk tikai no Google. Tā lūdz termostatam atgriezties režīmā, kāds tam bija pirms izslēgšanas. Stāvokļa mezgls nepieņem `ON` kā stāvokli: pārslēdziet apkuri atpakaļ uz tās pēdējo režīmu un ziņojiet šo režīmu, piemēram, `HEAT`. Skatiet [termostati](/help/recipes/thermostats#on).
 - No Google Atskaņošana pienāk kā `Play`, `Pause`, `Stop`, `Next` un `Previous`.
 - Google pārslēdz kanālus pēc numura. Alexa sniedz arī kanāla nosaukumu.
-- Mezgli nodod `Deactivate`, kad to sūta Alexa vai Google. Šis pakalpojums iestata ainas kā tādas, kuras nevar izslēgt, tāpēc tā parasti nepienāk.
+- `Deactivate` pienāk ainām, kurām iestatīts **Var izslēgt**. Skatiet [ainas izslēgšana](/help/recipes/locks-scenes-media#scene-off).
 - Google pieprasījums atgriezties iepriekšējā kanālā (`returnChannel`) netiek atbalstīts: uz to tiek atbildēts kā uz neizdevušos.
 - Uz komandu, ko mezgli neatbalsta, uzreiz tiek atbildēts kā uz neizdevušos, un mezgls rāda brīdinājumu, kurā tā nosaukta.
 

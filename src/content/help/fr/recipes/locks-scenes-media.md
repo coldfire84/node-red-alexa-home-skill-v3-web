@@ -2,7 +2,7 @@
 title: Serrures, scènes et multimédia
 summary: Verrouiller et déverrouiller, lancer des scènes, et piloter téléviseurs et amplificateurs.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 La commande est `Activate` avec `msg.payload` `"ON"`. Les scènes n'ont pas d'état : un nœud d'état les ignore.
+
+### Désactiver une scène {#scene-off}
+
+Cochez **Peut être désactivée** sous Activité / Scène pour qu'on puisse dire « désactive » à la scène, à Alexa ou à Google. Votre flux reçoit alors `Deactivate` avec `msg.payload` `"OFF"`. C'est votre flux qui décide ce que signifie désactiver, par exemple remettre les lumières comme elles étaient. Il faut la version 0.5.0 des nœuds Node-RED.
 
 ## Serrures {#locks}
 
@@ -39,7 +43,7 @@ Google exige un code PIN pour les serrures : consultez [Pièces et codes PIN](/h
 
 L'entrée, la chaîne, le volume et la coupure du son fonctionnent avec Alexa et Google. Google change de chaîne par numéro. La lecture fonctionne uniquement avec Alexa.
 
-Enceinte (basique) n'a pas de `SetVolume`. Alexa monte ou baisse le volume par paliers.
+Enceinte (basique) n'a pas de `SetVolume`. Alexa et Google montent ou baissent le volume par paliers. Google coupe aussi le son, avec la version 0.5.0 des nœuds Node-RED.
 
 ### Entrées {#inputs}
 

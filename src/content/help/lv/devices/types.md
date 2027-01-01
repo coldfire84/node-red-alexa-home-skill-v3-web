@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 6
+source: 7
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -26,8 +26,8 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Multivide | Jā | Jā | Televizori, multivides atskaņotāji, uztvērēji |
 | Skaļrunis | Jā | Jā | Pastiprinātāji un skaļruņi |
 | Kontakta sensors | Jā | Jā | Durvis un logi |
-| Kustības sensors | Jā | Nē | Kustības detektori |
-| Temperatūras/mitruma sensors | Jā | Nē | Telpas vai āra temperatūra un mitrums |
+| Kustības sensors | Jā | Jā | Kustības detektori |
+| Temperatūras/mitruma sensors | Jā | Jā | Telpas vai āra temperatūra un mitrums |
 | Papildu/ cits | Jā | Nē | Viss pārējais (tikai Alexa) |
 
 ## Saskarnes {#interfaces}
@@ -42,16 +42,16 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Diapazons | "Open Kitchen Blind", "Set the fan speed to 3" | Jā | Žalūzijas, ventilatori un termostati |
 | Termostats | "Set Thermostat to 21 degrees" | Jā | Jā |
 | Slēdzene | "Lock Front Door" | Jā | Jā, ar neobligātu PIN |
-| Aina | "Turn on Movie Night" | Jā | Jā |
+| Aina | "Turn on Movie Night" | Ieslēgšana, un izslēgšana, ja iestatīts | Ieslēgšana, un izslēgšana, ja iestatīts |
 | Ievade | "Change the input to HDMI 1 on AV Receiver" | Jā | Jā |
 | Kanāls | "Change channel to 101 on Lounge TV" | Jā | Pēc numura |
 | Atskaņošana | "Pause Kitchen TV" | Jā | Pauze, turpināt, apturēt, nākamais, iepriekšējais |
 | Skaļrunis | "Set the volume on AV Receiver to 50" | Jā | Skaļums un skaņas izslēgšana |
-| Skaļrunis (vienkāršs) | "Turn up the volume on AV Receiver" | Jā | Nē |
+| Skaļrunis (vienkāršs) | "Turn up the volume on AV Receiver" | Jā | Skaļuma palielināšana un samazināšana, skaņas izslēgšana |
 | Kontakta sensors | "Is Kitchen Window open?" | Jā | Jā |
-| Kustības sensors | Palaiž Alexa rutīnu | Jā | Nē |
-| Temperatūras sensors | "What is the temperature in the Lounge?" | Jā | Nē |
-| Mitruma sensors | Parādīts kopā ar ierīci; Alexa tam nenorāda nevienu balss pieprasījumu | Jā | Tikai termostatiem |
+| Kustības sensors | Palaiž Alexa rutīnu | Jā | Parādīts Google Home lietotnē |
+| Temperatūras sensors | "What is the temperature in the Lounge?" | Jā | Jā |
+| Mitruma sensors | Parādīts kopā ar ierīci; Alexa tam nenorāda nevienu balss pieprasījumu | Jā | Jā |
 
 Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu neatkarīgi no tā, kurš asistents to sūta. Ko saņemat, skatiet [katras saskarnes ziņojumos](/help/reference/messages). Ievažu nosaukumi ir sadaļā [Televizori un uztvērēji](/help/recipes/locks-scenes-media#inputs).
 
@@ -61,8 +61,11 @@ Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu n
 - **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
 - **Rādīt kā aizkaru Google Home** (Iekšējās žalūzijas) nosūta žalūzijas uz Google kā aizkaru, kas pieņem tās pašas komandas. Alexa joprojām saņem žalūzijas.
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
-- **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos.
-- **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
+- **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa un Google to palielina vai samazina soļos.
+- **Var izslēgt** (Darbība/ aina) ļauj ainai teikt "turn off". Skatiet [ainas izslēgšana](/help/recipes/locks-scenes-media#scene-off).
+- Lai darbotos **Skaļrunis (vienkāršs)** ar Google un **Var izslēgt**, vajadzīga Node-RED mezglu versija 0.5.0. Tās tiek piedāvātas, kad pakalpojums jūsu kontā ir redzējis bridge ar šo versiju un nevienu vecāku.
+- **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas. Google parāda sensoru, kad pakalpojums ir nosūtījis Google jūsu ierīču sarakstu, un tā rādījumu, kad jūsu plūsma to ir ziņojusi.
+- Termostata temperatūras diapazons tiek nosūtīts arī uz Google, tāpēc Google piedāvā tikai temperatūras šajā diapazonā.
 - **Mitrums** var tikt pievienots temperatūras sensoram vai termostatam. Tam vajadzīga Node-RED mezglu versija 0.6.0, kas sūta `humidity` pakalpojumam.
 - Alexa funkcijas atšķiras atkarībā no valsts un valodas. Amazon tās uzskaita savā [saskarņu sarakstā](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
@@ -85,8 +88,8 @@ Amazon un Google katrai saskarnei ir savs nosaukums. Pēc šiem nosaukumiem mekl
 | Kanāls | `Alexa.ChannelController` | `Channel` |
 | Atskaņošana | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Skaļrunis | `Alexa.Speaker` | `Volume` |
-| Skaļrunis (vienkāršs) | `Alexa.StepSpeaker` | nav |
+| Skaļrunis (vienkāršs) | `Alexa.StepSpeaker` | `Volume` (vienvirziena, bez skaļuma līmeņa) |
 | Kontakta sensors | `Alexa.ContactSensor` | `OpenClose` |
-| Kustības sensors | `Alexa.MotionSensor` | nav |
-| Temperatūras sensors | `Alexa.TemperatureSensor` | nav |
-| Mitruma sensors | `Alexa.HumiditySensor` | `TemperatureSetting` (telpas mitrums, termostati) |
+| Kustības sensors | `Alexa.MotionSensor` | `OccupancySensing` |
+| Temperatūras sensors | `Alexa.TemperatureSensor` | `TemperatureSetting` (telpas temperatūra) |
+| Mitruma sensors | `Alexa.HumiditySensor` | `HumiditySetting` (sensori), `TemperatureSetting` (termostati) |

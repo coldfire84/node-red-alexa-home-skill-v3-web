@@ -1,12 +1,12 @@
 ---
 title: "Sensorer: temperatur, luftfugtighed, bevægelse og kontakt"
-summary: Send sensormålinger til Alexa, så du kan spørge efter dem eller starte rutiner i Alexa.
+summary: Send sensormålinger til Alexa og Google, så du kan spørge efter dem eller starte rutiner i Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Enhedstyper:** Temperatur-/fugtighedssensor, Bevægelsessensor, Kontaktsensor, hver med grænsefladen af samme navn. Tilføj grænsefladen **Luftfugtighed** til en temperatursensor, der også måler luftfugtighed. Slå **Rapportér status** til for hver af dem. Google får ikke disse sensorer.
+**Enhedstyper:** Temperatur-/fugtighedssensor, Bevægelsessensor, Kontaktsensor, hver med grænsefladen af samme navn. Tilføj grænsefladen **Luftfugtighed** til en temperatursensor, der også måler luftfugtighed. Slå **Rapportér status** til for hver af dem.
 
 Sensorer modtager ingen kommandoer: dit flow sender deres målinger til en status-node.
 
@@ -20,6 +20,16 @@ Sensorer modtager ingen kommandoer: dit flow sender deres målinger til en statu
 Amazon har ingen stemmekommando til luftfugtighed på sin liste: Alexa får målingen, og Alexa-appen viser den sammen med enheden.
 
 En bevægelses- eller kontaktsensor kan også starte en rutine i Alexa: opret en rutine i Alexa-appen, og vælg sensoren under **Smart Home**, når du angiver, hvad der starter den.
+
+## I Google Home {#google}
+
+Google viser temperatur-, fugtigheds-, bevægelses- og kontaktsensorer i Google Home-appen med deres målinger. En bevægelsessensor vises som optaget eller ikke optaget.
+
+```say
+"Hey Google, hvad er temperaturen i stuen?"
+```
+
+En ny sensor viser først en måling, når dit flow har sendt en. Indtil da viser Google den som ikke klar.
 
 ## Flowet {#flow}
 

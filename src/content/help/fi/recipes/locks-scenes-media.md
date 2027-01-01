@@ -2,7 +2,7 @@
 title: "Lukot, tilanteet ja media"
 summary: Lukitse ja avaa, käynnistä tilanteita ja ohjaa televisioita ja vahvistimia.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Komento on `Activate`, ja `msg.payload` on `"ON"`. Tilanteilla ei ole tilaa: tilasolmu ohittaa ne.
+
+### Tilanteen sammuttaminen {#scene-off}
+
+Valitse **Voi sammuttaa** kohdassa Toiminto / tilanne, jotta tilanteelle voi sanoa "turn off" Alexalle tai Googlelle. Työnkulkusi saa silloin komennon `Deactivate`, ja `msg.payload` on `"OFF"`. Työnkulkusi päättää, mitä sammuttaminen tarkoittaa, esimerkiksi valojen palauttamista ennalleen. Se vaatii Node-RED-solmujen version 0.5.0.
 
 ## Lukot {#locks}
 
@@ -39,7 +43,7 @@ Google vaatii lukoille PIN-koodin: katso [huoneet ja PIN-koodit](/help/devices/r
 
 Tulolähde, kanava, äänenvoimakkuus ja mykistys toimivat Alexan ja Googlen kanssa. Google vaihtaa kanavia numerolla. Toisto toimii vain Alexan kanssa.
 
-Kaiutin (perus) -rajapinnalla ei ole komentoa `SetVolume`. Alexa nostaa tai laskee äänenvoimakkuutta askelin.
+Kaiutin (perus) -rajapinnalla ei ole komentoa `SetVolume`. Alexa ja Google nostavat tai laskevat äänenvoimakkuutta askelin. Google myös mykistää sen, kun käytössä on Node-RED-solmujen versio 0.5.0.
 
 ### Tulolähteet {#inputs}
 

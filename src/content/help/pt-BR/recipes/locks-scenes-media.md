@@ -2,7 +2,7 @@
 title: "Fechaduras, cenas e mídia"
 summary: Tranque e destranque, execute cenas e controle TVs e receivers.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 O comando é `Activate` com `msg.payload` `"ON"`. Cenas não têm estado: um nó de estado as ignora.
+
+### Desligar uma cena {#scene-off}
+
+Marque **Pode ser desligada** em Atividade/cena para que as pessoas possam dizer "desligue" para a cena, à Alexa ou ao Google. O seu fluxo recebe então `Deactivate` com `msg.payload` `"OFF"`. O seu fluxo decide o que desligar significa, como voltar as luzes ao que eram antes. Precisa da versão 0.5.0 dos nós do Node-RED.
 
 ## Fechaduras {#locks}
 
@@ -39,7 +43,7 @@ O Google exige PIN para fechaduras: veja [cômodos e códigos PIN](/help/devices
 
 Entrada, canal, volume e mudo funcionam com a Alexa e o Google. O Google muda de canal pelo número. Reprodução funciona só com a Alexa.
 
-Alto-falante (básico) não tem `SetVolume`. A Alexa aumenta ou diminui o volume em passos.
+Alto-falante (básico) não tem `SetVolume`. A Alexa e o Google aumentam ou diminuem o volume em passos. O Google também o coloca no mudo, com a versão 0.5.0 dos nós do Node-RED.
 
 ### Entradas {#inputs}
 

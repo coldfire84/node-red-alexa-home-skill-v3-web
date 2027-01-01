@@ -2,7 +2,7 @@
 title: Kiekvienos sąsajos pranešimai
 summary: Ką kiekvienai komandai turi msg.command ir msg.payload.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Go
 | Atkūrimas | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats kaip msg.command | Abi |
 | Garsiakalbis | `SetVolume` | nuo 0 iki 100 | Abi |
 | Garsiakalbis | `AdjustVolume` | pokytis, pavyzdžiui, 10 arba -10; iš Google – žingsnių skaičius | Abi |
-| Garsiakalbis (paprastas) | `AdjustVolume` | žingsnių skaičius, pavyzdžiui, 10 arba -10 | Alexa |
+| Garsiakalbis (paprastas) | `AdjustVolume` | žingsnių skaičius, pavyzdžiui, 10 arba -10 | Abi |
 | Garsiakalbis | `SetMute` | `"ON"`, `"OFF"` | Abi |
-| Garsiakalbis (paprastas) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Garsiakalbis (paprastas) | `SetMute` | `"ON"`, `"OFF"` | Abi |
 
 Termostato temperatūros iš abiejų atkeliauja paties įrenginio skale, o komandose taip pat yra `msg.temperatureScale`: `CELSIUS` arba `FAHRENHEIT`. Kitos skalės užklausa pirmiausia konvertuojama. Farenheito skalės termostatui, naudojamam su Google, teisingai žymai reikia Node-RED mazgų versijos 0.6.0.
 
 - `ON` ateina tik iš Google. Ja prašoma, kad termostatas grįžtų į režimą, kurį turėjo prieš išjungiant. Būsenos mazgas nepriima `ON` kaip būsenos: grąžinkite šildymą į paskutinį režimą ir praneškite tą režimą, pavyzdžiui, `HEAT`. Žr. [termostatai](/help/recipes/thermostats#on).
 - Iš Google Atkūrimas ateina kaip `Play`, `Pause`, `Stop`, `Next` ir `Previous`.
 - Google kanalus keičia pagal numerį. Alexa pateikia ir kanalo pavadinimą.
-- Mazgai perduoda `Deactivate`, kai jį siunčia Alexa arba Google. Ši paslauga scenas nustato kaip tokias, kurių negalima išjungti, todėl ši komanda paprastai neateina.
+- `Deactivate` ateina scenoms, kurioms nustatyta **Galima išjungti**. Žr. [scenos išjungimas](/help/recipes/locks-scenes-media#scene-off).
 - Google užklausa grįžti į paskutinį kanalą (`returnChannel`) nepalaikoma: į ją atsakoma kaip į nepavykusią.
 - Į komandą, kurios mazgai nepalaiko, iš karto atsakoma kaip į nepavykusią, o mazgas rodo įspėjimą, kuriame ji įvardyta.
 

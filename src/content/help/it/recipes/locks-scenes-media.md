@@ -2,7 +2,7 @@
 title: Serrature, scene e multimedia
 summary: Blocca e sblocca, avvia scene e controlla TV e sintoamplificatori.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Il comando è `Activate` con `msg.payload` `"ON"`. Le scene non hanno uno stato: un nodo di stato le ignora.
+
+### Spegnere una scena {#scene-off}
+
+Spunta **Si può spegnere** in Attività/ scena per poter dire "spegni" alla scena, ad Alexa o a Google. Il tuo flow riceve allora `Deactivate` con `msg.payload` `"OFF"`. È il tuo flow a decidere cosa vuol dire spegnere, ad esempio rimettere le luci com'erano. Richiede la versione 0.5.0 dei nodi Node-RED.
 
 ## Serrature {#locks}
 
@@ -39,7 +43,7 @@ Google richiede un PIN per le serrature: consulta [Stanze e codici PIN](/help/de
 
 Ingresso, canale, volume e disattivazione dell'audio funzionano con Alexa e Google. Google cambia canale per numero. La riproduzione funziona solo con Alexa.
 
-Altoparlante (base) non ha `SetVolume`. Alexa lo alza o lo abbassa a passi.
+Altoparlante (base) non ha `SetVolume`. Alexa e Google lo alzano o lo abbassano a passi. Google può anche disattivarne l'audio, con la versione 0.5.0 dei nodi Node-RED.
 
 ### Ingressi {#inputs}
 

@@ -2,7 +2,7 @@
 title: "Slēdzenes, ainas un multivide"
 summary: Aizslēdziet un atslēdziet, palaidiet ainas un vadiet televizorus un uztvērējus.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Komanda ir `Activate` ar `msg.payload` `"ON"`. Ainām nav stāvokļa: stāvokļa mezgls tās ignorē.
+
+### Ainas izslēgšana {#scene-off}
+
+Atzīmējiet **Var izslēgt** sadaļā Darbība/ aina, lai ainai varētu teikt "turn off", gan Alexa, gan Google. Tad jūsu plūsma saņem `Deactivate` ar `msg.payload` `"OFF"`. Ko nozīmē izslēgšana, izlemj jūsu plūsma, piemēram, atjaunot gaismas, kā tās bija. Tam vajadzīga Node-RED mezglu versija 0.5.0.
 
 ## Slēdzenes {#locks}
 
@@ -39,7 +43,7 @@ Google slēdzenēm vajadzīgs PIN: skatiet [telpas un PIN kodi](/help/devices/ro
 
 Ievade, kanāls, skaļums un skaņas izslēgšana darbojas ar Alexa un Google. Google pārslēdz kanālus pēc numura. Atskaņošana darbojas tikai ar Alexa.
 
-Skaļrunim (vienkāršam) nav `SetVolume`. Alexa to palielina vai samazina soļos.
+Skaļrunim (vienkāršam) nav `SetVolume`. Alexa un Google to palielina vai samazina soļos. Ar Node-RED mezglu versiju 0.5.0 Google var arī izslēgt tā skaņu.
 
 ### Ievades {#inputs}
 

@@ -2,7 +2,7 @@
 title: Viestit rajapinnoittain
 summary: Mitä msg.command ja msg.payload sisältävät kunkin komennon kohdalla.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Alexan viesteissä on lisäksi `msg.extraInfo`, joka on yleensä tyhjä. Googlen
 | Toisto | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | sama kuin msg.command | Molemmat |
 | Kaiutin | `SetVolume` | 0–100 | Molemmat |
 | Kaiutin | `AdjustVolume` | muutos, esimerkiksi 10 tai -10; Googlelta askelten määrä | Molemmat |
-| Kaiutin (perus) | `AdjustVolume` | askelten määrä, esimerkiksi 10 tai -10 | Alexa |
+| Kaiutin (perus) | `AdjustVolume` | askelten määrä, esimerkiksi 10 tai -10 | Molemmat |
 | Kaiutin | `SetMute` | `"ON"`, `"OFF"` | Molemmat |
-| Kaiutin (perus) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Kaiutin (perus) | `SetMute` | `"ON"`, `"OFF"` | Molemmat |
 
 Termostaatin lämpötilat saapuvat laitteen omalla asteikolla kummaltakin, ja komennoissa on myös `msg.temperatureScale`: `CELSIUS` tai `FAHRENHEIT`. Toisella asteikolla tehty pyyntö muunnetaan ensin. Googlen kanssa käytettävä Fahrenheit-termostaatti vaatii Node-RED-solmujen version 0.6.0, jotta merkintä on oikea.
 
 - `ON` tulee vain Googlelta. Se pyytää termostaattia palaamaan tilaan, joka sillä oli ennen sammuttamista. Tilasolmu ei hyväksy arvoa `ON` tilaksi: palauta lämmitys viimeisimpään tilaansa ja raportoi se tila, esimerkiksi `HEAT`. Katso [termostaatit](/help/recipes/thermostats#on).
 - Googlelta Toisto saapuu komentoina `Play`, `Pause`, `Stop`, `Next` ja `Previous`.
 - Google vaihtaa kanavia numerolla. Alexa antaa myös kanavan nimen.
-- Solmut välittävät komennon `Deactivate`, kun Alexa tai Google lähettää sen. Tämä palvelu määrittää tilanteet sellaisiksi, joita ei voi sammuttaa, joten sitä ei yleensä tule.
+- `Deactivate` saapuu tilanteille, joissa **Voi sammuttaa** on valittu. Katso [tilanteen sammuttaminen](/help/recipes/locks-scenes-media#scene-off).
 - Googlen pyyntöä palata edelliselle kanavalle (`returnChannel`) ei tueta: siihen vastataan epäonnistuneeksi.
 - Komento, jota solmut eivät tue, vastataan heti epäonnistuneeksi, ja solmu näyttää varoituksen, jossa komento mainitaan.
 
