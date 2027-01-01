@@ -10,6 +10,7 @@
 // and form requests get a JSON or plain-text 403, never a redirect. A
 // visitor who is not signed in goes to the sign-in page, as before.
 const assert = require('assert/strict');
+const path = require('path');
 const request = require('supertest');
 
 const PAGES = [
@@ -27,7 +28,7 @@ const PAGES = [
 const BROWSER =
   'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
 
-module.exports = async (t, { app, fixtures }) => {
+module.exports = async (t, { app, fixtures, SRC }) => {
   const user = await fixtures.createUser();
   const agent = await fixtures.login(app, user);
   const page = (url) => agent.get(url).set('Accept', BROWSER);
@@ -40,6 +41,7 @@ module.exports = async (t, { app, fixtures }) => {
         const res = await page(url);
         assert.equal(res.status, 403, url);
         assert.equal(res.headers.location, undefined, url);
+        assert.equal(res.headers['cache-control'], 'private, no-store', url);
         assert.match(res.headers['content-type'], /text\/html/, url);
         assert.match(
           res.text,
@@ -62,6 +64,29 @@ module.exports = async (t, { app, fixtures }) => {
         );
         assert.doesNotMatch(res.text, /Forbidden/, url);
       }
+    }
+  );
+
+  await t.test(
+    'a refusal is logged with the route as the code names it, not the path asked for',
+    async () => {
+      const logger = require(path.join(SRC, 'loaders', 'logger'));
+      const target = await fixtures.createUser();
+      const metas = [];
+      const real = logger.log;
+      logger.log = function (level, message, meta) {
+        if (/Admin request refused/.test(message)) metas.push(meta);
+        return real.apply(this, arguments);
+      };
+      try {
+        await page('/admin/user/' + target._id + '/edit?note=private');
+      } finally {
+        logger.log = real;
+      }
+      assert.equal(metas.length, 1);
+      assert.equal(metas[0].route, '/admin/user/:id/edit');
+      assert.equal(metas[0].path, undefined);
+      assert.ok(!JSON.stringify(metas[0]).includes(String(target._id)));
     }
   );
 

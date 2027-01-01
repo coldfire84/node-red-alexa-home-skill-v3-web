@@ -225,19 +225,20 @@ function refuse(req, res, { kind = 'page', linking = false } = {}) {
  * as another account in another tab, say). A page's script gets JSON, a
  * form without JSON plain text. Each refusal is logged once (OWASP
  * Authorization Cheat Sheet), with the account's reference, the method and
- * the path without its query.
+ * the route as the code names it (never the path asked for). The page names
+ * the account and carries a sign-out form, so it is never cached.
  */
 function refuseNonAdmin(req, res) {
   logger.log('warn', '[Admin role] Admin request refused: not an admin', {
     user: userRef(req.user),
     method: req.method,
-    path: req.baseUrl + req.path,
+    route: req.baseUrl + (req.route ? String(req.route.path) : ''),
   });
   // Read by people who are not admins: in their own language
   require('./request-language').visitorLanguage(req, res);
   const brand = config.get().BRAND;
   const text = req.t('errors.adminOnly.short');
-  res.status(403);
+  res.status(403).set('Cache-Control', 'private, no-store');
   const read = req.method === 'GET' || req.method === 'HEAD';
   // A browser asks for HTML first; a page's fetch() asks for anything
   if (read && req.accepts(['json', 'html']) === 'html')
