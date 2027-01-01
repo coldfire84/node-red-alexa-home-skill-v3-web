@@ -452,6 +452,8 @@ async function main() {
     MAIL_SERVER: HOST,
     MAIL_PORT: String(mailSmtp),
     MAIL_SECURE: 'false',
+    // Mailpit offers no STARTTLS
+    MAIL_PLAINTEXT_LOCAL: 'true',
     MAIL_SIGNUP_PER_HOUR: '200',
     MAIL_PER_SECOND: '20',
   });
@@ -629,8 +631,18 @@ async function main() {
         });
         assert.equal(signedIn.status, 302);
         assert.equal((await again.get('/devices')).status, 200);
-        const second = await again.post(link, {});
+        // The used link: no form to open, and a finish with it is refused
+        const replay = new Browser(base);
+        const reopened = await replay.get(link);
+        assert.equal(reopened.status, 400, 'the used link opens no form');
+        const second = await replay.post('/new-user/finish', {
+          token: link.split('/').pop(),
+          username: username + 'x',
+          password: PASSWORD,
+          country: 'GB',
+        });
         assert.notEqual(second.status, 303, 'the link works once');
+        assert.equal(second.status, 400);
       }
     );
 

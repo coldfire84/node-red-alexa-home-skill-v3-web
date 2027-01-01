@@ -82,7 +82,10 @@
   SMTP error and daily and monthly totals. No address or message text is
   shown, and nothing can be sent from it.
 - New settings: `MAIL_PORT` (465), `MAIL_SECURE` (true),
-  `MAIL_PER_SECOND` (1) and `MAIL_SIGNUP_PER_HOUR` (20).
+  `MAIL_PER_SECOND` (1) and `MAIL_SIGNUP_PER_HOUR` (20). With
+  `MAIL_SECURE=false` the connection must upgrade with STARTTLS, or
+  nothing is sent; `MAIL_PLAINTEXT_LOCAL` (false) allows plain SMTP for
+  a local test server only.
 - The flag `email-first-sign-up` (on) puts back the older sign-up form
   when set off in `FLAG_OVERRIDES`.
 - New collections: `mailmessages`, `mailadmissions`, `mailsuppressions`,

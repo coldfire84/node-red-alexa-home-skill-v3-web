@@ -197,6 +197,14 @@ async function recoverAsync(now = new Date()) {
   return failed;
 }
 
+/** Up to limit queued messages past their age limit, oldest first. */
+function expiredAsync(now = new Date(), limit) {
+  return MailMessage.find({ state: 'queued', expiresAt: { $lte: now } })
+    .sort({ expiresAt: 1 })
+    .limit(limit)
+    .lean();
+}
+
 /** True when a message in one of lanes is due. */
 async function dueAsync(lanes, now = new Date()) {
   return Boolean(
@@ -225,6 +233,7 @@ module.exports = {
   requeueAsync,
   recoverAsync,
   dueAsync,
+  expiredAsync,
   cancelAsync,
   checkParams,
   QueueFull,

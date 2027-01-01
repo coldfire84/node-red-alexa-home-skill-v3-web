@@ -300,6 +300,12 @@ module.exports = async (t, { mail, fixtures, SRC }) => {
     await t.test(
       'the hourly limit is never passed, and a restart counts the hour again',
       async () => {
+        // Earlier sends of this file are counted when a sender takes the
+        // lease: moved out of the hour
+        await MailMessage.updateMany(
+          { state: { $in: ['sent', 'failed'] } },
+          { $set: { finishedAt: new Date(Date.now() - 2 * defaults.HOUR_MS) } }
+        );
         const small = mailBudget.create({
           perHour: 2,
           operationalPerHour: 1,
@@ -362,6 +368,84 @@ module.exports = async (t, { mail, fixtures, SRC }) => {
         await s.stopAsync();
       }
     );
+
+    await t.test(
+      'expired mail is swept even when no lane has room',
+      async () => {
+        const full = mailBudget.create({ perHour: 1, operationalPerHour: 0, warn() {} });
+        full.take(Date.now(), { lane: 'account' });
+        const s = sender({ budget: () => full });
+        const old = address();
+        const a = await enqueue(old, 'old-full');
+        await MailMessage.updateOne(
+          { _id: a.message._id },
+          { $set: { expiresAt: new Date(Date.now() - 1) } }
+        );
+        await s.startAsync();
+        const row = await MailMessage.findById(a.message._id).lean();
+        assert.equal(row.state, 'expired');
+        assert.equal(row.to, undefined, 'its address removed');
+        assert.equal(sentTo(old).length, 0);
+        await s.stopAsync();
+      }
+    );
+
+    await t.test(
+      'a sender that lost the lease sends nothing; one that takes it over counts the hour',
+      async () => {
+        // Earlier sends of this file are counted when a sender takes the
+        // lease: moved out of the hour
+        await MailMessage.updateMany(
+          { state: { $in: ['sent', 'failed'] } },
+          { $set: { finishedAt: new Date(Date.now() - 2 * defaults.HOUR_MS) } }
+        );
+        await MailLock.deleteMany({});
+        const first = mailBudget.create({ perHour: 2, operationalPerHour: 1, warn() {} });
+        const s1 = sender({ budget: () => first });
+        assert.equal(await s1.leaseAsync(), true);
+        const to = address();
+        await enqueue(to, 'lease');
+        await s1.nudge();
+        await s1.whenIdle();
+        assert.equal(sentTo(to).length, 1);
+        // Another process takes the lease once it has run out
+        await MailLock.updateOne({ _id: 'sender' }, { $set: { until: new Date(Date.now() - 1) } });
+        const second = mailBudget.create({ perHour: 2, operationalPerHour: 1, warn() {} });
+        const s2 = sender({ budget: () => second });
+        assert.equal(await s2.leaseAsync(), true);
+        assert.equal(second.room(Date.now(), { lane: 'account' }), true);
+        second.take(Date.now(), { lane: 'account' });
+        assert.equal(second.room(Date.now(), { lane: 'account' }), false, 'the earlier send was counted at takeover');
+        // The first, claiming before it knows, puts the message back unsent
+        const other = address();
+        const m = await enqueue(other, 'lease-lost');
+        const claimed = await queue.claimAsync(['account'], new Date());
+        assert.equal(String(claimed._id), String(m.message._id));
+        assert.equal(await s1.processAsync(claimed), 'lost');
+        assert.equal(sentTo(other).length, 0);
+        const back = await MailMessage.findById(m.message._id).lean();
+        assert.deepEqual([back.state, back.attempts], ['queued', 0]);
+        await queue.finishAsync(back, 'cancelled');
+        await s1.stopAsync();
+        await s2.stopAsync();
+      }
+    );
+
+    await t.test('plain SMTP must upgrade to TLS, except for a local test server', () => {
+      // The runner stubs the adapter: load the real module for this check
+      const smtpFile = require.resolve(path.join(SRC, 'services', 'mail', 'smtp'));
+      const saved = require.cache[smtpFile];
+      delete require.cache[smtpFile];
+      let smtp;
+      try {
+        smtp = require(smtpFile);
+      } finally {
+        require.cache[smtpFile] = saved;
+      }
+      assert.equal(smtp.optionsFrom({ MAIL_SECURE: false }).requireTLS, true);
+      assert.equal(smtp.optionsFrom({}).requireTLS, true);
+      assert.equal(smtp.optionsFrom({ MAIL_SECURE: false, MAIL_PLAINTEXT_LOCAL: true }).requireTLS, false);
+    });
 
     await t.test(
       'the queue bound: no new message past it, except reset and verification in the reserve',

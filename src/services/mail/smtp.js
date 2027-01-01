@@ -29,7 +29,10 @@ function optionsFrom(env = config.get()) {
     host: env.MAIL_SERVER,
     port: env.MAIL_PORT || DEFAULT_PORT,
     secure: env.MAIL_SECURE !== false,
-    // Plain SMTP (MAIL_SECURE false) upgrades with STARTTLS when offered
+    // Plain SMTP (MAIL_SECURE false) must upgrade with STARTTLS before
+    // the login or any message, or nothing is sent; only a local test
+    // server (MAIL_PLAINTEXT_LOCAL) may be used without TLS
+    requireTLS: env.MAIL_PLAINTEXT_LOCAL !== true,
     auth: { user: env.MAIL_USER, pass: env.MAIL_PASSWORD },
     // One connection, so the deadline can close it (close() below)
     pool: true,

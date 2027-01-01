@@ -22,8 +22,14 @@
 // possible, never more than the kind's attempts.
 //
 // At start and on each lease renewal, messages left sending past their
-// claim are recovered (queue.js recoverAsync), and the hour's sends are
-// counted again from the queue, so a restart does not give a fresh hour.
+// claim are recovered (queue.js recoverAsync), and queued messages past
+// their age limit are expired, whether or not any lane has room. Each
+// time this process takes the lease (at start, or from another process),
+// the hour's sends and final failures are counted again from the queue, so
+// a restart or a takeover does not give a fresh hour (a send put back for
+// a retry is not counted: the count can be a little low). The lease is
+// checked again just before each SMTP send: a sender that lost it puts the
+// message back and stops its turn.
 // Alerts (services/notifications.js): mail.backlog when the oldest queued
 // account-lane message is older than MAIL_BACKLOG_ALERT_MS, mail.failing
 // after SENDER_FAILURES_TO_ALERT sends in a row not taken. Admin alert
@@ -49,6 +55,8 @@ const NOT_SENT = new Set(['cancelled', 'suppressed', 'expired']);
 // Failures the mail server certainly did not take (as before the queue,
 // one that may have gone keeps its place)
 const CERTAINLY_NOT_TAKEN = new Set(['refused', 'limit', 'failed']);
+// Queued messages past their age limit expired in one maintenance pass
+const EXPIRE_BATCH = 100;
 
 /** The wait before attempt number attempts + 1, with jitter. */
 function retryDelay(attempts, d = defaults, random = Math.random) {
@@ -85,6 +93,7 @@ function createSender({
   let failuresInRow = 0;
   let lastError = null;
   let leased = false;
+  let seeded = false;
 
   const perSecond = () =>
     require('../../config/settings').get().MAIL_PER_SECOND || d.MAIL_PER_SECOND;
@@ -103,7 +112,25 @@ function createSender({
       if (e && e.code === 11000) leased = false;
       else throw e;
     }
+    // Just taken (at start, or from another process): the hour so far
+    if (leased && !seeded) {
+      seeded = true;
+      await seedAsync(now);
+    }
+    if (!leased) seeded = false;
     return leased;
+  }
+
+  // The hour's sends and final failures from the queue, into the budget
+  async function seedAsync(now) {
+    const done = await MailMessage.find({
+      state: { $in: ['sent', 'failed'] },
+      finishedAt: { $gt: new Date(now.getTime() - HOUR_MS) },
+    })
+      .select('lane finishedAt')
+      .sort({ finishedAt: 1 })
+      .lean();
+    for (const m of done) budget().seed(m.finishedAt.getTime(), { lane: m.lane });
   }
 
   function settle(message, outcome) {
@@ -169,6 +196,11 @@ function createSender({
       (await MailSuppression.exists({ _id: keyOf(email.to) }))
     )
       return finish(message, 'suppressed', { kind: sentAs });
+    // Still this process's lease, just before the mail server
+    if (!(await leaseAsync())) {
+      await queue.requeueAsync(message, 0, now, { countAttempt: false });
+      return 'lost';
+    }
     if (!budget().take(now.getTime(), { lane: message.lane })) {
       await queue.requeueAsync(message, 0, now, { countAttempt: false });
       return;
@@ -251,7 +283,7 @@ function createSender({
       if (wait > 0) await sleep(wait);
       const message = await queue.claimAsync(lanes, clock(), d);
       if (!message) return;
-      await processAsync(message);
+      if ((await processAsync(message)) === 'lost') return;
     }
   }
 
@@ -275,23 +307,14 @@ function createSender({
     return turn;
   }
 
-  /** Recovery and the hour's count from the queue (start and lease renewal). */
-  async function maintainAsync({ seed = false } = {}) {
+  /** Recovery and expiry (start and lease renewal); the hour's count when the lease is taken. */
+  async function maintainAsync() {
     const now = clock();
     if (!(await leaseAsync(now))) return;
     for (const message of await queue.recoverAsync(now))
       settle(message, 'interrupted');
-    if (seed) {
-      const sent = await MailMessage.find({
-        state: 'sent',
-        finishedAt: { $gt: new Date(now.getTime() - HOUR_MS) },
-      })
-        .select('lane finishedAt')
-        .sort({ finishedAt: 1 })
-        .lean();
-      for (const m of sent)
-        budget().seed(m.finishedAt.getTime(), { lane: m.lane });
-    }
+    for (const message of await queue.expiredAsync(now, EXPIRE_BATCH))
+      await finish(message, 'expired');
     await backlogCheckAsync(now);
   }
 
@@ -323,7 +346,7 @@ function createSender({
       setInterval(() => maintainAsync().catch(() => {}), d.MAIL_LOCK_RENEW_MS),
     ];
     for (const timer of timers) if (timer.unref) timer.unref();
-    await maintainAsync({ seed: true }).catch((e) =>
+    await maintainAsync().catch((e) =>
       logger.log('error', '[Mail] Sender start failed: ' + (e && e.name))
     );
     nudge();
