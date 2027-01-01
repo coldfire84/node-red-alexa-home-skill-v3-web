@@ -1041,13 +1041,14 @@ async function runAsync({
   // Deletions, earliest day first; each needs room for its confirmation
   for (let i = 0; i < due.delete.items.length; i++) {
     if (aborted()) break;
-    if (!stillAllowed(due.delete.items[i])) {
-      counts.deferredDeletions += 1;
-      continue;
-    }
     if (stop || closed || deletions >= maxDeletions || !(await roomAsync())) {
       counts.deferredDeletions += due.delete.items.length - i;
       break;
+    }
+    // After the wait for room: immediately before the deletion
+    if (!stillAllowed(due.delete.items[i])) {
+      counts.deferredDeletions += 1;
+      continue;
     }
     deletions += 1;
     if (!apply) {
