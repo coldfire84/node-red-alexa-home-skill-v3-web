@@ -2,11 +2,11 @@
 title: "Termóstatos: temperatura e modo"
 summary: Defina uma temperatura pretendida e um modo, e mostre a temperatura da divisão.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termóstato/climatização. **Interface:** Termóstato (adicione Sensor de temperatura e Humidade para comunicar a temperatura e a humidade da divisão; o Google mostra ambas). Escolha os modos que o seu aquecimento tem; Aquecer ou Arrefecer é obrigatório. Ative **Informar estado**. Um termóstato tem uma temperatura pretendida: os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados.
+**Tipo de dispositivo:** Termóstato/climatização. **Interface:** Termóstato. Num dispositivo novo, Sensor de temperatura é assinalado em conjunto para comunicar a temperatura da divisão; desmarque-o se o seu termóstato não tiver sensor. Adicione Humidade para comunicar também a humidade; o Google mostra ambas. Escolha os modos que o seu aquecimento tem; Aquecer ou Arrefecer é obrigatório. Ative **Informar estado**. Um termóstato tem uma temperatura pretendida: os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados.
 
 O Google só mostra a humidade enquanto o termóstato comunicar o modo, a temperatura pretendida e a temperatura da divisão.
 

@@ -2,11 +2,11 @@
 title: "Termostater: temperatur og modus"
 summary: Still inn en måltemperatur og en modus, og vis romtemperaturen.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhetstype:** Termostat/varmepumpe. **Grensesnitt:** Termostat (legg til Temperatursensor og Luftfuktighet for å rapportere romtemperaturen og luftfuktigheten; Google viser begge). Velg modusene oppvarmingen din har; Varme eller Kjøling er påkrevd. Slå på **Rapporter status**. En termostat har én måltemperatur: termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke.
+**Enhetstype:** Termostat/varmepumpe. **Grensesnitt:** Termostat. På en ny enhet krysses Temperatursensor av sammen med den, slik at romtemperaturen rapporteres; fjern avkrysningen hvis termostaten din ikke har en sensor. Legg til Luftfuktighet for å rapportere luftfuktigheten også; Google viser begge. Velg modusene oppvarmingen din har; Varme eller Kjøling er påkrevd. Slå på **Rapporter status**. En termostat har én måltemperatur: termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke.
 
 Google viser luftfuktigheten bare mens termostaten rapporterer modusen, måltemperaturen og romtemperaturen.
 

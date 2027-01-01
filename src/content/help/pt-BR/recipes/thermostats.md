@@ -2,11 +2,11 @@
 title: "Termostatos: temperatura e modo"
 summary: Defina uma temperatura desejada e um modo, e mostre a temperatura do cômodo.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato (adicione Sensor de temperatura e Umidade para informar a temperatura e a umidade do cômodo; o Google mostra as duas). Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**. Um termostato tem uma única temperatura desejada: termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos.
+**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato. Em um dispositivo novo, Sensor de temperatura é marcado junto para informar a temperatura do cômodo; desmarque-o se o seu termostato não tiver sensor. Adicione Umidade para informar também a umidade; o Google mostra as duas. Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**. Um termostato tem uma única temperatura desejada: termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos.
 
 O Google só mostra a umidade enquanto o termostato informa o modo, a temperatura desejada e a temperatura do cômodo.
 

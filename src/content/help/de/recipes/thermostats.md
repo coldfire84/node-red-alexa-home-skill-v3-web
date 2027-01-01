@@ -2,11 +2,11 @@
 title: "Thermostate: Temperatur und Modus"
 summary: Stellen Sie eine Zieltemperatur und einen Modus ein, und zeigen Sie die Raumtemperatur an.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Gerätetyp:** Thermostat/Klimaanlage. **Schnittstelle:** Thermostat (fügen Sie Temperatursensor und Luftfeuchtigkeit hinzu, um die Raumtemperatur und die Luftfeuchtigkeit zu melden; Google zeigt beide an). Wählen Sie die Modi, die Ihre Heizung hat; Heizen oder Kühlen ist Pflicht. Schalten Sie **Status melden** ein. Ein Thermostat hat eine Zieltemperatur: Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt.
+**Gerätetyp:** Thermostat/Klimaanlage. **Schnittstelle:** Thermostat. Bei einem neuen Gerät wird Temperatursensor mit ausgewählt, damit die Raumtemperatur gemeldet wird; heben Sie die Auswahl auf, wenn Ihr Thermostat keinen Sensor hat. Fügen Sie Luftfeuchtigkeit hinzu, um auch die Luftfeuchtigkeit zu melden; Google zeigt beide an. Wählen Sie die Modi, die Ihre Heizung hat; Heizen oder Kühlen ist Pflicht. Schalten Sie **Status melden** ein. Ein Thermostat hat eine Zieltemperatur: Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt.
 
 Google zeigt die Luftfeuchtigkeit nur an, solange das Thermostat seinen Modus, seine Zieltemperatur und die Raumtemperatur meldet.
 

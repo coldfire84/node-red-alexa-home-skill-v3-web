@@ -2,11 +2,11 @@
 title: "Thermostats: temperature and mode"
 summary: Set a target temperature and a mode, and show the room temperature.
 order: 4
-revision: 3
+revision: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Device type:** Thermostat / HVAC. **Interface:** Thermostat (add Temperature sensor and Humidity to report the room temperature and humidity; Google shows both). Choose the modes your heating has; Heat or Cool is required. Turn on **Report state**. A thermostat has one target temperature: thermostats with separate heating and cooling targets are not supported.
+**Device type:** Thermostat / HVAC. **Interface:** Thermostat. On a new device, Temperature sensor is ticked with it, to report the room temperature; untick it if your thermostat has no sensor. Add Humidity to report the humidity too; Google shows both. Choose the modes your heating has; Heat or Cool is required. Turn on **Report state**. A thermostat has one target temperature: thermostats with separate heating and cooling targets are not supported.
 
 Google shows humidity only while the thermostat reports its mode, its target temperature and the room temperature.
 

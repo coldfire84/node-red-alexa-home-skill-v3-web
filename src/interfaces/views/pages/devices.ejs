@@ -229,8 +229,16 @@ $("#ThermostatController").change(function(e) {
 		}
 		// Prevent ColorTemperature and Thermostat interfaces co-exist
 		$("#ColorTemperatureController").prop('checked', false);
+		tickSensorWithThermostat();
 	}
 });
+// A new thermostat reports its room temperature: Temperature sensor is
+// ticked with it, and may be unticked. An existing device is left as saved
+function tickSensorWithThermostat() {
+	if ($('#devID').val() !== '' || $('#TemperatureSensor').prop('disabled')) return;
+	$('#TemperatureSensor').prop('checked', true);
+	$('#TemperatureSensor').change();
+}
 //Enable Celsius and Farenheit options for Temperature Sensor
 $("#TemperatureSensor").change(function(e) {
 	if ( $(this).is(':checked') == false) {
@@ -650,6 +658,7 @@ function checkType(type) {
 		});
 		offer(CLIMATE_OPTIONAL);
 		if ($('#TEMPERATURE_SENSOR').prop('checked')){$("#TemperatureSensor").prop('checked',true)}
+		tickSensorWithThermostat();
 	}
 	// Handle combination of temperature sensor and thermostat
 	else if (type.id== "THERMOSTAT" && type.checked == false && !$('#OTHER').prop('checked')) {

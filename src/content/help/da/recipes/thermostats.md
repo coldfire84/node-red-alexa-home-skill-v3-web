@@ -2,11 +2,11 @@
 title: "Termostater: temperatur og tilstand"
 summary: Indstil en ønsket temperatur og en tilstand, og vis rumtemperaturen.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat (tilføj Temperatursensor og Luftfugtighed for at melde rumtemperaturen og luftfugtigheden; Google viser begge). Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til. En termostat har én ønsket temperatur: termostater med separate ønskede temperaturer til varme og køling understøttes ikke.
+**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat. På en ny enhed markeres Temperatursensor sammen med den, så rumtemperaturen kan meldes; fjern markeringen, hvis din termostat ikke har en sensor. Tilføj Luftfugtighed for også at melde luftfugtigheden; Google viser begge. Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til. En termostat har én ønsket temperatur: termostater med separate ønskede temperaturer til varme og køling understøttes ikke.
 
 Google viser kun luftfugtigheden, mens termostaten melder sin tilstand, sin ønskede temperatur og rumtemperaturen.
 

@@ -2,11 +2,11 @@
 title: "Termostaatit: lämpötila ja tila"
 summary: Aseta tavoitelämpötila ja tila ja näytä huoneen lämpötila.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti (lisää Lämpötila-anturi ja Kosteus, jos haluat raportoida huoneen lämpötilan ja kosteuden; Google näyttää molemmat). Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**. Termostaatilla on yksi tavoitelämpötila: termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta.
+**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti. Uudessa laitteessa Lämpötila-anturi valitaan sen mukana, jotta huoneen lämpötila raportoidaan; poista valinta, jos termostaatissasi ei ole anturia. Lisää Kosteus, jos haluat raportoida myös kosteuden; Google näyttää molemmat. Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**. Termostaatilla on yksi tavoitelämpötila: termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta.
 
 Google näyttää kosteuden vain silloin, kun termostaatti raportoi tilansa, tavoitelämpötilansa ja huoneen lämpötilan.
 

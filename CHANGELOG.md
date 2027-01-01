@@ -16,6 +16,8 @@
 - Google shows the right setpoint and room temperature for Fahrenheit
   thermostats; before, 70 F showed as 158.
 - Fahrenheit thermostats used with Google need Node-RED nodes 0.6.0.
+- Ticking Thermostat on a new device also ticks Temperature sensor, so
+  the room temperature can be reported; it can still be unticked.
 - A raise or lower of a thermostat that would go past its range is now
   refused when the service knows the target temperature.
 - A thermostat with no mode or setpoint stored is answered as not ready

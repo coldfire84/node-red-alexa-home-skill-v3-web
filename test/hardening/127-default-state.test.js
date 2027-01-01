@@ -479,6 +479,53 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    'the form ticks Temperature sensor with Thermostat for a new device only',
+    async () => {
+      const vm = require('vm');
+      const page = await agent.get('/devices');
+      const source = page.text.match(
+        /function tickSensorWithThermostat\(\) \{[\s\S]*?\n\}\n/
+      );
+      assert.ok(source, 'the function is on the page');
+      assert.match(
+        page.text,
+        /\$\("#ThermostatController"\)\.change\(function\(e\) \{[\s\S]*?tickSensorWithThermostat\(\);/,
+        'called when Thermostat is ticked'
+      );
+      // A stand-in for jQuery over a few form fields
+      const run = (fields) => {
+        const changed = [];
+        const $ = (selector) => {
+          const id = selector.slice(1);
+          return {
+            val: () => fields[id],
+            prop(name, value) {
+              if (value === undefined) return fields[id + '.' + name];
+              fields[id + '.' + name] = value;
+              return this;
+            },
+            change() {
+              changed.push(id);
+              return this;
+            },
+          };
+        };
+        vm.runInNewContext(source[0] + 'tickSensorWithThermostat();', { $ });
+        return { fields, changed };
+      };
+      const fresh = run({ devID: '', 'TemperatureSensor.disabled': false });
+      assert.equal(fresh.fields['TemperatureSensor.checked'], true);
+      assert.deepEqual(fresh.changed, ['TemperatureSensor']);
+      const existing = run({
+        devID: 'abc',
+        'TemperatureSensor.checked': false,
+      });
+      assert.equal(existing.fields['TemperatureSensor.checked'], false);
+      assert.deepEqual(existing.changed, []);
+    }
+  );
+
   await t.test('the devices page makes no state in the browser', async () => {
     const res = await agent.get('/devices');
     assert.equal(res.status, 200);

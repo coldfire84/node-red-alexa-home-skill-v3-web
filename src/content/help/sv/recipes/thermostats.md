@@ -2,11 +2,11 @@
 title: "Termostater: temperatur och läge"
 summary: Ställ in en måltemperatur och ett läge, och visa rumstemperaturen.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhetstyp:** Termostat/klimatanläggning. **Gränssnitt:** Termostat (lägg till Temperatursensor och Luftfuktighet för att rapportera rumstemperaturen och luftfuktigheten; Google visar båda). Välj de lägen som din värme har; Värme eller Kyla krävs. Slå på **Rapportera status**. En termostat har en måltemperatur: termostater med separata måltemperaturer för värme och kyla stöds inte.
+**Enhetstyp:** Termostat/klimatanläggning. **Gränssnitt:** Termostat. På en ny enhet markeras Temperatursensor tillsammans med den, så att rumstemperaturen rapporteras; avmarkera den om din termostat saknar sensor. Lägg till Luftfuktighet för att även rapportera luftfuktigheten; Google visar båda. Välj de lägen som din värme har; Värme eller Kyla krävs. Slå på **Rapportera status**. En termostat har en måltemperatur: termostater med separata måltemperaturer för värme och kyla stöds inte.
 
 Google visar luftfuktigheten bara medan termostaten rapporterar sitt läge, sin måltemperatur och rumstemperaturen.
 

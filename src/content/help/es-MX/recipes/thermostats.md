@@ -2,11 +2,11 @@
 title: "Termostatos: temperatura y modo"
 summary: Fija una temperatura objetivo y un modo, y muestra la temperatura de la habitación.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termostato/climatización. **Interfaz:** Termostato (agrega Sensor de temperatura y Humedad para informar de la temperatura y la humedad de la habitación; Google muestra las dos). Elige los modos que tenga tu calefacción; Calor o Frío es obligatorio. Activa **Informar del estado**. Un termostato tiene una sola temperatura objetivo: no se admiten termostatos con temperaturas objetivo separadas para calor y frío.
+**Tipo de dispositivo:** Termostato/climatización. **Interfaz:** Termostato. En un dispositivo nuevo, Sensor de temperatura se marca con él para informar de la temperatura de la habitación; desmárcalo si tu termostato no tiene sensor. Agrega Humedad para informar también de la humedad; Google muestra las dos. Elige los modos que tenga tu calefacción; Calor o Frío es obligatorio. Activa **Informar del estado**. Un termostato tiene una sola temperatura objetivo: no se admiten termostatos con temperaturas objetivo separadas para calor y frío.
 
 Google muestra la humedad solo mientras el termostato informa de su modo, su temperatura objetivo y la temperatura de la habitación.
 

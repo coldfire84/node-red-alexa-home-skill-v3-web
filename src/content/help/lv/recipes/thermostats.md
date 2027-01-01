@@ -2,11 +2,11 @@
 title: "Termostati: temperatūra un režīms"
 summary: Iestatiet mērķa temperatūru un režīmu un rādiet telpas temperatūru.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats (pievienojiet Temperatūras sensors un Mitrums, lai ziņotu telpas temperatūru un mitrumu; Google rāda abus). Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**. Termostatam ir viena mērķa temperatūra: termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti.
+**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats. Jaunai ierīcei kopā ar to tiek atzīmēts Temperatūras sensors, lai ziņotu telpas temperatūru; noņemiet atzīmi, ja jūsu termostatam nav sensora. Pievienojiet Mitrums, lai ziņotu arī mitrumu; Google rāda abus. Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**. Termostatam ir viena mērķa temperatūra: termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti.
 
 Google rāda mitrumu tikai tad, kamēr termostats ziņo savu režīmu, mērķa temperatūru un telpas temperatūru.
 

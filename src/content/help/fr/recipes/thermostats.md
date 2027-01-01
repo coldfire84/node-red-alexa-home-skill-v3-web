@@ -2,11 +2,11 @@
 title: "Thermostats : température et mode"
 summary: Réglez une température de consigne et un mode, et affichez la température de la pièce.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Type d'appareil :** Thermostat / CVC. **Interface :** Thermostat (ajoutez Capteur de température et Humidité pour signaler la température et l'humidité de la pièce ; Google affiche les deux). Choisissez les modes de votre chauffage ; Chauffage ou Climatisation est obligatoire. Activez **Signaler l'état**. Un thermostat a une seule température de consigne : les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge.
+**Type d'appareil :** Thermostat / CVC. **Interface :** Thermostat. Sur un nouvel appareil, Capteur de température est coché avec lui pour signaler la température de la pièce ; décochez-le si votre thermostat n'a pas de capteur. Ajoutez Humidité pour signaler aussi l'humidité ; Google affiche les deux. Choisissez les modes de votre chauffage ; Chauffage ou Climatisation est obligatoire. Activez **Signaler l'état**. Un thermostat a une seule température de consigne : les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge.
 
 Google n'affiche l'humidité que tant que le thermostat signale son mode, sa température de consigne et la température de la pièce.
 

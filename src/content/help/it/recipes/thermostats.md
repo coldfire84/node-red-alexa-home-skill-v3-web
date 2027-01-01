@@ -2,11 +2,11 @@
 title: "Termostati: temperatura e modalità"
 summary: Imposta una temperatura desiderata e una modalità, e mostra la temperatura della stanza.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato (aggiungi Sensore di temperatura e Umidità per segnalare la temperatura e l'umidità della stanza; Google le mostra entrambe). Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**. Un termostato ha una sola temperatura desiderata: i termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati.
+**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato. Su un nuovo dispositivo, Sensore di temperatura viene selezionato insieme per segnalare la temperatura della stanza; deselezionalo se il tuo termostato non ha un sensore. Aggiungi Umidità per segnalare anche l'umidità; Google le mostra entrambe. Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**. Un termostato ha una sola temperatura desiderata: i termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati.
 
 Google mostra l'umidità solo mentre il termostato segnala la sua modalità, la temperatura desiderata e la temperatura della stanza.
 

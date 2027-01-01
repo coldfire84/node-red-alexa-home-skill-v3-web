@@ -2,11 +2,11 @@
 title: "Termostatai: temperatūra ir režimas"
 summary: Nustatykite tikslinę temperatūrą ir režimą ir rodykite kambario temperatūrą.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Įrenginio tipas:** Termostatas / ŠVOK. **Sąsaja:** Termostatas (pridėkite Temperatūros jutiklis ir Drėgmė, kad būtų pranešama kambario temperatūra ir drėgmė; Google rodo abi). Pasirinkite režimus, kuriuos turi jūsų šildymas; būtinas Šildymas arba Vėsinimas. Įjunkite **Pranešti būseną**. Termostatas turi vieną tikslinę temperatūrą: termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi.
+**Įrenginio tipas:** Termostatas / ŠVOK. **Sąsaja:** Termostatas. Naujame įrenginyje kartu pažymimas Temperatūros jutiklis, kad būtų pranešama kambario temperatūra; nuimkite žymėjimą, jei jūsų termostatas neturi jutiklio. Pridėkite Drėgmė, kad būtų pranešama ir drėgmė; Google rodo abi. Pasirinkite režimus, kuriuos turi jūsų šildymas; būtinas Šildymas arba Vėsinimas. Įjunkite **Pranešti būseną**. Termostatas turi vieną tikslinę temperatūrą: termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi.
 
 Google rodo drėgmę tik tol, kol termostatas praneša savo režimą, tikslinę temperatūrą ir kambario temperatūrą.
 

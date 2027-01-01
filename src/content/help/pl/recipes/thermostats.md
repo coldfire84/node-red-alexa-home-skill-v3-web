@@ -2,11 +2,11 @@
 title: "Termostaty: temperatura i tryb"
 summary: Ustawiaj temperaturę docelową i tryb oraz pokazuj temperaturę w pomieszczeniu.
 order: 4
-source: 3
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Typ urządzenia:** Termostat/ HVAC. **Interfejs:** Termostat (dodaj Czujnik temperatury i Wilgotność, aby raportować temperaturę i wilgotność w pomieszczeniu; Google pokazuje obie). Wybierz tryby, które ma Twoje ogrzewanie; Grzanie lub Chłodzenie jest wymagane. Włącz **Raportuj stan**. Termostat ma jedną temperaturę docelową: termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane.
+**Typ urządzenia:** Termostat/ HVAC. **Interfejs:** Termostat. W nowym urządzeniu Czujnik temperatury jest zaznaczany razem z nim, aby raportować temperaturę w pomieszczeniu; odznacz go, jeśli Twój termostat nie ma czujnika. Dodaj Wilgotność, aby raportować także wilgotność; Google pokazuje obie. Wybierz tryby, które ma Twoje ogrzewanie; Grzanie lub Chłodzenie jest wymagane. Włącz **Raportuj stan**. Termostat ma jedną temperaturę docelową: termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane.
 
 Google pokazuje wilgotność tylko wtedy, gdy termostat raportuje swój tryb, temperaturę docelową i temperaturę w pomieszczeniu.
 
