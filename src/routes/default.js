@@ -597,8 +597,8 @@ function passesLimiter(limiter, req, res) {
   });
 }
 // Before a change of email address is looked at further: the limit by
-// address, the current password (not asked of a superuser changing
-// another account), then the limit by account. The password comes before
+// address, the current password (only the owner may change it), then the
+// limit by account. The password comes before
 // the check that the address is free, so that check cannot be used
 // without it, and before the account's daily changes are counted, so a
 // wrong password does not use one up. True to go on; false when the
@@ -610,6 +610,7 @@ async function mayChangeAddress(req, res, account) {
   // address (POST /new-user), by address
   if (!(await passesLimiter(limiters.restrictiveLimiter, req, res)))
     return false;
+  // Only the owner gets here (POST /account/:user_id)
   if (String(req.user._id) === String(account._id)) {
     const given = req.body.currentPassword;
     let refusal;
@@ -1573,6 +1574,16 @@ router.post(
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
+          // Only the account's owner, with its password, changes its
+          // address: it is where a password reset goes, so no admin or
+          // operator can set it for another account
+          if (!isOwnAccount) {
+            logger.log(
+              'warn',
+              '[Account] Address change refused: not the account owner'
+            );
+            return res.status(403).type('text/plain').send('Forbidden');
+          }
           if (!isEmailAddress(user.email))
             return res
               .status(400)

@@ -75,6 +75,9 @@
   retries, the existing hourly limits and lanes, and a lease so only one
   process sends. An address refused for good is not mailed for 180 days.
   See docs/operations/mail.md.
+- An admin can no longer change another account's email address (the
+  address a password reset goes to). Only the owner changes it, with
+  the current password; an admin can still change its country.
 - Admin, Mail: a read-only view of the queue, stuck messages, the last
   SMTP error and daily and monthly totals. No address or message text is
   shown, and nothing can be sent from it.

@@ -79,7 +79,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [linkTokens.hashOf(sent[0].token), to, 0]);
   });
 
-  await t.test('the current password is needed; a superuser changing another account is exempt', async () => {
+  await t.test('the current password is needed; no admin changes another account\'s address', async () => {
     const { user, agent } = await signedIn();
     const since = mail.length;
     assert.equal((await save(agent, user, unique('nopass'), { currentPassword: undefined })).status, 400);
@@ -93,9 +93,16 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     // A country change needs no password
     assert.equal((await save(agent, user, user.email, { country: 'FR', currentPassword: undefined })).status, 201);
     const admin = await signedIn({ admin: true });
-    const to = unique('by-admin');
-    assert.equal((await save(admin.agent, user, to, { currentPassword: undefined })).status, 201);
-    assert.equal((await Account.findById(user._id)).email, to);
+    const before = mail.length;
+    for (const currentPassword of [undefined, 'Not-The-Password-1'])
+      assert.equal((await save(admin.agent, user, unique('by-admin'), { currentPassword })).status, 403);
+    const kept = await Account.findById(user._id);
+    assert.equal(kept.email, user.email, 'the owner\'s address is kept');
+    assert.equal(kept.isVerified, true);
+    assert.equal(kept.emailChange && kept.emailChange.previous, undefined);
+    assert.equal(mail.length, before, 'no email to the new address');
+    // The country of another account is still theirs to set
+    assert.equal((await save(admin.agent, user, user.email, { country: 'DE', currentPassword: undefined })).status, 201);
     // A superuser changing their own address gives the password
     assert.equal((await save(admin.agent, admin.user, unique('admin-own'), { currentPassword: undefined })).status, 400);
   });
@@ -411,11 +418,13 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('an account never verified gets the link and no notice', async () => {
-    const never = await fixtures.createUser({ isVerified: false });
-    const admin = await signedIn({ admin: true });
+    // Signed in, then marked never verified (such an account cannot sign
+    // in); only its owner can change its address
+    const { user: never, agent } = await signedIn();
+    await Account.updateOne({ _id: never._id }, { $set: { isVerified: false } });
     const to = unique('never');
     const since = mail.length;
-    assert.equal((await save(admin.agent, never, to, { currentPassword: undefined })).status, 201);
+    assert.equal((await save(agent, never, to)).status, 201);
     assert.equal(mailTo(to, since).length, 1);
     assert.equal(mailTo(never.email, since).length, 0);
     await assert.rejects(fixtures.login(app, never), /login failed/);
