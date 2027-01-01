@@ -4,8 +4,8 @@
 // EXECUTE answers, QUERY and Report State, whatever Node-RED reported.
 // OpenCloseRelative ("open a bit more", openRelativePercent -100 to 100)
 // reaches Node-RED as Google sent it (add-in 0.5.1 passes it to flows as
-// AdjustRangeValue), and its answer gives the stored position plus the
-// change, kept within 0 to 100, when a position is stored.
+// AdjustRangeValue). Its answer gives no position: Node-RED sets it
+// (123-relative-command-answers).
 const assert = require('assert/strict');
 const path = require('path');
 const request = require('supertest');
@@ -29,17 +29,13 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const curtain = await blind('Lounge Curtain', { googleDeviceType: 'CURTAIN' }, 90);
   const unknown = await blind('Hall Blind', {});
   const relative = (by) => ({ command: 'action.devices.commands.OpenCloseRelative', params: { openRelativePercent: by } });
-  const answer = async (device, execution) => ghome.statesAfterCommand(execution, await ghome.buildSyncDeviceAsync(device), device);
+  const answer = async (device, execution) => ghome.statesAfterCommand(execution, await ghome.buildSyncDeviceAsync(device));
   const action = (body) => request(app).post('/api/ghome/action').set('Authorization', 'Bearer ' + token).send(body);
 
-  await t.test('OpenCloseRelative: the stored position plus the change, kept within 0 to 100', async () => {
-    assert.deepEqual(await answer(lounge, relative(5)), { openPercent: 45 });
-    assert.deepEqual(await answer(lounge, relative(-10)), { openPercent: 30 });
-    assert.deepEqual(await answer(lounge, relative(80)), { openPercent: 100 });
-    assert.deepEqual(await answer(lounge, relative(-100)), { openPercent: 0 });
-    assert.deepEqual(await answer(curtain, relative(20)), { openPercent: 100 }, 'a curtain too');
-    assert.deepEqual(await answer(unknown, relative(5)), {}, 'no stored position: no state');
-    assert.deepEqual(await answer(lounge, relative(150)), {}, 'outside -100 to 100: no state');
+  await t.test('OpenCloseRelative: no position in the answer, stored or not', async () => {
+    for (const device of [lounge, curtain, unknown]) {
+      for (const by of [5, -10, 80, -100, 150]) assert.deepEqual(await answer(device, relative(by)), {}, device.friendlyName + ' ' + by);
+    }
   });
 
   await t.test('OpenClose: an openPercent outside 0 to 100 is never answered', async () => {
@@ -51,7 +47,6 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('a fractional position is answered as a whole percent', async () => {
     const half = await blind('Landing Blind', {}, 42.5);
-    assert.deepEqual(await answer(half, relative(5)), { openPercent: 48 }, 'relative: 47.5 rounds to 48');
     assert.deepEqual(await answer(half, { command: 'action.devices.commands.OpenClose', params: { openPercent: 33.3 } }), { openPercent: 33 });
     const states = await ghome.queryDeviceStateAsync(half);
     assert.equal(states.openPercent, 43, 'QUERY and Report State: 42.5 rounds to 43');
@@ -75,7 +70,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(await state.reportable.google(low), { openPercent: 0 });
   });
 
-  await t.test('OpenCloseRelative reaches Node-RED as Google sent it, and the answer has the new position', async () => {
+  await t.test('OpenCloseRelative reaches Node-RED as Google sent it, and the answer has no position', async () => {
     const topic = 'command/' + user.username + '/' + lounge.endpointId;
     const from = broker.published.length;
     const execution = relative(5);
@@ -94,6 +89,6 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     broker.emit('message', 'response/' + user.username + '/' + lounge.endpointId, Buffer.from(JSON.stringify({ messageId: message.requestId, success: true })));
     const res = await pending;
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.payload.commands, [{ ids: [String(lounge.endpointId)], status: 'SUCCESS', states: { online: true, openPercent: 45 } }]);
+    assert.deepEqual(res.body.payload.commands, [{ ids: [String(lounge.endpointId)], status: 'SUCCESS', states: { online: true } }]);
   });
 };

@@ -560,25 +560,13 @@ const buildSyncDeviceAsync = async (device) => {
 
 // EXECUTE: the states a command's parameters set, for the response's
 // "states" ("the states after execution, if available"), limited to state
-// fields of the device's traits. Parameters with no state are left out.
-// dbDevice (optional): the stored device, for the states of a relative
-// command (OpenCloseRelative: the stored position plus the change)
-const statesAfterCommand = (execution, syncDevice, dbDevice) => {
+// fields of the device's traits. Parameters with no state are left out, so
+// a relative command (BrightnessRelative, OpenCloseRelative and the like)
+// gives no state for what it changes: Node-RED carries it out and the
+// result is not known here; it follows in Report State
+const statesAfterCommand = (execution, syncDevice) => {
   var params = (execution && execution.params) || {};
   var states = {};
-  var stored = (dbDevice && dbDevice.state) || {};
-  // "openRelativePercent ... Value must be between -100 and 100"
-  if (
-    execution &&
-    execution.command == 'action.devices.commands.OpenCloseRelative' &&
-    typeof params.openRelativePercent == 'number' &&
-    params.openRelativePercent >= -100 &&
-    params.openRelativePercent <= 100 &&
-    typeof stored.rangeValue == 'number'
-  ) {
-    var opened = openPercentOf(stored.rangeValue + params.openRelativePercent);
-    if (opened !== undefined) states.openPercent = opened;
-  }
   if (typeof params.on == 'boolean') states.on = params.on;
   if (Number.isInteger(params.brightness))
     states.brightness = params.brightness;
@@ -627,6 +615,23 @@ const statesAfterCommand = (execution, syncDevice, dbDevice) => {
   }
   return states;
 };
+
+// The states a relative command changes: not known after it, so an
+// earlier command's value for them in the same EXECUTE is dropped
+const RELATIVE_CHANGES = {
+  'action.devices.commands.BrightnessRelative': ['brightness'],
+  'action.devices.commands.OpenCloseRelative': ['openPercent'],
+  'action.devices.commands.volumeRelative': ['currentVolume'],
+  'action.devices.commands.SetFanSpeedRelative': ['currentFanSpeedSetting'],
+  'action.devices.commands.TemperatureRelative': [
+    'thermostatTemperatureSetpoint',
+  ],
+};
+const statesMadeUnknown = (execution) =>
+  execution &&
+  Object.prototype.hasOwnProperty.call(RELATIVE_CHANGES, execution.command)
+    ? RELATIVE_CHANGES[execution.command]
+    : [];
 
 // openPercent: "the percentage that a device is opened, where 0 is closed
 // and 100 is fully open" (traits/openclose). A number is kept within 0 to
@@ -732,6 +737,7 @@ function getSafe(fn) {
 module.exports = {
   buildSyncDeviceAsync,
   statesAfterCommand,
+  statesMadeUnknown,
   queryDeviceStateAsync,
   sendStateAsync,
   gHomeReplaceCapability,

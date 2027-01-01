@@ -167,7 +167,9 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         assert.match(recent, /<th scope="col" class="c-time">Time<\/th><th scope="col">Task<\/th><th scope="col">Result<\/th><th scope="col">Summary<\/th><th scope="col">Started by<\/th><th scope="col" class="n">Duration<\/th>/);
         const groups = [...recent.matchAll(/<tr class="day"><th scope="rowgroup" colspan="6">([^<]+)<\/th><\/tr>/g)].map((m) => m[1]);
         assert.ok(groups[0].startsWith('Today, '), groups[0]);
-        assert.ok(groups.some((g) => g.startsWith('Yesterday, ') || day(at(26)) !== day(at(24 + new Date().getUTCHours() + 1))), groups.join('|'));
+        // The run 26 hours ago falls on yesterday only when it is past 02:00 UTC
+        const ranYesterday = day(at(26)) === day(at(24));
+        assert.ok(!ranYesterday || groups.some((g) => g.startsWith('Yesterday, ')), groups.join('|'));
         assert.equal((recent.match(/<tbody>/g) || []).length, groups.length, 'a group a day');
         assert.match(recent, /<td class="c-time num"><time datetime="[^"]+Z">\d\d:\d\d<\/time><\/td>/);
         assert.match(recent, /<td class="c-res"><span class="sp crit">Failed<\/span><\/td>/);
