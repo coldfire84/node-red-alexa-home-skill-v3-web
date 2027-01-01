@@ -21,6 +21,7 @@ const {
   temperatureScaleOf,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
+const { READINGS } = require('./readings');
 
 // The properties each interface owns in the stored state
 const CAPABILITY_PROPERTIES = Object.freeze({
@@ -33,13 +34,14 @@ const CAPABILITY_PROPERTIES = Object.freeze({
   [humidity.CAPABILITY]: [humidity.FIELD, humidity.TIME_FIELD],
   InputController: ['input'],
   LockController: ['lock'],
-  MotionSensor: ['motion'],
+  // The time of the flow's last reading (readings.js)
+  MotionSensor: ['motion', READINGS.motion.timeField],
   PercentageController: ['percentage'],
   PlaybackController: ['playback'],
   PowerController: ['power'],
   RangeController: ['rangeValue'],
   Speaker: ['volume', 'mute'],
-  TemperatureSensor: ['temperature'],
+  TemperatureSensor: ['temperature', READINGS.temperature.timeField],
   // A thermostat reports its room temperature too
   ThermostatController: ['thermostatSetPoint', 'thermostatMode', 'temperature'],
 });
@@ -143,8 +145,9 @@ function createState(device, now) {
 
 /**
  * The update pipeline stages for the state of an edited device, in order:
- * (1) a thermostat's or temperature sensor's setpoint and temperature are
- * removed when its scale changes, as they were in the old scale; (2) the
+ * (1) a thermostat's or temperature sensor's setpoint and temperature (and
+ * the time of that reading) are removed when its scale changes, as they
+ * were in the old scale; (2) the
  * defaults of newly ticked interfaces are merged under the stored state, so
  * every stored property (0 and false too) wins; (3) the properties of
  * unticked interfaces are removed. previous: the stored device as read;
@@ -154,7 +157,13 @@ function createState(device, now) {
 function editStages(previous, next, now) {
   const stages = [];
   if (temperatureScaleOf(previous) !== temperatureScaleOf(next))
-    stages.push({ $unset: ['state.thermostatSetPoint', 'state.temperature'] });
+    stages.push({
+      $unset: [
+        'state.thermostatSetPoint',
+        'state.temperature',
+        'state.' + READINGS.temperature.timeField,
+      ],
+    });
   const before = new Set(previous.capabilities || []);
   const added = (next.capabilities || []).filter((c) => !before.has(c));
   stages.push({
