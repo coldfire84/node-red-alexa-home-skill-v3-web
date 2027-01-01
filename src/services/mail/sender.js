@@ -223,7 +223,10 @@ function createSender({
       result.outcome !== 'refused' && message.attempts < message.maxAttempts;
     const delay = retryDelay(message.attempts, d);
     if (retries && after.getTime() + delay < message.expiresAt.getTime()) {
-      await queue.requeueAsync(message, delay, after);
+      await queue.requeueAsync(message, delay, after, {
+        outcome: result.outcome,
+        code: result.code,
+      });
       return;
     }
     return finish(message, 'failed', {

@@ -152,18 +152,20 @@ async function finishAsync(
 /**
  * Puts a claimed message back in the queue, to be tried at now + delayMs.
  * countAttempt false: it was not sent at all (no room), so the attempt is
- * given back.
+ * given back. outcome and code: the last attempt's, for Admin, Mail.
  */
 async function requeueAsync(
   message,
   delayMs,
   now = new Date(),
-  { countAttempt = true } = {}
+  { countAttempt = true, outcome, code } = {}
 ) {
   const update = {
     $set: { state: 'queued', nextAttemptAt: new Date(now.getTime() + delayMs) },
     $unset: { claim: 1, claimedUntil: 1 },
   };
+  if (outcome) update.$set.outcome = outcome;
+  if (code) update.$set.code = code;
   if (!countAttempt) update.$inc = { attempts: -1 };
   const done = await MailMessage.updateOne(
     { _id: message._id, claim: message.claim },

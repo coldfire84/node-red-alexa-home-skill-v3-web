@@ -288,6 +288,7 @@ const STATES = [
   },
   { name: 'admin-resend', url: '/admin/resend', as: 'admin' },
   { name: 'admin-tasks', url: '/admin/tasks', as: 'admin' },
+  { name: 'admin-mail', url: '/admin/mail', as: 'admin' },
   { name: 'admin-task', url: '/admin/tasks/inactive-accounts', as: 'admin' },
   {
     name: 'admin-task-refresh-analytics',
