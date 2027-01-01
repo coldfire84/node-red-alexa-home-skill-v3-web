@@ -218,6 +218,9 @@ test('web app (' + SRC + ')', async (t) => {
     ? { getUri: (db) => withDb(process.env.TEST_MONGO_URI, db), stop: async () => {} }
     : await MongoMemoryServer.create({
         binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
+        // Journaled, as production is: writes that wait for the journal
+        // (services/lock-pin.js) are refused by the in-memory engine
+        instance: { storageEngine: 'wiredTiger' },
       });
   // What the app asks of the server, for features/99-server-calls.test.js
   const calls = require('./server-calls').start(SRC);
