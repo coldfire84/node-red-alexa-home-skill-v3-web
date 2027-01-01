@@ -34,13 +34,22 @@ function bridgeDetails(device) {
   const capabilities = Array.isArray(device.capabilities)
     ? device.capabilities
     : [];
-  const stored = device.state || {};
+  const stored =
+    device.state !== null &&
+    typeof device.state === 'object' &&
+    !Array.isArray(device.state)
+      ? device.state
+      : {};
   const covered = new Set(
     capabilities.flatMap((c) => CAPABILITY_PROPERTIES[c] || [])
   );
   const state = {};
   for (const property of RESTORABLE_PROPERTIES) {
-    if (covered.has(property) && isValidState(property, stored[property]))
+    if (
+      covered.has(property) &&
+      Object.hasOwn(stored, property) &&
+      isValidState(property, stored[property])
+    )
       state[property] = stored[property];
   }
   const details = {};

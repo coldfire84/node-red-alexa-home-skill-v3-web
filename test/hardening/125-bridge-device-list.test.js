@@ -192,6 +192,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  await t.test('bridge: only values the stored state holds itself', () => {
+    const inherited = Object.create({ brightness: 40 });
+    assert.equal(
+      bridgeDetails({
+        capabilities: ['BrightnessController'],
+        state: inherited,
+      }),
+      undefined
+    );
+    const shadowed = { hasOwnProperty: 1, brightness: 40 };
+    assert.deepEqual(
+      bridgeDetails({
+        capabilities: ['BrightnessController'],
+        state: shadowed,
+      }),
+      { state: { brightness: 40 } }
+    );
+  });
+
   await t.test(
     "Alexa's list is unchanged: no bridge, checked on reuse, valid",
     async () => {

@@ -190,6 +190,12 @@ function inputKey(name) {
   return input ? input.key : name;
 }
 
+// Humidity is offered for these device types only (device-modal.ejs)
+const HUMIDITY_CATEGORIES = ['TEMPERATURE_SENSOR', 'THERMOSTAT'];
+const isClimateDevice = (device) =>
+  Array.isArray(device.displayCategories) &&
+  device.displayCategories.some((c) => HUMIDITY_CATEGORIES.includes(c));
+
 /** Whether the thermostat modes include one Alexa requires (HEAT or COOL). */
 const hasHeatOrCool = (modes) =>
   Array.isArray(modes) && (modes.includes('HEAT') || modes.includes('COOL'));
@@ -248,7 +254,8 @@ function problems(device) {
     add('capabilities', 'capabilities.required', 'Choose at least one action.');
   } else if (
     capabilities.some((c) => !CAPABILITIES.includes(c)) ||
-    new Set(capabilities).size !== capabilities.length
+    new Set(capabilities).size !== capabilities.length ||
+    (capabilities.includes('HumiditySensor') && !isClimateDevice(d))
   ) {
     add(
       'capabilities',

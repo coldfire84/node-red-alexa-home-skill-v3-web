@@ -411,7 +411,12 @@ function acknowledge(tracker, waiting, success, answer) {
   if (!entry || entry.result || !entry.pending.delete(waiting)) return;
   // One acknowledgement from the flow (or from an add-in that does not
   // say) is enough for SUCCESS
-  if (!(answer && answer.auto === true)) entry.confirmed = true;
+  const auto =
+    answer !== null &&
+    typeof answer === 'object' &&
+    Object.hasOwn(answer, 'auto') &&
+    answer.auto === true;
+  if (!auto) entry.confirmed = true;
   if (!success) {
     failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {

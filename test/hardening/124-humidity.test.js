@@ -376,4 +376,67 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(page.text, /var CLIMATE_OPTIONAL = \['HumiditySensor'\]/);
     }
   );
+  await t.test(
+    'Humidity is refused on other device types, on create and on edit',
+    async () => {
+      const agent = await fixtures.login(app, user);
+      const lamp = {
+        friendlyName: 'Damp Lamp',
+        description: 'Lamp',
+        capabilities: ['PowerController', 'HumiditySensor'],
+        displayCategories: ['LIGHT'],
+        reportState: true,
+        attributes: {},
+      };
+      const created = await agent
+        .put('/devices')
+        .set('Origin', SITE_ORIGIN)
+        .send(lamp);
+      assert.equal(created.status, 400);
+      assert.equal(
+        await Devices.countDocuments({ friendlyName: 'Damp Lamp' }),
+        0
+      );
+      const light = await fixtures.createDevice(user, {
+        friendlyName: 'Porch Light',
+        capabilities: ['PowerController'],
+        displayCategories: ['LIGHT'],
+      });
+      const current = await stored(light);
+      const edited = await agent
+        .post('/device/' + light._id)
+        .set('Origin', SITE_ORIGIN)
+        .send(
+          Object.assign({}, current, {
+            _id: String(current._id),
+            capabilities: ['PowerController', 'HumiditySensor'],
+          })
+        );
+      assert.equal(edited.status, 400);
+      assert.deepEqual((await stored(light)).capabilities, ['PowerController']);
+    }
+  );
+
+  await t.test(
+    'a state message that shadows hasOwnProperty is read by its own fields',
+    async () => {
+      const device = await fixtures.createDevice(user, {
+        friendlyName: 'Attic Sensor',
+        capabilities: ['TemperatureSensor', 'HumiditySensor'],
+        displayCategories: ['TEMPERATURE_SENSOR'],
+        attributes: { temperatureScale: 'CELSIUS' },
+        state: { temperature: 20, time: '2027-01-01T09:00:00.000Z' },
+      });
+      const outcome = await state.updateDeviceState(
+        user.username,
+        device.endpointId,
+        { state: { hasOwnProperty: 1, temperature: 24, humidity: 41 } }
+      );
+      assert.equal(outcome.outcome, 'updated');
+      const after = await stored(device);
+      assert.equal(after.state.temperature, 24);
+      assert.equal(after.state.humidity, 41);
+      assert.equal(Object.hasOwn(after.state, 'hasOwnProperty'), false);
+    }
+  );
 };

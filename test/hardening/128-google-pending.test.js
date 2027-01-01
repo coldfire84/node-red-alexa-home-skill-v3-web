@@ -185,6 +185,39 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    "an auto flag that is not the message's own field: SUCCESS",
+    async () => {
+      const from = broker.published.length;
+      const pending = request(app)
+        .post('/api/ghome/action')
+        .set('Authorization', 'Bearer ' + token)
+        .send({
+          requestId: 'pending-' + ++requests,
+          inputs: [
+            {
+              intent: 'action.devices.EXECUTE',
+              payload: { commands: one(porch, [ON]) },
+            },
+          ],
+        })
+        .then((r) => r);
+      const [sent] = await publishedFor(porch, from, 1);
+      // As a crafted message could carry it: in a __proto__ field
+      broker.emit(
+        'message',
+        'response/' + user.username + '/' + porch.endpointId,
+        Buffer.from(
+          '{"messageId":' +
+            JSON.stringify(sent.requestId) +
+            ',"success":true,"__proto__":{"auto":true}}'
+        )
+      );
+      const res = await pending;
+      assert.equal(res.body.payload.commands[0].status, 'SUCCESS');
+    }
+  );
+
   await t.test('a failure is still an error, auto or not', async () => {
     const answer = await execute(one(hall, [ON]), [
       [hall, [{ auto: true, success: false }]],
