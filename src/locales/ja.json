@@ -72,6 +72,7 @@
     "ColorController": "色制御",
     "ColorTemperatureController": "色温度制御",
     "ContactSensor": "開閉センサー",
+    "HumiditySensor": "湿度センサー",
     "InputController": "入力制御",
     "LockController": "ロック制御",
     "MotionSensor": "人感センサー",
@@ -339,6 +340,7 @@
       "contactOpen": "開",
       "contactClosed": "閉",
       "brightness": "明るさ {{value}}%",
+      "humidity": "湿度 {{value}}%",
       "position": "位置 {{value}}",
       "percentage": "{{value}}%",
       "volume": "音量 {{value}}",
@@ -478,7 +480,7 @@
       "SMARTPLUG": "スマートプラグ/コンセント",
       "SWITCH": "スマートスイッチ",
       "SPEAKER": "スピーカー",
-      "TEMPERATURE_SENSOR": "温度センサー",
+      "TEMPERATURE_SENSOR": "温度・湿度センサー",
       "THERMOSTAT": "サーモスタット/空調",
       "OTHER": "高度な設定/その他"
     },
@@ -503,6 +505,10 @@
       "ContactSensor": {
         "label": "開閉センサー",
         "tip": "センサーのデータを取得できるようにする"
+      },
+      "HumiditySensor": {
+        "label": "湿度",
+        "tip": "部屋の相対湿度を 0〜100% で報告します"
       },
       "InputController": {
         "label": "入力",

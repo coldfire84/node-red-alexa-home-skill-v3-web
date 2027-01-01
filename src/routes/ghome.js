@@ -42,6 +42,7 @@ const {
 // Functions
 ///////////////////////////////////////////////////////////////////////////
 const queryDeviceStateAsync = gHomeFunc.queryDeviceStateAsync;
+const notReadyAsync = gHomeFunc.notReadyAsync;
 const removeUserServices = servicesFunc.removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
@@ -286,7 +287,14 @@ router.post(
               // From existing devices object, confirm matching device exists
               var data = devices.find((obj) => obj.endpointId == dev.id);
               // If exists, get state, ion GHome format and add to response payload
-              if (data) {
+              // A thermostat with no valid mode or setpoint stored is not
+              // ready: there is no complete state to give
+              if (data && (await notReadyAsync(data))) {
+                response.payload.devices[data.endpointId] = {
+                  status: 'ERROR',
+                  errorCode: 'deviceNotReady',
+                };
+              } else if (data) {
                 var state = await queryDeviceStateAsync(data);
                 if (state != undefined) {
                   response.payload.devices[data.endpointId] = Object.assign(

@@ -197,6 +197,12 @@
 								</label>
 							</div>
 							<div class="form-check">
+								<input title="<%= t('interfaces.HumiditySensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="HumiditySensor" value="HumiditySensor">
+								<label class="form-check-label" for="HumiditySensor">
+									<span data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.HumiditySensor.tip') %>"><%= t('deviceForm.caps.HumiditySensor.label') %> <%- icon('question', 'ic-sm') %></span>
+								</label>
+							</div>
+							<div class="form-check">
 									<input title="<%= t('interfaces.InputController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="InputController" value="InputController">
 								<label class="form-check-label" for="InputController">
 										<span data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.InputController.tip') %>"><%= t('deviceForm.caps.InputController.label') %> <%- icon('question', 'ic-sm') %></span>

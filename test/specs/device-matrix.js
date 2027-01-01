@@ -10,6 +10,7 @@ const ALL = [
   'ColorController',
   'ColorTemperatureController',
   'ContactSensor',
+  'HumiditySensor',
   'InputController',
   'LockController',
   'MotionSensor',
@@ -24,7 +25,11 @@ const ALL = [
   'ThermostatController',
 ];
 
-/** The state the service stores for new devices (services/default-state.js). */
+/**
+ * The state the service stores for new devices (services/default-state.js),
+ * plus a humidity reading: humidity has no default, so a device with the
+ * interface is given one as Node-RED would report it.
+ */
 function stateFor(capabilities, scale) {
   const state = { time: '2026-12-22T10:00:00.000Z' };
   for (const c of capabilities) {
@@ -51,6 +56,7 @@ function stateFor(capabilities, scale) {
         temperature: 21,
       });
     if (c === 'InputController') state.input = 'HDMI1';
+    if (c === 'HumiditySensor') state.humidity = 45;
   }
   return state;
 }
@@ -155,6 +161,10 @@ function portalDevices() {
       device('TEMPERATURE_SENSOR', ['TemperatureSensor'], o)
     );
     add(
+      'temperature sensor with humidity',
+      device('TEMPERATURE_SENSOR', ['TemperatureSensor', 'HumiditySensor'], o)
+    );
+    add(
       'temperature sensor in Fahrenheit',
       device(
         'TEMPERATURE_SENSOR',
@@ -164,6 +174,7 @@ function portalDevices() {
     );
     for (const s of subsets([
       'TemperatureSensor',
+      'HumiditySensor',
       'PowerController',
       'PercentageController',
       'RangeController',

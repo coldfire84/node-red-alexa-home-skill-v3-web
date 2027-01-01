@@ -20,6 +20,7 @@ const {
   FAHRENHEIT,
   temperatureScaleOf,
 } = require('./temperature-scale');
+const humidity = require('./humidity');
 
 // The properties each interface owns in the stored state
 const CAPABILITY_PROPERTIES = Object.freeze({
@@ -28,6 +29,8 @@ const CAPABILITY_PROPERTIES = Object.freeze({
   ColorController: ['colorHue', 'colorSaturation', 'colorBrightness'],
   ColorTemperatureController: ['colorTemperature'],
   ContactSensor: ['contact'],
+  // Reported by Node-RED only: never given a default
+  [humidity.CAPABILITY]: [humidity.FIELD, humidity.TIME_FIELD],
   InputController: ['input'],
   LockController: ['lock'],
   MotionSensor: ['motion'],

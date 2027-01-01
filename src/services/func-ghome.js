@@ -11,6 +11,7 @@ const {
   temperatureScaleOf,
   toCelsius,
 } = require('./temperature-scale');
+const humidity = require('./humidity');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -159,19 +160,10 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
+      // Only complete: Home Graph "overwrites all data for that trait"
+      // with each report, so an incomplete trait is left out
       if (trait == 'action.devices.traits.TemperatureSetting') {
-        dev.thermostatMode = device.state.thermostatMode.toLowerCase();
-        // Stored in the device's scale; Google's states are in Celsius
-        dev.thermostatTemperatureSetpoint = toCelsius(
-          device.state.thermostatSetPoint,
-          device
-        );
-        if (device.state.hasOwnProperty('temperature')) {
-          dev.thermostatTemperatureAmbient = toCelsius(
-            device.state.temperature,
-            device
-          );
-        }
+        Object.assign(dev, temperatureSettingStates(device, synced));
       }
       // Volume: currentVolume and isMuted together (isMuted is required as
       // volumeCanMuteAndUnmute is true), and only with a stored volume:
@@ -197,6 +189,44 @@ const queryDeviceStateAsync = async (device) => {
     logger.log('warn', '[GHome Query API] queryDeviceState error: ' + e.stack);
     return undefined;
   }
+};
+
+// TemperatureSetting states, in Celsius (services/temperature-scale.js), or
+// undefined while they are incomplete: a stored mode that is one of the
+// SYNC modes and a stored setpoint are needed. The room temperature is
+// added when it is stored. Google lists it in the trait's states too, but
+// thermostats without one have always reported without it, so that stays
+// (a recorded exception); humidity is added only to a trait that also has
+// the room temperature, so it never widens that exception
+function temperatureSettingStates(device, synced) {
+  var state = device.state || {};
+  var modes = getSafe(() => synced.attributes.availableThermostatModes) || [];
+  var mode = THERMOSTAT_MODES[String(state.thermostatMode).toUpperCase()];
+  if (!modes.includes(mode) || !Number.isFinite(state.thermostatSetPoint))
+    return undefined;
+  var states = {
+    thermostatMode: mode,
+    thermostatTemperatureSetpoint: toCelsius(state.thermostatSetPoint, device),
+  };
+  if (Number.isFinite(state.temperature)) {
+    states.thermostatTemperatureAmbient = toCelsius(state.temperature, device);
+    if (humidity.hasHumidity(device) && humidity.isHumidity(state.humidity))
+      states.thermostatHumidityAmbient = state.humidity;
+  }
+  return states;
+}
+
+// QUERY: true for a device whose TemperatureSetting states are incomplete
+// (no valid mode or setpoint stored). Google's answer for it is
+// deviceNotReady ("<device(s)> <is/are>n't ready",
+// developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
+const notReadyAsync = async (device) => {
+  var synced = await buildSyncDeviceAsync(device);
+  return Boolean(
+    synced &&
+    synced.traits.includes('action.devices.traits.TemperatureSetting') &&
+    temperatureSettingStates(device, synced) === undefined
+  );
 };
 
 const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
@@ -788,6 +818,7 @@ module.exports = {
   statesAfterCommand,
   statesMadeUnknown,
   queryDeviceStateAsync,
+  notReadyAsync,
   sendStateAsync,
   gHomeReplaceCapability,
   gHomeReplaceType,

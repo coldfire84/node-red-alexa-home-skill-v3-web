@@ -19,6 +19,7 @@ const {
   setpointForDevice,
   changeForDevice,
 } = require('./temperature-scale');
+const humidity = require('./humidity');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 // Per-account history (only with RECORD_TRAFFIC=1), loaded when used
@@ -271,6 +272,19 @@ const queryDeviceStateAsync = async (device) => {
                 });
               }
               break;
+            case 'HumiditySensor':
+              // Only a valid stored reading, with its own sample time:
+              // until the first one, humidity is left out rather than made up
+              if (humidity.isHumidity(deviceJSON.state.humidity)) {
+                properties.push({
+                  namespace: 'Alexa.HumiditySensor',
+                  name: 'relativeHumidity',
+                  value: deviceJSON.state.humidity,
+                  timeOfSample: humidity.sampleTime(deviceJSON.state),
+                  uncertaintyInMilliseconds: 1000,
+                });
+              }
+              break;
             case 'ThermostatController': {
               // Each property on its own, only when known: "All the
               // properties are optional" (Alexa.ThermostatController); the
@@ -470,13 +484,15 @@ const buildEndpointAsync = async (device, fixes) => {
 
 // Interfaces whose properties are sensor readings: their changes are
 // reported as PHYSICAL_INTERACTION, as in Amazon's MotionSensor,
-// ContactSensor and TemperatureSensor examples. Other changes keep
+// ContactSensor and TemperatureSensor examples; humidity is read by the
+// same sensors, so it is reported the same way. Other changes keep
 // APP_INTERACTION ("Customer interaction with a device app",
 // Alexa.ChangeReport): the service cannot tell what changed them.
 const SENSOR_INTERFACES = [
   'Alexa.MotionSensor',
   'Alexa.ContactSensor',
   'Alexa.TemperatureSensor',
+  'Alexa.HumiditySensor',
 ];
 
 // A ChangeReport for a device (queryDeviceStateAsync properties): "You
@@ -1161,6 +1177,10 @@ const replaceCapabilityAsync = async (
       return withProperties('ColorTemperatureController', [
         'colorTemperatureInKelvin',
       ]);
+    case 'HumiditySensor':
+      // Declared as soon as the interface is ticked; state leaves humidity
+      // out until Node-RED reports a reading (queryDeviceStateAsync)
+      return withProperties('HumiditySensor', ['relativeHumidity']);
     case 'InputController':
       // Input names from Amazon's list; commands and state are translated
       // to and from the names Node-RED flows use (device-rules.js INPUTS)

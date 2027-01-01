@@ -72,6 +72,7 @@
     "ColorController": "Spalvos valdymas",
     "ColorTemperatureController": "Spalvos temperatūros valdymas",
     "ContactSensor": "Kontaktinis jutiklis",
+    "HumiditySensor": "Drėgmės jutiklis",
     "InputController": "Įvesties valdymas",
     "LockController": "Užrakto valdymas",
     "MotionSensor": "Judesio jutiklis",
@@ -342,6 +343,7 @@
       "contactOpen": "Atidaryta",
       "contactClosed": "Uždaryta",
       "brightness": "Ryškumas {{value}}%",
+      "humidity": "Drėgmė {{value}}%",
       "position": "padėtis {{value}}",
       "percentage": "{{value}}%",
       "volume": "garsumas {{value}}",
@@ -499,7 +501,7 @@
       "SMARTPLUG": "Išmanusis kištukas / lizdas",
       "SWITCH": "Išmanusis jungiklis",
       "SPEAKER": "Garsiakalbis",
-      "TEMPERATURE_SENSOR": "Temperatūros jutiklis",
+      "TEMPERATURE_SENSOR": "Temperatūros / drėgmės jutiklis",
       "THERMOSTAT": "Termostatas / ŠVOK",
       "OTHER": "Išplėstinis / kitas"
     },
@@ -524,6 +526,10 @@
       "ContactSensor": {
         "label": "Kontaktinis jutiklis",
         "tip": "Leisti gauti jutiklio duomenis"
+      },
+      "HumiditySensor": {
+        "label": "Drėgmė",
+        "tip": "Pranešti santykinę patalpos drėgmę nuo 0 iki 100%"
       },
       "InputController": {
         "label": "Įvestis",

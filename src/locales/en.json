@@ -72,6 +72,7 @@
     "ColorController": "Colour control",
     "ColorTemperatureController": "Colour temperature control",
     "ContactSensor": "Contact sensor",
+    "HumiditySensor": "Humidity sensor",
     "InputController": "Input control",
     "LockController": "Lock control",
     "MotionSensor": "Motion sensor",
@@ -340,6 +341,7 @@
       "contactOpen": "Open",
       "contactClosed": "Closed",
       "brightness": "{{value}}% brightness",
+      "humidity": "{{value}}% humidity",
       "position": "position {{value}}",
       "percentage": "{{value}}%",
       "volume": "volume {{value}}",
@@ -486,7 +488,7 @@
       "SMARTPLUG": "Smart plug / socket",
       "SWITCH": "Smart switch",
       "SPEAKER": "Speaker",
-      "TEMPERATURE_SENSOR": "Temperature sensor",
+      "TEMPERATURE_SENSOR": "Temperature / humidity sensor",
       "THERMOSTAT": "Thermostat / HVAC",
       "OTHER": "Advanced / other"
     },
@@ -511,6 +513,10 @@
       "ContactSensor": {
         "label": "Contact sensor",
         "tip": "Make sensor data retrievable"
+      },
+      "HumiditySensor": {
+        "label": "Humidity",
+        "tip": "Report the room's relative humidity, from 0 to 100%"
       },
       "InputController": {
         "label": "Input",

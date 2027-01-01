@@ -18,6 +18,7 @@ const buildChangeReport = alexaFunc.buildChangeReport;
 const splitChanged = alexaFunc.splitChanged;
 const motionGap = require('./motion-report-gap');
 const homegraph = require('./homegraph');
+const humidity = require('./humidity');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
 const alexaSendState = alexaFunc.sendStateAsync;
@@ -89,6 +90,7 @@ const STATE_FIELDS = [
   'colorSaturation',
   'colorTemperature',
   'contact',
+  'humidity',
   'input',
   'lock',
   'mode',
@@ -701,6 +703,36 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
+    if (payload.state.hasOwnProperty(humidity.FIELD)) {
+      // Humidity, with validation (services/humidity.js). Stored only for a
+      // device with the Humidity interface; for one without it (a raw MQTT
+      // message, an older flow, or an update queued before the interface
+      // was unticked) it is dropped without an alert, so the message's
+      // other values still apply. An unchanged reading keeps its sample
+      // time
+      var reading = payload.state[humidity.FIELD];
+      if (!humidity.isHumidity(reading)) {
+        alerts.push(
+          '[' +
+            dev.friendlyName +
+            '] ' +
+            'Invalid humidity state, expecting payload.state.humidity (number, ' +
+            humidity.HUMIDITY_PERCENT.min +
+            '-' +
+            humidity.HUMIDITY_PERCENT.max +
+            ')'
+        );
+      } else if (!humidity.hasHumidity(dev)) {
+        logger.log(
+          'debug',
+          '[State] Humidity dropped, the device has no Humidity interface: ' +
+            endpointId
+        );
+      } else if (reading !== dev.state[humidity.FIELD]) {
+        dev.state[humidity.FIELD] = reading;
+        dev.state[humidity.TIME_FIELD] = dt;
+      }
+    }
     if (payload.state.hasOwnProperty('volume')) {
       // Volume, with basic validation
       if (typeof payload.state.volume == 'number') {
@@ -767,17 +799,17 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       var motionWrite = motionFields(dev, storedState);
       var write = { $set: Object.assign({ state: dev.state }, motionWrite.set) };
       if (motionWrite.unset) write.$unset = motionWrite.unset;
-      // A no motion due time: an update pipeline, so the server reads the
-      // stored motion time in the same write
-      if (motionWrite.due)
-        write = [
-          {
-            $set: {
-              state: { $literal: plainState(dev.state) },
-              alexaMotionDue: motionWrite.due,
-            },
-          },
-        ];
+      // A no motion due time, or a state with humidity: an update
+      // pipeline, so the server reads the stored motion time and the
+      // device's interfaces in the same write
+      var stateWrite = stateExpression(dev.state);
+      if (motionWrite.due || !Object.hasOwn(stateWrite, '$literal')) {
+        var set = Object.assign({ state: stateWrite }, motionWrite.set);
+        if (motionWrite.due) set.alexaMotionDue = motionWrite.due;
+        write = [{ $set: set }];
+        if (motionWrite.unset)
+          write.push({ $unset: Object.keys(motionWrite.unset) });
+      }
       await Devices.updateOne(
         { username: username, endpointId: endpointId },
         write,
@@ -1195,6 +1227,29 @@ function withState(device, state) {
     time: copy.state ? copy.state.time : undefined,
   });
   return copy;
+}
+
+// The state to write, as an update pipeline expression. Humidity is kept
+// only while the device has the Humidity interface at the moment of the
+// write, so a reading applied just as the interface is unticked cannot
+// store it again
+function stateExpression(state) {
+  const plain = plainState(state);
+  if (
+    !Object.hasOwn(plain, humidity.FIELD) &&
+    !Object.hasOwn(plain, humidity.TIME_FIELD)
+  )
+    return { $literal: plain };
+  const without = Object.assign({}, plain);
+  delete without[humidity.FIELD];
+  delete without[humidity.TIME_FIELD];
+  return {
+    $cond: [
+      { $in: [humidity.CAPABILITY, { $ifNull: ['$capabilities', []] }] },
+      { $literal: plain },
+      { $literal: without },
+    ],
+  };
 }
 
 // A state object as stored (a plain copy, for an update pipeline)

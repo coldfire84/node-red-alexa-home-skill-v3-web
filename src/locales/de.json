@@ -72,6 +72,7 @@
     "ColorController": "Farbsteuerung",
     "ColorTemperatureController": "Farbtemperatursteuerung",
     "ContactSensor": "Kontaktsensor",
+    "HumiditySensor": "Feuchtigkeitssensor",
     "InputController": "Eingangssteuerung",
     "LockController": "Schlosssteuerung",
     "MotionSensor": "Bewegungsmelder",
@@ -340,6 +341,7 @@
       "contactOpen": "Offen",
       "contactClosed": "Geschlossen",
       "brightness": "{{value}} % Helligkeit",
+      "humidity": "{{value}} % Luftfeuchtigkeit",
       "position": "Position {{value}}",
       "percentage": "{{value}} %",
       "volume": "Lautstärke {{value}}",
@@ -485,7 +487,7 @@
       "SMARTPLUG": "Smarte Steckdose",
       "SWITCH": "Smarter Schalter",
       "SPEAKER": "Lautsprecher",
-      "TEMPERATURE_SENSOR": "Temperatursensor",
+      "TEMPERATURE_SENSOR": "Temperatur-/Feuchtigkeitssensor",
       "THERMOSTAT": "Thermostat/Klimaanlage",
       "OTHER": "Erweitert/Sonstiges"
     },
@@ -510,6 +512,10 @@
       "ContactSensor": {
         "label": "Kontaktsensor",
         "tip": "Sensordaten abrufbar machen"
+      },
+      "HumiditySensor": {
+        "label": "Luftfeuchtigkeit",
+        "tip": "Die relative Luftfeuchtigkeit des Raums melden, von 0 bis 100 %"
       },
       "InputController": {
         "label": "Eingang",

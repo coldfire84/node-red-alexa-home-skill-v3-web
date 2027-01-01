@@ -72,6 +72,7 @@
     "ColorController": "Fargekontroll",
     "ColorTemperatureController": "Fargetemperaturkontroll",
     "ContactSensor": "Kontaktsensor",
+    "HumiditySensor": "Fuktighetssensor",
     "InputController": "Inngangskontroll",
     "LockController": "Låskontroll",
     "MotionSensor": "Bevegelsessensor",
@@ -340,6 +341,7 @@
       "contactOpen": "Åpen",
       "contactClosed": "Lukket",
       "brightness": "{{value}} % lysstyrke",
+      "humidity": "{{value}} % luftfuktighet",
       "position": "posisjon {{value}}",
       "percentage": "{{value}} %",
       "volume": "volum {{value}}",
@@ -485,7 +487,7 @@
       "SMARTPLUG": "Smartplugg/stikkontakt",
       "SWITCH": "Smartbryter",
       "SPEAKER": "Høyttaler",
-      "TEMPERATURE_SENSOR": "Temperatursensor",
+      "TEMPERATURE_SENSOR": "Temperatur-/fuktighetssensor",
       "THERMOSTAT": "Termostat/varmepumpe",
       "OTHER": "Avansert/annet"
     },
@@ -510,6 +512,10 @@
       "ContactSensor": {
         "label": "Kontaktsensor",
         "tip": "Gjør sensordata tilgjengelige"
+      },
+      "HumiditySensor": {
+        "label": "Luftfuktighet",
+        "tip": "Rapporter den relative luftfuktigheten i rommet, fra 0 til 100 %"
       },
       "InputController": {
         "label": "Inngang",

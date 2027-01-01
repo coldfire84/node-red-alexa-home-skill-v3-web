@@ -72,6 +72,7 @@
     "ColorController": "Sterowanie kolorem",
     "ColorTemperatureController": "Sterowanie temperaturą barwową",
     "ContactSensor": "Czujnik otwarcia",
+    "HumiditySensor": "Czujnik wilgotności",
     "InputController": "Sterowanie wejściem",
     "LockController": "Sterowanie zamkiem",
     "MotionSensor": "Czujnik ruchu",
@@ -342,6 +343,7 @@
       "contactOpen": "Otwarte",
       "contactClosed": "Zamknięte",
       "brightness": "jasność {{value}}%",
+      "humidity": "wilgotność {{value}}%",
       "position": "pozycja {{value}}",
       "percentage": "{{value}}%",
       "volume": "głośność {{value}}",
@@ -499,7 +501,7 @@
       "SMARTPLUG": "Inteligentna wtyczka/ gniazdko",
       "SWITCH": "Inteligentny przełącznik",
       "SPEAKER": "Głośnik",
-      "TEMPERATURE_SENSOR": "Czujnik temperatury",
+      "TEMPERATURE_SENSOR": "Czujnik temperatury / wilgotności",
       "THERMOSTAT": "Termostat/ HVAC",
       "OTHER": "Zaawansowane/ inne"
     },
@@ -524,6 +526,10 @@
       "ContactSensor": {
         "label": "Czujnik otwarcia",
         "tip": "Udostępnianie odczytów czujnika"
+      },
+      "HumiditySensor": {
+        "label": "Wilgotność",
+        "tip": "Przekazuje względną wilgotność w pomieszczeniu, od 0 do 100%"
       },
       "InputController": {
         "label": "Wejście",

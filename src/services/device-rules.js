@@ -25,6 +25,9 @@
 // - "Alexa.ThermostatController" (developer.amazon.com/en-US/docs/alexa/
 //   device-apis/alexa-thermostatcontroller.html): supportedModes "must
 //   include at least one of HEAT or COOL".
+// - "Alexa.HumiditySensor" (developer.amazon.com/en-US/docs/alexa/
+//   device-apis/alexa-humiditysensor.html): the Humidity interface, whose
+//   range and checks are in services/humidity.js (server only).
 // - Google TemperatureSetting (developers.home.google.com/cloud-to-cloud/
 //   traits/temperaturesetting): thermostatTemperatureUnit C or F is
 //   required; ColorSetting (.../traits/colorsetting): temperatureMinK and
@@ -38,6 +41,7 @@ const CAPABILITIES = [
   'ColorController',
   'ColorTemperatureController',
   'ContactSensor',
+  'HumiditySensor',
   'InputController',
   'LockController',
   'MotionSensor',

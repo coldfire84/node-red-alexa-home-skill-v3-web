@@ -72,6 +72,7 @@
     "ColorController": "Värin ohjaus",
     "ColorTemperatureController": "Värilämpötilan ohjaus",
     "ContactSensor": "Ovi-/ikkuna-anturi",
+    "HumiditySensor": "Kosteusanturi",
     "InputController": "Tulolähteen ohjaus",
     "LockController": "Lukon ohjaus",
     "MotionSensor": "Liiketunnistin",
@@ -340,6 +341,7 @@
       "contactOpen": "Auki",
       "contactClosed": "Kiinni",
       "brightness": "kirkkaus {{value}} %",
+      "humidity": "kosteus {{value}} %",
       "position": "asento {{value}}",
       "percentage": "{{value}} %",
       "volume": "äänenvoimakkuus {{value}}",
@@ -485,7 +487,7 @@
       "SMARTPLUG": "Älypistoke",
       "SWITCH": "Älykytkin",
       "SPEAKER": "Kaiutin",
-      "TEMPERATURE_SENSOR": "Lämpötila-anturi",
+      "TEMPERATURE_SENSOR": "Lämpötila-/kosteusanturi",
       "THERMOSTAT": "Termostaatti / LVI",
       "OTHER": "Edistynyt / muu"
     },
@@ -510,6 +512,10 @@
       "ContactSensor": {
         "label": "Ovi-/ikkuna-anturi",
         "tip": "Mahdollista anturin tietojen hakeminen"
+      },
+      "HumiditySensor": {
+        "label": "Kosteus",
+        "tip": "Ilmoita huoneen suhteellinen kosteus, 0–100 %"
       },
       "InputController": {
         "label": "Tulolähde",

@@ -72,6 +72,7 @@
     "ColorController": "Controllo colore",
     "ColorTemperatureController": "Controllo temperatura colore",
     "ContactSensor": "Sensore di contatto",
+    "HumiditySensor": "Sensore di umidità",
     "InputController": "Controllo ingressi",
     "LockController": "Controllo serrature",
     "MotionSensor": "Sensore di movimento",
@@ -341,6 +342,7 @@
       "contactOpen": "Aperto",
       "contactClosed": "Chiuso",
       "brightness": "luminosità {{value}}%",
+      "humidity": "umidità {{value}}%",
       "position": "posizione {{value}}",
       "percentage": "{{value}}%",
       "volume": "volume a {{value}}",
@@ -492,7 +494,7 @@
       "SMARTPLUG": "Presa smart",
       "SWITCH": "Interruttore smart",
       "SPEAKER": "Altoparlante",
-      "TEMPERATURE_SENSOR": "Sensore di temperatura",
+      "TEMPERATURE_SENSOR": "Sensore di temperatura/umidità",
       "THERMOSTAT": "Termostato/ climatizzazione",
       "OTHER": "Avanzato/ altro"
     },
@@ -517,6 +519,10 @@
       "ContactSensor": {
         "label": "Sensore di contatto",
         "tip": "Rendi leggibili i dati del sensore"
+      },
+      "HumiditySensor": {
+        "label": "Umidità",
+        "tip": "Comunica l'umidità relativa della stanza, da 0 a 100%"
       },
       "InputController": {
         "label": "Ingresso",

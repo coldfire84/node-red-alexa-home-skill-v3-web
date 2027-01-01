@@ -16,10 +16,14 @@
     var s = d.state || {};
     if (has(d, 'SceneController')) return { none: t('devices.state.scene') };
     if (d.reportState === false) return { none: t('devices.state.notReported') };
+    // A valid stored humidity, in words, or '' (services/humidity.js)
+    var humid = has(d, 'HumiditySensor') && isHumidity(s.humidity) ? t('devices.state.humidity', { value: formatNumber(s.humidity) }) : '';
+    var withHumidity = function (text) { return [text, humid].filter(Boolean).join(' · '); };
     if (has(d, 'ThermostatController') && s.thermostatSetPoint !== undefined) {
-      return s.temperature !== undefined ? { main: degrees(d, s.temperature), more: t('devices.state.heatingTo', { value: degrees(d, s.thermostatSetPoint) }) } : { main: degrees(d, s.thermostatSetPoint) };
+      return s.temperature !== undefined ? { main: degrees(d, s.temperature), more: withHumidity(t('devices.state.heatingTo', { value: degrees(d, s.thermostatSetPoint) })) } : { main: degrees(d, s.thermostatSetPoint), more: humid };
     }
-    if (has(d, 'TemperatureSensor') && s.temperature !== undefined) return { main: degrees(d, s.temperature) };
+    if (has(d, 'TemperatureSensor') && s.temperature !== undefined) return { main: degrees(d, s.temperature), more: humid };
+    if (humid) return { main: humid };
     if (has(d, 'LockController') && s.lock) return { main: t(s.lock === 'LOCKED' ? 'devices.state.locked' : 'devices.state.unlocked') };
     if (has(d, 'MotionSensor') && s.motion) return { main: t(s.motion === 'DETECTED' ? 'devices.state.motion' : 'devices.state.noMotion') };
     if (has(d, 'ContactSensor') && s.contact) return { main: t(s.contact === 'DETECTED' ? 'devices.state.contactOpen' : 'devices.state.contactClosed') };
@@ -257,6 +261,19 @@ $("#TemperatureSensor").change(function(e) {
 		if ($('#THERMOSTAT').prop('checked')){$('#TEMPERATURE_SENSOR').prop('checked', true)};
 	}
 });
+// Humidity is reported state: ticking it turns Report state on, as for a
+// temperature sensor. It needs no scale
+$("#HumiditySensor").change(function(e) {
+	if ($(this).is(':checked')) {
+		$('#ReportState').prop('checked', true);
+		$('#stateReporting').show();
+	}
+});
+// Interfaces a climate device may add: offered, not ticked
+var CLIMATE_OPTIONAL = ['HumiditySensor'];
+function offer(ids) {
+	ids.forEach(function (id) { $('#' + id).removeAttr("disabled"); });
+}
 // Ensure only one Temp Scale Selected
 $("#Celsius").change(function(e) {
 	if ($(this).is(':checked') == true) {
@@ -608,6 +625,7 @@ function checkType(type) {
 				$('input[id^='+$(this).attr("id")+']').removeAttr("disabled");
 			}
 		});
+		offer(CLIMATE_OPTIONAL);
 	}
 	else if (type.id== "THERMOSTAT" && type.checked && !$('#OTHER').prop('checked')) {
 		$('#simpleOptions').show();
@@ -630,6 +648,7 @@ function checkType(type) {
 				$('input[id^='+$(this).attr("id")+']').removeAttr("disabled");
 			}
 		});
+		offer(CLIMATE_OPTIONAL);
 		if ($('#TEMPERATURE_SENSOR').prop('checked')){$("#TemperatureSensor").prop('checked',true)}
 	}
 	// Handle combination of temperature sensor and thermostat
@@ -650,6 +669,7 @@ function checkType(type) {
 					$('input[id^='+$(this).attr("id")+']').removeAttr("disabled");
 				}
 			});
+			offer(CLIMATE_OPTIONAL);
 		}
 		else {
 			$("#ThermostatController").prop('checked',false);
@@ -949,6 +969,10 @@ function edit(id, options) {
 	if ($('#THERMOSTAT').prop('checked')){
 		$('#ThermostatController').removeAttr("disabled");
 		$('#TemperatureSensor').removeAttr("disabled");
+		offer(CLIMATE_OPTIONAL);
+	}
+	else if ($('#TEMPERATURE_SENSOR').prop('checked')){
+		offer(CLIMATE_OPTIONAL);
 	}
 	else if ($('#LIGHT').prop('checked')){
 		$('#BrightnessController').removeAttr("disabled");

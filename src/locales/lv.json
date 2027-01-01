@@ -72,6 +72,7 @@
     "ColorController": "Krāsas vadība",
     "ColorTemperatureController": "Krāsu temperatūras vadība",
     "ContactSensor": "Kontakta sensors",
+    "HumiditySensor": "Mitruma sensors",
     "InputController": "Ievades vadība",
     "LockController": "Slēdzenes vadība",
     "MotionSensor": "Kustības sensors",
@@ -341,6 +342,7 @@
       "contactOpen": "Atvērts",
       "contactClosed": "Aizvērts",
       "brightness": "Spilgtums {{value}}%",
+      "humidity": "Mitrums {{value}}%",
       "position": "pozīcija {{value}}",
       "percentage": "{{value}}%",
       "volume": "skaļums {{value}}",
@@ -492,7 +494,7 @@
       "SMARTPLUG": "Viedā kontaktdakša/ rozete",
       "SWITCH": "Viedais slēdzis",
       "SPEAKER": "Skaļrunis",
-      "TEMPERATURE_SENSOR": "Temperatūras sensors",
+      "TEMPERATURE_SENSOR": "Temperatūras/mitruma sensors",
       "THERMOSTAT": "Termostats/ HVAC",
       "OTHER": "Papildu/ cits"
     },
@@ -517,6 +519,10 @@
       "ContactSensor": {
         "label": "Kontakta sensors",
         "tip": "Padarīt sensora datus nolasāmus"
+      },
+      "HumiditySensor": {
+        "label": "Mitrums",
+        "tip": "Ziņot telpas relatīvo mitrumu no 0 līdz 100%"
       },
       "InputController": {
         "label": "Ievade",

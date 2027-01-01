@@ -85,6 +85,7 @@ const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // Device state is made by the service, never taken from the form
 const { createState, editStages } = require('../services/default-state');
 const stateMessages = require('../services/state-messages');
+const humidity = require('../services/humidity');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
 const problemText = (found, t) =>
@@ -1368,6 +1369,8 @@ router.get(
           lastSeen: req.user.lastSeen && req.user.lastSeen.nodeRed,
         }),
         timelineSvg: bridgeView.timelineSvg,
+        // Only a valid stored humidity is shown (services/humidity.js)
+        isHumidity: humidity.isHumidity,
         reviews: reviews,
         count: countDevs,
         grants: countUserGrants[0].countGrants,

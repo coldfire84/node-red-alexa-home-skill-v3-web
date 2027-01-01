@@ -30,6 +30,7 @@
     "ColorController": "Controlo de cor",
     "ColorTemperatureController": "Controlo de temperatura de cor",
     "ContactSensor": "Sensor de contacto",
+    "HumiditySensor": "Sensor de humidade",
     "InputController": "Controlo de entrada",
     "LockController": "Controlo de fechadura",
     "PercentageController": "Controlo de percentagem",
@@ -168,7 +169,8 @@
     "state": {
       "heatingTo": "definido para {{value}}",
       "notReported": "Estado não comunicado",
-      "scene": "As cenas não têm estado"
+      "scene": "As cenas não têm estado",
+      "humidity": "humidade de {{value}}%"
     },
     "rooms_one": "{{count}} divisão",
     "rooms_many": "{{count}} de divisões",
@@ -237,7 +239,8 @@
       "INTERIOR_BLIND": "Estore de interior",
       "TV": "Multimédia",
       "SPEAKER": "Altifalante",
-      "THERMOSTAT": "Termóstato/climatização"
+      "THERMOSTAT": "Termóstato/climatização",
+      "TEMPERATURE_SENSOR": "Sensor de temperatura/humidade"
     },
     "advancedTip": "Modo 'especialista': defina o seu próprio dispositivo personalizado. Os resultados podem variar!",
     "caps": {
@@ -246,6 +249,10 @@
       },
       "ContactSensor": {
         "label": "Sensor de contacto"
+      },
+      "HumiditySensor": {
+        "label": "Humidade",
+        "tip": "Comunica a humidade relativa da divisão, de 0 a 100%"
       },
       "InputController": {
         "tip": "Definir a entrada do dispositivo pelo nome, p. ex. HDMI1, Phono"
