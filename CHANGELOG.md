@@ -1,5 +1,50 @@
 # Changes
 
+## 0.64.0
+
+### Users
+
+- Humidity for temperature sensors and thermostats: tick Humidity on the
+  device form and send `humidity` (0 to 100) from your flow. Alexa gets
+  it as a humidity sensor, and Google shows it for thermostats that also
+  report a room temperature. It needs Node-RED nodes 0.6.0.
+- On Fahrenheit thermostats, Google commands now reach flows in
+  Fahrenheit. Thermostat commands from Alexa and Google reach Node-RED in
+  the device's own scale, converted from the other scale when needed, and
+  range checks compare in that scale. Flows that converted Google's
+  Celsius themselves should drop that conversion.
+- Google shows the right setpoint and room temperature for Fahrenheit
+  thermostats; before, 70 F showed as 158.
+- Fahrenheit thermostats used with Google need Node-RED nodes 0.6.0.
+- A raise or lower of a thermostat that would go past its range is now
+  refused when the service knows the target temperature.
+- A thermostat with no mode or setpoint stored is answered as not ready
+  in Google Home, instead of failing.
+- The service sets the starting state of a new device, and of an
+  interface added on an edit, with the values the device form used to
+  give. The form no longer sends state, so a save never replaces state
+  your flow reported. Changing a thermostat's or temperature sensor's
+  scale removes its stored setpoint and temperature, which were in the
+  old scale.
+- Google is told a command is pending, not done, when Node-RED
+  acknowledged it automatically (Node-RED nodes 0.6.0); the state follows
+  by Report State.
+- The Node-RED device list carries each device's last valid state and
+  temperature scale, so Node-RED nodes 0.6.0 can keep state across a
+  restart. The list is never stored by a cache.
+- Opening an admin page while signed in with an account that is not an
+  admin shows the site's own page, in your language, with the account you
+  are signed in as, instead of a bare Forbidden.
+- The About page points to the Privacy Policy with one short paragraph
+  instead of repeating it.
+- The help covers humidity, thermostat scales and state kept across
+  restarts, in every language.
+
+### Notes
+
+- Devices saved before this release keep the state they have. A device
+  may still carry a starting state until its flow first reports.
+
 ## 0.63.1
 
 ### Users
