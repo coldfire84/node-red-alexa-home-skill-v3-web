@@ -16,9 +16,15 @@
 
 ### Operator
 
-- The `google-sensors` flag (off, test, all) and the
-  `GOOGLE_SENSORS_TEST_ACCOUNTS` setting control who gets sensors in
+- The `google-sensors` flag (off, all) controls who gets sensors in
   Google. See docs/operations/settings.md.
+- Test accounts: the accounts named in the new `FEATURE_TEST_ACCOUNTS`
+  setting, set on the server only, get every account feature at its
+  fullest setting whatever its flag says: recording, the unused-account
+  and two-copies emails, early answers `on` and Google sensors. The
+  Privacy Policy date still applies to them. It replaces
+  `GOOGLE_SENSORS_TEST_ACCOUNTS`. Admin, Settings and the start-up log
+  show how many names are set, never the names.
 - Sync devices has a test run for every Google-linked account, which
   sends each a Request Sync only. Run it once sensors are on for all.
 - Speaker (basic) for Google and scenes that can be turned off are
