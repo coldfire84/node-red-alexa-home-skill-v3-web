@@ -1816,6 +1816,14 @@ router.post(
             .type('text/plain')
             .send(req.t('api.unsafeFields'));
         }
+        // The name and description are text, as on create: this update
+        // writes them as given, without the schema's casts
+        if (
+          typeof device.friendlyName !== 'string' ||
+          typeof device.description !== 'string'
+        ) {
+          return res.status(400).send(problemText(newProblems(device), req.t));
+        }
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
         var previous = data.toJSON();
@@ -1861,13 +1869,15 @@ router.post(
           reportState: device.reportState,
           attributes: device.attributes,
         };
-        await Devices.updateOne(
+        var written = await Devices.updateOne(
           { _id: data._id, username: req.user.username },
           editStages(previous, fields, new Date().toISOString()).concat(
             fieldStages(fields)
           ),
           { updatePipeline: true }
         );
+        // Deleted since it was read: nothing was saved, nothing to tell
+        if (written.matchedCount === 0) return res.status(404).send();
         // As after any save of a device (models/devices.js)
         stateMessages.forgetAccount(req.user.username);
         var saved = await Devices.findById(data._id);

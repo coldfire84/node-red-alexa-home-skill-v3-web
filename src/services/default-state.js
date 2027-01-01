@@ -40,8 +40,16 @@ const CAPABILITY_PROPERTIES = Object.freeze({
   RangeController: ['rangeValue'],
   Speaker: ['volume', 'mute'],
   TemperatureSensor: ['temperature'],
-  ThermostatController: ['thermostatSetPoint', 'thermostatMode'],
+  // A thermostat reports its room temperature too
+  ThermostatController: ['thermostatSetPoint', 'thermostatMode', 'temperature'],
 });
+
+/** The interfaces that own a state property; none for a shared one (time). */
+function propertyOwners(property) {
+  return Object.keys(CAPABILITY_PROPERTIES).filter((capability) =>
+    CAPABILITY_PROPERTIES[capability].includes(property)
+  );
+}
 
 // The starting values, as the device form has always given them
 const DEFAULT_STATE = Object.freeze({
@@ -160,10 +168,16 @@ function editStages(previous, next, now) {
       },
     },
   });
+  // A property goes only when no interface still ticked owns it
   const kept = new Set(next.capabilities || []);
-  const removed = Object.keys(CAPABILITY_PROPERTIES)
-    .filter((capability) => !kept.has(capability))
-    .flatMap((capability) => CAPABILITY_PROPERTIES[capability])
+  const removed = [
+    ...new Set(
+      Object.keys(CAPABILITY_PROPERTIES)
+        .filter((capability) => !kept.has(capability))
+        .flatMap((capability) => CAPABILITY_PROPERTIES[capability])
+    ),
+  ]
+    .filter((property) => !propertyOwners(property).some((c) => kept.has(c)))
     .map((property) => 'state.' + property);
   if (removed.length > 0) stages.push({ $unset: removed });
   return stages;
@@ -171,6 +185,7 @@ function editStages(previous, next, now) {
 
 module.exports = {
   CAPABILITY_PROPERTIES,
+  propertyOwners,
   DEFAULT_STATE,
   DEFAULT_SETPOINT,
   DEFAULT_THERMOSTAT_MODE,

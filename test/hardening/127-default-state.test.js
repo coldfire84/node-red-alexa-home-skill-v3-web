@@ -295,6 +295,113 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    'a state report read before an edit cannot undo it',
+    async () => {
+      const state = require(path.join(SRC, 'services', 'state'));
+      const device = await fixtures.createDevice(user, {
+        capabilities: ['PowerController', 'Speaker'],
+        displayCategories: ['OTHER'],
+        state: {
+          power: 'OFF',
+          volume: 10,
+          mute: false,
+          time: '2026-12-31T10:00:00.000Z',
+        },
+      });
+      // The edit (Brightness ticked, Speaker unticked) lands after the
+      // report read the device and before it writes
+      const findOne = Devices.findOne;
+      Devices.findOne = function (...args) {
+        Devices.findOne = findOne;
+        return findOne.apply(this, args).then(async (doc) => {
+          const res = await save(device, {
+            capabilities: ['PowerController', 'BrightnessController'],
+          });
+          assert.equal(res.status, 201);
+          return doc;
+        });
+      };
+      try {
+        const outcome = await state.updateDeviceState(
+          user.username,
+          device.endpointId,
+          { state: { power: 'ON', volume: 20 } }
+        );
+        assert.equal(outcome.outcome, 'updated');
+      } finally {
+        Devices.findOne = findOne;
+      }
+      const after = await stateOf(device);
+      assert.equal(after.power, 'ON', 'the report is stored');
+      assert.equal(after.brightness, 75, 'the default the edit added stays');
+      assert.equal(after.volume, undefined, 'an unticked value is not stored');
+      assert.equal(after.mute, undefined);
+    }
+  );
+
+  await t.test(
+    'an edit of a device deleted meanwhile is answered 404',
+    async () => {
+      const device = await fixtures.createDevice(user, {
+        capabilities: ['PowerController'],
+        displayCategories: ['OTHER'],
+      });
+      const body = Object.assign(
+        (await Devices.findById(device._id)).toJSON(),
+        {
+          description: 'Edited',
+        }
+      );
+      // Deleted after the edit read it
+      const findOne = Devices.findOne;
+      Devices.findOne = function (...args) {
+        Devices.findOne = findOne;
+        return findOne.apply(this, args).then(async (doc) => {
+          await Devices.deleteOne({ _id: device._id });
+          return doc;
+        });
+      };
+      let res;
+      try {
+        res = await agent
+          .post('/device/' + device._id)
+          .set('Origin', SITE_ORIGIN)
+          .send(body);
+      } finally {
+        Devices.findOne = findOne;
+      }
+      assert.equal(res.status, 404);
+      assert.equal(await Devices.findById(device._id), null);
+    }
+  );
+
+  await t.test(
+    'an edit with a name or description that is not text is refused',
+    async () => {
+      // Stored before the rules: an empty description
+      const device = await fixtures.createDevice(user, {
+        capabilities: ['PowerController'],
+        displayCategories: ['OTHER'],
+        description: '',
+      });
+      for (const changes of [
+        { friendlyName: 5 },
+        { friendlyName: ['Lamp'] },
+        { friendlyName: { name: 'Lamp' } },
+        { description: {} },
+        { description: 7 },
+        { description: ['Lamp'] },
+      ]) {
+        const res = await save(device, changes);
+        assert.equal(res.status, 400, JSON.stringify(changes));
+      }
+      const after = (await Devices.findById(device._id)).toObject();
+      assert.equal(typeof after.friendlyName, 'string');
+      assert.equal(after.description, '');
+    }
+  );
+
   await t.test('the devices page makes no state in the browser', async () => {
     const res = await agent.get('/devices');
     assert.equal(res.status, 200);

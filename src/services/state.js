@@ -20,6 +20,7 @@ const motionGap = require('./motion-report-gap');
 const homegraph = require('./homegraph');
 const humidity = require('./humidity');
 const { isValidState } = require('./state-checks');
+const { propertyOwners } = require('./default-state');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
 const alexaSendState = alexaFunc.sendStateAsync;
@@ -332,7 +333,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     dev.state = dev.state || {};
     dev.state.time = dt;
     // Based on payload contents build revised state, keeping elements which have not changed
-    if (payload.state.hasOwnProperty('brightness')) {
+    if (Object.hasOwn(payload.state, 'brightness')) {
       // Brightness, with validation
       if (isValidState('brightness', payload.state.brightness)) {
         dev.state.brightness = payload.state.brightness;
@@ -345,7 +346,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('channel')) {
+    if (Object.hasOwn(payload.state, 'channel')) {
       // Channel, with basic validation - can be either string or number
       if (
         typeof payload.state.channel == 'string' ||
@@ -362,9 +363,9 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       }
     }
     if (
-      payload.state.hasOwnProperty('colorBrightness') &&
-      payload.state.hasOwnProperty('colorHue') &&
-      payload.state.hasOwnProperty('colorSaturation')
+      Object.hasOwn(payload.state, 'colorBrightness') &&
+      Object.hasOwn(payload.state, 'colorHue') &&
+      Object.hasOwn(payload.state, 'colorSaturation')
     ) {
       // Color, with validation
       if (
@@ -391,7 +392,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('colorTemperature')) {
+    if (Object.hasOwn(payload.state, 'colorTemperature')) {
       // ColorTemperature, with validation
       if (isValidState('colorTemperature', payload.state.colorTemperature)) {
         dev.state.colorTemperature = payload.state.colorTemperature;
@@ -407,7 +408,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('contact')) {
+    if (Object.hasOwn(payload.state, 'contact')) {
       // Contact, with validation
       if (
         typeof payload.state.contact == 'string' &&
@@ -424,7 +425,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('input')) {
+    if (Object.hasOwn(payload.state, 'input')) {
       // Input, with basic validation
       if (typeof payload.state.input == 'string') {
         dev.state.input = payload.state.input;
@@ -437,7 +438,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('lock')) {
+    if (Object.hasOwn(payload.state, 'lock')) {
       // Lock, with validation
       if (
         typeof payload.state.lock == 'string' &&
@@ -453,7 +454,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('mode')) {
+    if (Object.hasOwn(payload.state, 'mode')) {
       // Mode, with basic validation
       if (typeof payload.state.mode == 'string') {
         dev.state.mode = payload.state.mode;
@@ -466,7 +467,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('motion')) {
+    if (Object.hasOwn(payload.state, 'motion')) {
       // Motion, with validation
       if (
         typeof payload.state.motion == 'string' &&
@@ -483,7 +484,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('mute')) {
+    if (Object.hasOwn(payload.state, 'mute')) {
       // Mute, with validation
       if (
         typeof payload.state.mute == 'boolean' &&
@@ -499,7 +500,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('percentage')) {
+    if (Object.hasOwn(payload.state, 'percentage')) {
       // Percentage, with validation
       if (isValidState('percentage', payload.state.percentage)) {
         dev.state.percentage = payload.state.percentage;
@@ -512,7 +513,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('percentageDelta')) {
+    if (Object.hasOwn(payload.state, 'percentageDelta')) {
       // Percentage Delta, with validation
       if (
         typeof payload.state.percentageDelta == 'number' &&
@@ -538,7 +539,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('playback')) {
+    if (Object.hasOwn(payload.state, 'playback')) {
       // Playback, with basic validation
       if (typeof payload.state.playback == 'string') {
         dev.state.playback = payload.state.playback;
@@ -551,7 +552,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('power')) {
+    if (Object.hasOwn(payload.state, 'power')) {
       // Power, with validation
       if (
         typeof payload.state.power == 'string' &&
@@ -567,7 +568,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('rangeValue')) {
+    if (Object.hasOwn(payload.state, 'rangeValue')) {
       // Range Value, with basic validation
       if (isValidState('rangeValue', payload.state.rangeValue)) {
         dev.state.rangeValue = payload.state.rangeValue;
@@ -580,7 +581,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('rangeValueDelta')) {
+    if (Object.hasOwn(payload.state, 'rangeValueDelta')) {
       // Range Value Delta, with basic validation
       if (typeof payload.state.rangeValueDelta == 'number') {
         if (dev.state.hasOwnProperty('rangeValue')) {
@@ -599,15 +600,15 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     }
     // Handle targetSetpointDelta, thermostatSetPoint and thermostatMode state updates
     if (
-      payload.state.hasOwnProperty('targetSetpointDelta') ||
-      payload.state.hasOwnProperty('thermostatSetPoint') ||
-      payload.state.hasOwnProperty('thermostatMode')
+      Object.hasOwn(payload.state, 'targetSetpointDelta') ||
+      Object.hasOwn(payload.state, 'thermostatSetPoint') ||
+      Object.hasOwn(payload.state, 'thermostatMode')
     ) {
       var newTemp = undefined;
       var newMode = undefined;
       if (
         dev.state.hasOwnProperty('thermostatSetPoint') &&
-        payload.state.hasOwnProperty('targetSetpointDelta')
+        Object.hasOwn(payload.state, 'targetSetpointDelta')
       ) {
         if (typeof payload.state.targetSetpointDelta == 'number') {
           // Thermostat Set Point Delta, with basic validation
@@ -621,7 +622,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
               'Invalid targetSetpointDelta state, expecting payload.state.targetSetpointDelta (number)'
           );
         }
-      } else if (payload.state.hasOwnProperty('thermostatSetPoint')) {
+      } else if (Object.hasOwn(payload.state, 'thermostatSetPoint')) {
         // Stored even when none was stored before (a device saved without
         // one could otherwise never get a setpoint)
         if (
@@ -639,7 +640,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         }
       }
       // Use included thermostatMode if exists
-      if (payload.state.hasOwnProperty('thermostatMode')) {
+      if (Object.hasOwn(payload.state, 'thermostatMode')) {
         // Thermostat Mode, with basic validation
         if (typeof payload.state.thermostatMode == 'string') {
           newMode = payload.state.thermostatMode;
@@ -654,13 +655,13 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       }
       // Use existing thermostatMode if possible
       else if (
-        !payload.state.hasOwnProperty('thermostatMode') &&
+        !Object.hasOwn(payload.state, 'thermostatMode') &&
         deviceJSON.attributes.hasOwnProperty('thermostatModes')
       ) {
         newMode = dev.state.thermostatMode;
       }
       // Use fall-back thermostatMode if necessary
-      else if (!payload.state.hasOwnProperty('thermostatMode')) {
+      else if (!Object.hasOwn(payload.state, 'thermostatMode')) {
         newMode = 'HEAT';
       }
       if (newTemp != undefined) {
@@ -681,7 +682,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       // 	}
       // }
     }
-    if (payload.state.hasOwnProperty('temperature')) {
+    if (Object.hasOwn(payload.state, 'temperature')) {
       // Temperature, with basic validation
       if (typeof payload.state.temperature == 'number') {
         dev.state.temperature = payload.state.temperature;
@@ -694,7 +695,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty(humidity.FIELD)) {
+    if (Object.hasOwn(payload.state, humidity.FIELD)) {
       // Humidity, with validation (services/humidity.js). Stored only for a
       // device with the Humidity interface; for one without it (a raw MQTT
       // message, an older flow, or an update queued before the interface
@@ -724,7 +725,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         dev.state[humidity.TIME_FIELD] = dt;
       }
     }
-    if (payload.state.hasOwnProperty('volume')) {
+    if (Object.hasOwn(payload.state, 'volume')) {
       // Volume, with basic validation
       if (isValidState('volume', payload.state.volume)) {
         dev.state.volume = payload.state.volume;
@@ -737,7 +738,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         );
       }
     }
-    if (payload.state.hasOwnProperty('volumeDelta')) {
+    if (Object.hasOwn(payload.state, 'volumeDelta')) {
       // Volume Delta, with basic validation
       if (dev.state.hasOwnProperty('volume')) {
         if (typeof payload.state.volumeDelta == 'number') {
@@ -788,23 +789,21 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       // Update device state element
       // The motion times go in the same write (motionFields)
       var motionWrite = motionFields(dev, storedState);
-      var write = { $set: Object.assign({ state: dev.state }, motionWrite.set) };
-      if (motionWrite.unset) write.$unset = motionWrite.unset;
-      // A no motion due time, or a state with humidity: an update
-      // pipeline, so the server reads the stored motion time and the
-      // device's interfaces in the same write
-      var stateWrite = stateExpression(dev.state);
-      if (motionWrite.due || !Object.hasOwn(stateWrite, '$literal')) {
-        var set = Object.assign({ state: stateWrite }, motionWrite.set);
-        if (motionWrite.due) set.alexaMotionDue = motionWrite.due;
-        write = [{ $set: set }];
-        if (motionWrite.unset)
-          write.push({ $unset: Object.keys(motionWrite.unset) });
-      }
+      var write = stateWrite(
+        deviceJSON.capabilities,
+        storedState,
+        plainState(dev.state),
+        dt
+      );
+      Object.assign(write[write.length - 1].$set, motionWrite.set);
+      if (motionWrite.due)
+        write[write.length - 1].$set.alexaMotionDue = motionWrite.due;
+      if (motionWrite.unset)
+        write.push({ $unset: Object.keys(motionWrite.unset) });
       await Devices.updateOne(
         { username: username, endpointId: endpointId },
         write,
-        Array.isArray(write) ? { updatePipeline: true } : {}
+        { updatePipeline: true }
       );
       // Get up-to-date device
       var device = await Devices.findOne({
@@ -1220,27 +1219,48 @@ function withState(device, state) {
   return copy;
 }
 
-// The state to write, as an update pipeline expression. Humidity is kept
-// only while the device has the Humidity interface at the moment of the
-// write, so a reading applied just as the interface is unticked cannot
-// store it again
-function stateExpression(state) {
-  const plain = plainState(state);
-  if (
-    !Object.hasOwn(plain, humidity.FIELD) &&
-    !Object.hasOwn(plain, humidity.TIME_FIELD)
-  )
-    return { $literal: plain };
-  const without = Object.assign({}, plain);
-  delete without[humidity.FIELD];
-  delete without[humidity.TIME_FIELD];
-  return {
-    $cond: [
-      { $in: [humidity.CAPABILITY, { $ifNull: ['$capabilities', []] }] },
-      { $literal: plain },
-      { $literal: without },
-    ],
-  };
+// The update pipeline for a state report: only the properties the report
+// changed (and the time) are written. A property of an interface the device
+// had when it was read (default-state.js) is written only while one that
+// owns it is still ticked. So a report read before an edit cannot undo it:
+// a default the edit added stays, and a value of an interface it unticked
+// is not stored again. Properties the report removed (a colour when a
+// colour temperature is set) are removed. capabilities: the device's as
+// read; before: its stored state as read, without its time; after: the
+// state the report gives; now: ISO text
+function stateWrite(capabilities, before, after, now) {
+  const had = new Set(Array.isArray(capabilities) ? capabilities : []);
+  const ticked = { $ifNull: ['$capabilities', []] };
+  const set = { 'state.time': { $literal: now } };
+  for (const property of Object.keys(after)) {
+    if (property === 'time') continue;
+    if (util.isDeepStrictEqual(after[property], before[property])) continue;
+    const value = { $literal: after[property] };
+    const owners = propertyOwners(property);
+    set['state.' + property] = !owners.some((c) => had.has(c))
+      ? value
+      : {
+          $cond: [
+            { $gt: [{ $size: { $setIntersection: [owners, ticked] } }, 0] },
+            value,
+            '$state.' + property,
+          ],
+        };
+  }
+  for (const property of Object.keys(before)) {
+    if (!Object.hasOwn(after, property)) set['state.' + property] = '$$REMOVE';
+  }
+  // A device stored with no state object (very old data) gets one
+  return [
+    {
+      $set: {
+        state: {
+          $cond: [{ $eq: [{ $type: '$state' }, 'object'] }, '$state', {}],
+        },
+      },
+    },
+    { $set: set },
+  ];
 }
 
 // A state object as stored (a plain copy, for an update pipeline)
