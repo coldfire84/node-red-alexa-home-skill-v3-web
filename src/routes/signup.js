@@ -52,10 +52,12 @@ const page = (req, key) => req.t(key) + ' | ' + brand();
 const isDuplicateKeyError = (e) => Boolean(e && e.code === 11000);
 
 // Pages with a link's code, or an address: not kept by caches, and the
-// code is not sent on to other sites
+// code is not sent on to other sites. same-origin, not no-referrer: with
+// no-referrer browsers send "Origin: null" with the page's forms, which
+// the same-origin check (services/web-utils.js) refuses
 function noStore(res) {
   res.set('Cache-Control', 'no-store');
-  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Referrer-Policy', 'same-origin');
 }
 
 function renderStart(req, res, status, { email = '', problem } = {}) {

@@ -194,7 +194,8 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       const { res, agent } = await open(token);
       assert.equal(res.status, 200);
       assert.equal(res.headers['cache-control'], 'no-store');
-      assert.equal(res.headers['referrer-policy'], 'no-referrer');
+      // Not no-referrer: browsers would send the form with "Origin: null"
+      assert.equal(res.headers['referrer-policy'], 'same-origin');
     // The form is sent with POST, to the finish route, with a busy label
     assert.match(res.text, /<form class="form-register" method="post" action="\/new-user\/finish" novalidate>/);
     assert.ok(res.text.includes('data-busy-label="Creating your account…"'));
