@@ -616,6 +616,23 @@ const statesAfterCommand = (execution, syncDevice) => {
   return states;
 };
 
+// The states a relative command changes: not known after it, so an
+// earlier command's value for them in the same EXECUTE is dropped
+const RELATIVE_CHANGES = {
+  'action.devices.commands.BrightnessRelative': ['brightness'],
+  'action.devices.commands.OpenCloseRelative': ['openPercent'],
+  'action.devices.commands.volumeRelative': ['currentVolume'],
+  'action.devices.commands.SetFanSpeedRelative': ['currentFanSpeedSetting'],
+  'action.devices.commands.TemperatureRelative': [
+    'thermostatTemperatureSetpoint',
+  ],
+};
+const statesMadeUnknown = (execution) =>
+  execution &&
+  Object.prototype.hasOwnProperty.call(RELATIVE_CHANGES, execution.command)
+    ? RELATIVE_CHANGES[execution.command]
+    : [];
+
 // openPercent: "the percentage that a device is opened, where 0 is closed
 // and 100 is fully open" (traits/openclose). A number is kept within 0 to
 // 100 and rounded to a whole percent, as in Google's examples, whatever
@@ -720,6 +737,7 @@ function getSafe(fn) {
 module.exports = {
   buildSyncDeviceAsync,
   statesAfterCommand,
+  statesMadeUnknown,
   queryDeviceStateAsync,
   sendStateAsync,
   gHomeReplaceCapability,

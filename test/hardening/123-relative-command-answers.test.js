@@ -386,7 +386,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         [gBlind, 'OpenCloseRelative', { openRelativePercent: 5 }],
         [gBlind, 'OpenCloseRelative', { openRelativePercent: -100 }],
         [gSpeaker, 'volumeRelative', { relativeSteps: 2 }],
-        [gSpeaker, 'volumeRelative', { volumeRelativeLevel: -3 }],
+        [gSpeaker, 'volumeRelative', { relativeSteps: -3 }],
         [
           gThermostat,
           'TemperatureRelative',
@@ -397,7 +397,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
           'TemperatureRelative',
           { thermostatTemperatureRelativeWeight: -1 },
         ],
-        [gFan, 'SetFanSpeedRelativeSpeed', { fanSpeedRelativeWeight: 1 }],
+        [gFan, 'SetFanSpeedRelative', { fanSpeedRelativeWeight: 1 }],
+        [gFan, 'SetFanSpeedRelative', { fanSpeedRelativePercent: -20 }],
       ];
       const wrong = [];
       for (const [d, command, params] of cases) {
@@ -531,6 +532,42 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
             ids: [String(lightStored.endpointId)],
             status: 'SUCCESS',
             states: { online: true, on: true },
+          },
+        ]
+      );
+      // A relative change after an absolute one to the same value: the
+      // result is not known, so the earlier value is not reported
+      const setThenBrighter = [
+        {
+          command: 'action.devices.commands.BrightnessAbsolute',
+          params: { brightness: 70 },
+        },
+        {
+          command: 'action.devices.commands.BrightnessRelative',
+          params: { brightnessRelativePercent: 20 },
+        },
+      ];
+      assert.deepEqual(
+        await run(lightStored, 'set-then-brighter', setThenBrighter),
+        [
+          {
+            ids: [String(lightStored.endpointId)],
+            status: 'SUCCESS',
+            states: { online: true },
+          },
+        ]
+      );
+      // The other way round, the absolute value is the result
+      assert.deepEqual(
+        await run(lightStored, 'brighter-then-set', [
+          setThenBrighter[1],
+          setThenBrighter[0],
+        ]),
+        [
+          {
+            ids: [String(lightStored.endpointId)],
+            status: 'SUCCESS',
+            states: { online: true, brightness: 70 },
           },
         ]
       );
