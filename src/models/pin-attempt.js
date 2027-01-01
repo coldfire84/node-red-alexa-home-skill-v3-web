@@ -13,6 +13,9 @@ const PinAttempt = new Schema(
     reserved: { type: Number, required: true, default: 0 },
     // Wrong PINs, this window
     failed: { type: Number, required: true, default: 0 },
+    // Random for each window (services/lock-pin.js), so an attempt from an
+    // earlier window or before a reset changes nothing
+    generation: { type: String, required: true },
     windowEnds: { type: Date, required: true },
     expiresAt: { type: Date, required: true, expires: 0 },
   },

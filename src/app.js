@@ -112,6 +112,9 @@ const createServer = async () => {
       require('mongoose').connection.db,
       logger
     );
+    // The lock PIN counters' unique index: PIN checks are refused until it
+    // is there (services/lock-pin.js); never fails start-up
+    require('./services/lock-pin').ensureIndexesAsync();
     // Collapse duplicate Alexa token documents to one per account, before
     // the app takes requests. If it still fails after a few tries (logged,
     // see alexa-gateway.js), stop: the container restarts rather than run

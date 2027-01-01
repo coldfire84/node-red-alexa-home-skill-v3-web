@@ -418,7 +418,9 @@ const validateCommandAsync = async (
       };
     }
     // A PIN device (Google secondary user verification): the PIN Google
-    // sent is checked with its attempt limits (services/lock-pin.js)
+    // sent is checked with its attempt limits (services/lock-pin.js).
+    // command holds one execution (google-execute.js planAsync), so each
+    // execution is checked with its own challenge
     if (lockPin.requiresPin(dbDevice)) {
       var outcome = await lockPin.checkAsync({
         accountId: req.user._id,

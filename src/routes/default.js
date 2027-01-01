@@ -1854,6 +1854,17 @@ router.post(
           reportState: device.reportState,
           attributes: device.attributes,
         };
+        // A new PIN clears that lock's wrong-PIN count, not the account's:
+        // before the save, so attempts against the new PIN are never
+        // cleared, and a count that cannot be cleared keeps the old PIN
+        if (pinOf({ attributes: device.attributes }) !== pinOf(previous)) {
+          try {
+            await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
+          } catch (e) {
+            logger.log('warn', '[Update Device] PIN attempts not cleared');
+            return res.status(500).send();
+          }
+        }
         var written = await Devices.updateOne(
           { _id: data._id, username: req.user.username },
           editStages(previous, fields, new Date().toISOString()).concat(
@@ -1866,14 +1877,6 @@ router.post(
         // As after any save of a device (models/devices.js)
         stateMessages.forgetAccount(req.user.username);
         var saved = await Devices.findById(data._id);
-        // A new PIN clears that lock's wrong-PIN count, not the account's
-        if (pinOf(saved) !== pinOf(previous)) {
-          try {
-            await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
-          } catch (e) {
-            logger.log('warn', '[Update Device] PIN attempts not cleared');
-          }
-        }
         try {
           await devicesRevision.raiseAsync({ _id: req.user._id });
         } finally {

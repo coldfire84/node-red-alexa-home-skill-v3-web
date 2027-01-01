@@ -26,7 +26,9 @@
   wrong PINs in 15 minutes, and an account at most 20 in a day; then
   Google pauses commands that need the PIN until the time My Devices
   shows. A new PIN for the lock ends its pause at once. The lock and its
-  own app still work.
+  own app still work. The limits count over fixed periods that start
+  with the first try, so up to twice as many can be tried across the end
+  of one period and the start of the next.
 - A new or changed PIN has 4 to 8 digits. A PIN set before still works
   until you change it, and the device is marked Needs review.
 - My Devices no longer holds the PIN: the device form shows that a PIN is
@@ -92,7 +94,8 @@
 ### Notes
 
 - Wrong-PIN counts are kept in a new collection, pinattempts, removed
-  with the account and by MongoDB within two days.
+  with the account and by MongoDB within two days. Its unique index is
+  built at start-up; without it, Google PIN commands are refused.
 - The tests run MongoDB with journaling, as production does.
 
 ## 0.64.0

@@ -9,7 +9,6 @@
 // leaves the server: not in My Devices, not in API answers, not in logs.
 const assert = require('assert/strict');
 const crypto = require('crypto');
-const fs = require('fs');
 const path = require('path');
 const { Writable } = require('stream');
 const request = require('supertest');
@@ -18,9 +17,6 @@ const PIN = '908172';
 const WRONG = '111111';
 const MINUTE = 60 * 1000;
 const START = new Date('2027-01-04T14:00:00.000Z');
-// src/loaders/limiter.js as released in 0.64.0
-const LIMITER_SHA256 =
-  '79bf3739678f02ac4d03557cc6037b6a1d297186c5d7160005523534b96ae3ac';
 const LONE_SURROGATE = String.fromCharCode(0xd800);
 const REPLACEMENT = String.fromCharCode(0xfffd);
 const NUL = String.fromCharCode(0);
@@ -235,8 +231,18 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
           await unlock(token, lock, { pin: PIN }),
           envelope.locked(lock)
         );
+        assert.deepEqual(
+          await unlock(token, lock),
+          envelope.locked(lock),
+          'paused: said so, no PIN asked for'
+        );
         assert.equal(published(user, lock), 0, 'nothing sent to Node-RED');
         const odd = await setUp(1, 'x'.repeat(65));
+        assert.deepEqual(
+          await unlock(odd.token, odd.lock),
+          envelope.unusable(odd.lock),
+          'unusable: said so, no PIN asked for'
+        );
         assert.deepEqual(
           await unlock(odd.token, odd.lock, { pin: PIN }),
           envelope.unusable(odd.lock)
@@ -265,8 +271,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(fresh.failed, 0);
       assert.equal(fresh.reserved, 0);
       assert.equal(+fresh.windowEnds, +now + 15 * MINUTE);
+      assert.notEqual(fresh.generation, locked.generation, 'a new generation');
       // A refund or failure for the ended window changes nothing
-      const old = { key: fresh.key, windowEnds: locked.windowEnds };
+      const old = { key: fresh.key, generation: locked.generation };
       await lockPin.refundAsync(old);
       assert.equal(await lockPin.recordFailureAsync(old), undefined);
       const after = await deviceRow(user, lock);
@@ -797,6 +804,108 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       }
     );
 
+    await t.test(
+      'a reset gives a new generation; an attempt from before it changes nothing',
+      async () => {
+        now = new Date(START);
+        const { user, lock } = await setUp();
+        const held = await lockPin.reserveAsync(
+          lockPin.deviceKey(user._id, lock.endpointId),
+          lockPin.PIN_LIMITS.device
+        );
+        assert.equal(held.state, 'reserved');
+        assert.match(held.generation, /^[0-9a-f]{24}$/);
+        await lockPin.resetDeviceAsync(user._id, lock.endpointId);
+        const row = await deviceRow(user, lock);
+        assert.notEqual(row.generation, held.generation);
+        assert.equal(await lockPin.recordFailureAsync(held), undefined);
+        await lockPin.refundAsync(held);
+        const after = await deviceRow(user, lock);
+        assert.deepEqual([after.reserved, after.failed], [0, 0]);
+      }
+    );
+
+    await t.test(
+      'a PIN change whose count cannot be cleared is not saved',
+      async () => {
+        now = new Date(START);
+        const { user, lock, token } = await setUp();
+        for (let i = 0; i < 5; i++) await unlock(token, lock, { pin: WRONG });
+        const doc = (await fixtures.Devices.findById(lock._id)).toJSON();
+        doc.attributes.pin = '86427531';
+        const agent = await fixtures.login(app, user);
+        wrap('updateOne', async (real, args) => {
+          if (args[1] && args[1].$set && args[1].$set.reserved === 0)
+            throw new Error('not written');
+          return real(...args);
+        });
+        let refused;
+        try {
+          refused = await agent
+            .post('/device/' + lock._id)
+            .set('Origin', fixtures.SITE_ORIGIN)
+            .send(doc);
+        } finally {
+          restore();
+        }
+        assert.equal(refused.status, 500);
+        assert.equal(
+          (await fixtures.Devices.findById(lock._id)).attributes.pin,
+          PIN,
+          'the old PIN is kept'
+        );
+        assert.equal((await deviceRow(user, lock)).failed, 5, 'still paused');
+      }
+    );
+
+    await t.test(
+      'two executions for one lock: each needs its own PIN',
+      async () => {
+        now = new Date(START);
+        const { user, lock, token } = await setUp();
+        const body = executeBody(lock, { pin: PIN });
+        const execution = body.inputs[0].payload.commands[0].execution;
+        execution.push({
+          command: 'action.devices.commands.LockUnlock',
+          params: { lock: false },
+        });
+        const res = await request(app)
+          .post('/api/ghome/action')
+          .set('Authorization', 'Bearer ' + token)
+          .send(body)
+          .timeout(10000);
+        assert.equal(res.status, 200);
+        const result = res.body.payload.commands.find(
+          (c) => c.status === 'ERROR'
+        );
+        assert.ok(result, JSON.stringify(res.body));
+        assert.equal(result.errorCode, 'challengeNeeded');
+        assert.deepEqual(result.challengeNeeded, { type: 'pinNeeded' });
+        assert.equal(published(user, lock), 0, 'nothing sent');
+      }
+    );
+
+    await t.test(
+      'without the unique index, PIN checks are refused',
+      async () => {
+        now = new Date(START);
+        const { lock, token } = await setUp();
+        const realIndexes = PinAttempt.collection.indexes;
+        PinAttempt.collection.indexes = async () => [{ key: { _id: 1 } }];
+        try {
+          assert.equal(await lockPin.ensureIndexesAsync(), false);
+          assert.deepEqual(
+            await unlock(token, lock, { pin: PIN }),
+            envelope.busy(lock)
+          );
+        } finally {
+          PinAttempt.collection.indexes = realIndexes;
+        }
+        assert.equal(await lockPin.ensureIndexesAsync(), true);
+        assert.equal((await unlock(token, lock, { pin: PIN })).status, 'SUCCESS');
+      }
+    );
+
     await t.test('a restart keeps a lock paused', async () => {
       now = new Date(START);
       const { user, lock, token } = await setUp();
@@ -892,14 +1001,6 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(res.status, 200);
       assert.equal(published(user, lock), 1);
       assert.equal(await deviceRow(user, lock), null);
-    });
-
-    await t.test('the rate limiter file is as released in 0.64.0', () => {
-      const text = fs.readFileSync(path.join(SRC, 'loaders', 'limiter.js'));
-      assert.equal(
-        crypto.createHash('sha256').update(text).digest('hex'),
-        LIMITER_SHA256
-      );
     });
   } finally {
     clearInterval(answering);

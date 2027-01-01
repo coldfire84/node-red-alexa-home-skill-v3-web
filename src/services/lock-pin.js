@@ -15,6 +15,18 @@
 // pauses PIN commands until its window ends; a new PIN clears the lock's
 // row (not the account's). When a counter cannot be read or written, the
 // command is refused (fail closed).
+//
+// Each row window has a random generation; a reservation gives back or
+// counts only on its own generation, so a new window or a reset is never
+// changed by an attempt from before it. The windows are fixed, not
+// rolling: up to twice a limit can be tried across the end of one window
+// and the start of the next, and a right PIN also starts a window. An
+// attempt stopped between its reservation and its outcome (a restart)
+// holds its place until the window ends.
+//
+// The checks need the unique index on key (models/pin-attempt.js):
+// ensureIndexesAsync() builds it at start-up, and until it is known to be
+// there every PIN check is refused (fail closed).
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const PinAttempt = require('../models/pin-attempt');
@@ -57,10 +69,55 @@ const deviceKey = (accountId, endpointId) =>
   'd:' + String(accountId) + ':' + String(endpointId);
 const accountKey = (accountId) => 'a:' + String(accountId);
 const later = (date, ms) => new Date(date.getTime() + ms);
+// A row window's generation: random, so no two windows share one
+const GENERATION_BYTES = 12;
+const newGeneration = () => crypto.randomBytes(GENERATION_BYTES).toString('hex');
 const windowFields = (now, windowMs) => ({
+  generation: newGeneration(),
   windowEnds: later(now, windowMs),
   expiresAt: later(now, windowMs + KEEP_AFTER_WINDOW_MS),
 });
+
+// Whether the unique index on key is known to be there, and when a PIN
+// check last looked (read only, at most once a minute while it is missing)
+let indexReady = false;
+let indexCheckedAt = 0;
+const INDEX_RECHECK_MS = MINUTE_MS;
+async function hasUniqueKeyAsync() {
+  try {
+    const indexes = await PinAttempt.collection.indexes();
+    return indexes.some(
+      (i) => i.unique === true && Object.keys(i.key).join() === 'key'
+    );
+  } catch (e) {
+    return false;
+  }
+}
+/**
+ * At start-up (not in preview mode): builds the counters' indexes and
+ * checks the unique one on key is there; until it is, PIN checks are
+ * refused. Resolves whether it is. Never throws.
+ */
+async function ensureIndexesAsync() {
+  try {
+    await PinAttempt.init();
+  } catch (e) {
+    // Checked below
+  }
+  indexReady = await hasUniqueKeyAsync();
+  indexCheckedAt = Date.now();
+  if (!indexReady)
+    logger.log('error', '[Lock PIN] Unique index missing: PIN checks refused');
+  return indexReady;
+}
+/** Whether PIN checks may run: the unique index is known to be there. */
+async function indexReadyAsync() {
+  if (indexReady) return true;
+  if (Date.now() - indexCheckedAt < INDEX_RECHECK_MS) return false;
+  indexCheckedAt = Date.now();
+  indexReady = await hasUniqueKeyAsync();
+  return indexReady;
+}
 
 /** Whether a device asks Google for a PIN. */
 const requiresPin = (device) =>
@@ -101,7 +158,12 @@ async function reserveOnceAsync(key, { limit, windowMs }, now) {
       DURABLE
     )
   );
-  return { state: RESERVED, key, windowEnds: row.windowEnds };
+  return {
+    state: RESERVED,
+    key,
+    generation: row.generation,
+    windowEnds: row.windowEnds,
+  };
 }
 
 // After E11000: why the row refused, read once
@@ -116,12 +178,17 @@ async function afterRefusalAsync(key, limits, now) {
     // Its window ended: a new one, unless another request started it
     const fields = windowFields(now, limits.windowMs);
     const reset = await PinAttempt.updateOne(
-      { key, windowEnds: row.windowEnds },
+      { key, generation: row.generation },
       { $set: Object.assign({ reserved: 1, failed: 0 }, fields) },
       DURABLE
     );
     return reset.matchedCount === 1
-      ? { state: RESERVED, key, windowEnds: fields.windowEnds }
+      ? {
+          state: RESERVED,
+          key,
+          generation: fields.generation,
+          windowEnds: fields.windowEnds,
+        }
       : { state: OUTCOMES.BUSY };
   }
   // Below the limit, or gone: another request inserted it first
@@ -153,10 +220,10 @@ async function reserveAsync(key, limits) {
 }
 
 /** Gives back a reservation (a right PIN); nothing once its window ended. */
-async function refundAsync({ key, windowEnds }) {
+async function refundAsync({ key, generation }) {
   try {
     await PinAttempt.updateOne(
-      { key, windowEnds, reserved: { $gt: 0 } },
+      { key, generation, reserved: { $gt: 0 } },
       { $inc: { reserved: -1 } },
       DURABLE
     );
@@ -166,10 +233,10 @@ async function refundAsync({ key, windowEnds }) {
 }
 
 /** Counts a wrong PIN: the row's failed count, or undefined. */
-async function recordFailureAsync({ key, windowEnds }) {
+async function recordFailureAsync({ key, generation }) {
   try {
     const row = await PinAttempt.findOneAndUpdate(
-      { key, windowEnds },
+      { key, generation },
       { $inc: { failed: 1 } },
       Object.assign({ returnDocument: 'after', lean: true }, DURABLE)
     );
@@ -189,8 +256,19 @@ async function checkAsync({ accountId, endpointId, stored, challenge }) {
     challenge !== null && typeof challenge === 'object'
       ? challenge.pin
       : undefined;
-  if (supplied === undefined) return OUTCOMES.PIN_NEEDED;
   if (!isUsableStored(stored)) return OUTCOMES.UNUSABLE;
+  if (!(await indexReadyAsync())) return OUTCOMES.BUSY;
+  if (supplied === undefined) {
+    // A paused lock or account says so, rather than asking for a PIN
+    try {
+      const paused = await lockoutsAsync(accountId, [endpointId]);
+      if (paused.account || paused.devices.has(endpointId))
+        return OUTCOMES.LOCKED;
+    } catch (e) {
+      return OUTCOMES.BUSY;
+    }
+    return OUTCOMES.PIN_NEEDED;
+  }
 
   const account = await reserveAsync(accountKey(accountId), PIN_LIMITS.account);
   if (account.state !== RESERVED) return account.state;
@@ -224,7 +302,12 @@ async function checkAsync({ accountId, endpointId, stored, challenge }) {
   return OUTCOMES.LOCKED;
 }
 
-/** Clears a lock's row after its PIN was changed. */
+/**
+ * Clears a lock's row, with a new generation, before its PIN is changed:
+ * attempts from then on count against the new PIN, and an attempt from
+ * before changes nothing. Throws when the row cannot be written, and the
+ * PIN is then not changed.
+ */
 async function resetDeviceAsync(accountId, endpointId) {
   await PinAttempt.updateOne(
     { key: deviceKey(accountId, endpointId) },
@@ -300,6 +383,7 @@ module.exports = {
   PIN_LIMITS,
   OUTCOMES,
   useClock,
+  ensureIndexesAsync,
   deviceKey,
   accountKey,
   requiresPin,
