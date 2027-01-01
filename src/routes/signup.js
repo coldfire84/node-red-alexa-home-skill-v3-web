@@ -261,18 +261,23 @@ router.post('/new-user/finish', credentialLimiter, async (req, res, next) => {
         password: values.password,
       });
     } catch (e) {
-      await signup.releaseAsync(pending).catch(() => {});
-      if (!isDuplicateKeyError(e)) throw e;
+      const release = () => signup.releaseAsync(pending).catch(() => {});
+      if (!isDuplicateKeyError(e)) {
+        await release();
+        throw e;
+      }
       // Another account was given the username or the address meanwhile
       if (
         await Account.exists({ username: values.username }).collation(
           CASE_INSENSITIVE
         )
-      )
+      ) {
+        await release();
         return renderFinish(req, res, 409, pending, token, {
           values: { country: values.country },
           problems: [{ field: 'username', key: 'api.usernameExists' }],
         });
+      }
       await signup.removeAsync(pending);
       return renderFinish(req, res, 409, pending, token, {
         problems: [{ key: 'signup.finish.addressTaken' }],

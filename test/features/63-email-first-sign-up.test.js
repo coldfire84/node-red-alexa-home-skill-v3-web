@@ -187,7 +187,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       const { email, token } = await signedUp();
       const stored = await Signup.findOne({ email }).lean();
       assert.deepEqual(
-        stored.tokenHashes,
+        stored.links.map((l) => l.hash),
         [linkTokens.hashOf(token)],
         'only the hash'
       );
@@ -267,12 +267,18 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     'unknown, wrong-shape, used, replaced and expired links look alike',
     async () => {
       const { email, token } = await signedUp();
-      // A resend replaces the earlier links
+      // A resend keeps the earlier link working, beside the new one
       await admissions().deleteMany({});
       await start(email);
       await settled();
       const newer = linkTo(email);
       assert.notEqual(newer, token);
+      assert.equal((await open(token)).res.status, 200, 'the earlier link still works');
+      // Its own expiry ends it, whatever the later links
+      await Signup.updateOne(
+        { email, 'links.hash': linkTokens.hashOf(token) },
+        { $set: { 'links.$.expiresAt': new Date(Date.now() - 1000) } }
+      );
       const expired = await signedUp();
       await Signup.updateOne(
         { email: expired.email },
@@ -446,6 +452,51 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       assert.ok((await Account.findById(left._id).lean()).topics);
     }
   );
+
+  await t.test(
+    'topics: made once for calls at the same moment, and at sign-in when missing',
+    async () => {
+      const Topics = require(path.join(SRC, 'models', 'topics'));
+      const username = name();
+      const made = await Promise.all([1, 2, 3].map(() => accountSetup.ensureTopicsAsync(username)));
+      assert.equal(new Set(made.map((d) => d._id)).size, 1);
+      const password = PASSWORD;
+      const left = await accountSetup.createVerifiedAsync({
+        username: name(),
+        email: fresh(),
+        country: 'GB',
+        region: 'Europe',
+        password,
+      });
+      await accountSetup.attachTopicsAsync(left);
+      const first = (await Account.findById(left._id).lean()).topics;
+      await accountSetup.attachTopicsAsync(left);
+      assert.equal((await Account.findById(left._id).lean()).topics, first, 'a repeat keeps the link');
+      await Account.updateOne({ _id: left._id }, { $unset: { topics: 1 } });
+      await fixtures.login(app, left, password);
+      const after = (await Account.findById(left._id).lean()).topics;
+      assert.ok(after, 'written at sign-in');
+      assert.ok(await Topics.exists({ _id: after }));
+    }
+  );
+
+  await t.test('a finish for an earlier generation changes nothing', async () => {
+    const { email, token } = await signedUp();
+    const stale = await signup.findAsync(token);
+    assert.equal(await signup.consumeAsync(stale), true);
+    // A new request meanwhile: the claim is gone, a new generation
+    await admissions().deleteMany({});
+    await start(email);
+    await settled();
+    await signup.removeAsync(stale);
+    await signup.releaseAsync(stale);
+    const row = await Signup.findOne({ email }).lean();
+    assert.ok(row, 'not removed by the earlier finish');
+    assert.equal(row.generation, stale.generation + 1);
+    assert.equal(row.links.length, 2, 'both links kept');
+    for (let i = 0; i < 12; i++) await signup.refuseAsync(stale);
+    assert.equal((await Signup.findOne({ email }).lean()).refused, 0, 'refusals of the earlier one do not count');
+  });
 
   await t.test('the link is not written to the logs', () => {
     const redact = require(path.join(SRC, 'services', 'log-redact'));

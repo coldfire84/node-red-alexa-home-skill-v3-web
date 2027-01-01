@@ -23,15 +23,25 @@ const mqttPasswordOf = (account) =>
     ? ''
     : 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
 
+// One topics write at a time for each username in this process (the web
+// app runs as one process), so calls at the same moment make one document
+const making = new Map();
+
 /**
  * The topics document of username, found or made: safe to repeat, so a
- * second request or the start-up repair (repairAsync) finds the first.
+ * second request, the start-up repair (repairAsync) or a sign-in
+ * (ensureForSignInAsync) finds the first (the oldest, if there are more).
  */
-async function ensureTopicsAsync(username) {
-  const topics = userTopics(username);
-  const found = await Topics.findOne({ topics });
-  if (found) return found;
-  return new Topics({ topics }).save();
+function ensureTopicsAsync(username) {
+  if (making.has(username)) return making.get(username);
+  const work = (async () => {
+    const topics = userTopics(username);
+    const found = await Topics.findOne({ topics }).sort({ _id: 1 });
+    if (found) return found;
+    return new Topics({ topics }).save();
+  })().finally(() => making.delete(username));
+  making.set(username, work);
+  return work;
 }
 
 /**
@@ -67,15 +77,49 @@ async function createVerifiedAsync({
   return account;
 }
 
-/** Writes the account's topics document and links it to the account. */
+/**
+ * Writes the account's topics document and links it to the account,
+ * unless it is linked already (then that link is kept): safe to repeat.
+ */
 async function attachTopicsAsync(account) {
   const topics = await ensureTopicsAsync(account.username);
-  await Account.updateOne(
-    { _id: account._id },
+  const linked = await Account.updateOne(
+    { _id: account._id, topics: { $exists: false } },
     { $set: { topics: topics._id } }
   );
+  if (linked.matchedCount === 0) {
+    const now = await Account.findById(account._id).select('topics').lean();
+    account.topics = now ? now.topics : undefined;
+    return topics;
+  }
   account.topics = topics._id;
   return topics;
+}
+
+// Accounts set up another way, or not set up for Node-RED
+const setUpElsewhere = (account) =>
+  !account ||
+  account.type === 'service' ||
+  account.admin === true ||
+  account.superuser === true ||
+  account.isVerified !== true ||
+  Boolean(account.deleting && account.deleting.at);
+
+/**
+ * At sign-in: a verified account left with no topics document (a stop
+ * between its creation and its topics, older than the start-up repair
+ * reaches) gets them. Never throws; logged when it fails.
+ */
+async function ensureForSignInAsync(account) {
+  if (setUpElsewhere(account) || account.topics !== undefined) return;
+  try {
+    await attachTopicsAsync(account);
+    logger.log('warn', '[Account setup] Topics written at sign-in');
+  } catch (e) {
+    logger.log('warn', '[Account setup] Topics not written at sign-in', {
+      error: e && e.name,
+    });
+  }
 }
 
 /**
@@ -113,5 +157,6 @@ module.exports = {
   ensureTopicsAsync,
   createVerifiedAsync,
   attachTopicsAsync,
+  ensureForSignInAsync,
   repairAsync,
 };

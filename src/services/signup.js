@@ -57,7 +57,9 @@ async function requestAsync(address, locale, now = new Date()) {
   }
   const addressKey = keyOf(address);
   try {
-    // A new generation: links sent for an earlier request stop working
+    // A new generation (a finish in progress for an earlier one no longer
+    // holds its claim). Links already sent keep working until their own
+    // expiry or the sign-up is finished; expired ones are dropped
     await Signup.updateOne(
       { addressKey },
       {
@@ -65,10 +67,12 @@ async function requestAsync(address, locale, now = new Date()) {
         $set: {
           email: address,
           language: locale,
-          expiresAt: new Date(now.getTime() + defaults.SIGNUP_LINK_LIFETIME_MS),
-          tokenHashes: [],
           refused: 0,
         },
+        $max: {
+          expiresAt: new Date(now.getTime() + defaults.SIGNUP_LINK_LIFETIME_MS),
+        },
+        $pull: { links: { expiresAt: { $lte: now } } },
         $unset: { consumedAt: 1 },
       },
       { upsert: true }
@@ -110,9 +114,9 @@ function resetSiteCount() {
  * The signup-link kind's email (services/mail/kinds.js), decided when it
  * is sent. An address an account holds gets "you already have an account"
  * (sent as signup-existing) and its pending sign-up is removed. Otherwise
- * a new link for the current generation: its hash is added to the pending
- * sign-up, so a retried send keeps the links it may already have
- * delivered.
+ * a new link, valid for SIGNUP_LINK_LIFETIME_MS from now: its hash is
+ * added to the pending sign-up, which keeps the last SIGNUP_MAX_LINKS, so
+ * a resend or a retried send keeps the links already delivered.
  */
 async function prepareAsync(message) {
   const { NOT_NEEDED } = require('./mail/kinds');
@@ -146,6 +150,7 @@ async function prepareAsync(message) {
     return NOT_NEEDED;
   }
   const { token, hash } = linkTokens.create();
+  const linkExpires = new Date(now.getTime() + defaults.SIGNUP_LINK_LIFETIME_MS);
   const added = await Signup.updateOne(
     {
       _id: pending._id,
@@ -154,8 +159,12 @@ async function prepareAsync(message) {
     },
     {
       $push: {
-        tokenHashes: { $each: [hash], $slice: -defaults.SIGNUP_MAX_LINKS },
+        links: {
+          $each: [{ hash, expiresAt: linkExpires }],
+          $slice: -defaults.SIGNUP_MAX_LINKS,
+        },
       },
+      $max: { expiresAt: linkExpires },
     }
   );
   if (added.matchedCount !== 1) return NOT_NEEDED;
@@ -177,7 +186,7 @@ async function findAsync(token, now = new Date()) {
   const hash = linkTokens.storedValueOf(token);
   if (!hash) return null;
   const pending = await Signup.findOne({
-    tokenHashes: hash,
+    links: { $elemMatch: { hash, expiresAt: { $gt: now } } },
     consumedAt: { $exists: false },
     expiresAt: { $gt: now },
   }).lean();
@@ -202,46 +211,64 @@ function cookieMatches(given, hash) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/** Counts a refused finish; at SIGNUP_MAX_REFUSED the sign-up is removed. */
+// The finish handlers change only the sign-up as they read it: its
+// generation, and, once claimed, their own claim (consumedAt)
+const sameGeneration = (pending) => ({
+  _id: pending._id,
+  generation: pending.generation,
+});
+
+/**
+ * Counts a refused finish; at SIGNUP_MAX_REFUSED the sign-up is removed.
+ * Not once a newer request or a finish has taken it.
+ */
 async function refuseAsync(pending) {
+  const unclaimed = Object.assign(sameGeneration(pending), {
+    consumedAt: { $exists: false },
+  });
   const after = await Signup.findOneAndUpdate(
-    { _id: pending._id },
+    unclaimed,
     { $inc: { refused: 1 } },
     { returnDocument: 'after' }
   ).lean();
   if (after && after.refused >= defaults.SIGNUP_MAX_REFUSED)
-    await Signup.deleteOne({ _id: pending._id });
+    await Signup.deleteOne(
+      Object.assign(unclaimed, {
+        refused: { $gte: defaults.SIGNUP_MAX_REFUSED },
+      })
+    );
 }
 
 /**
- * Uses the link, once: the one request that sets consumedAt goes on.
- * Resolves true for that request.
+ * Uses the link, once: the one request that sets consumedAt goes on, with
+ * its claim in pending.claimedAt. Resolves true for that request.
  */
 async function consumeAsync(pending, now = new Date()) {
   const won = await Signup.updateOne(
-    {
-      _id: pending._id,
-      tokenHashes: pending.hash,
-      generation: pending.generation,
+    Object.assign(sameGeneration(pending), {
+      links: { $elemMatch: { hash: pending.hash, expiresAt: { $gt: now } } },
       consumedAt: { $exists: false },
       expiresAt: { $gt: now },
-    },
+    }),
     { $set: { consumedAt: now } }
   );
-  return won.modifiedCount === 1;
+  if (won.modifiedCount !== 1) return false;
+  pending.claimedAt = now;
+  return true;
 }
+
+// The sign-up as this finish claimed it
+const ownClaim = (pending) =>
+  Object.assign(sameGeneration(pending), { consumedAt: pending.claimedAt });
 
 /** Gives the link back after the account could not be made. */
 function releaseAsync(pending) {
-  return Signup.updateOne(
-    { _id: pending._id, consumedAt: { $exists: true } },
-    { $unset: { consumedAt: 1 } }
-  );
+  return Signup.updateOne(ownClaim(pending), { $unset: { consumedAt: 1 } });
 }
 
-/** Removes a pending sign-up: finished, or its address has an account. */
+/** Removes a pending sign-up, once this finish made its account or found the address taken. */
 function removeAsync(pending) {
-  return Signup.deleteOne({ _id: pending._id });
+  return Signup.deleteOne(ownClaim(pending));
 }
 
 module.exports = {

@@ -365,6 +365,9 @@ router.post(
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
     await syncLanguage(req, res);
+    // An account left without its MQTT topics gets them
+    // (services/account-setup.js)
+    await accountSetup.ensureForSignInAsync(req.user);
     // An admin account's sign-in ends the admin cutover (services/
     // admin-role.js)
     await adminRole.afterSignInAsync(req.user);
