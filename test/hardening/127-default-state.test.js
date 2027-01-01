@@ -526,6 +526,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  await t.test('the room temperature default is in the device scale', () => {
+    assert.equal(
+      defaults.defaultState(['TemperatureSensor'], {
+        temperatureScale: 'CELSIUS',
+      }).temperature,
+      22
+    );
+    assert.equal(
+      defaults.defaultState(['TemperatureSensor'], {
+        temperatureScale: 'FAHRENHEIT',
+      }).temperature,
+      72
+    );
+    assert.equal(
+      defaults.defaultState(['TemperatureSensor'], {}).temperature,
+      22
+    );
+  });
+
   await t.test('the devices page makes no state in the browser', async () => {
     const res = await agent.get('/devices');
     assert.equal(res.status, 200);

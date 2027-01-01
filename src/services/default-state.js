@@ -65,10 +65,11 @@ const DEFAULT_STATE = Object.freeze({
   PowerController: { power: 'OFF' },
   RangeController: { rangeValue: 5 },
   Speaker: { volume: 50 },
-  TemperatureSensor: { temperature: 22 },
 });
 // A thermostat's setpoint by its scale, and its mode when it has it
 const DEFAULT_SETPOINT = Object.freeze({ [CELSIUS]: 22, [FAHRENHEIT]: 74 });
+// A temperature sensor's room temperature by its scale
+const DEFAULT_TEMPERATURE = Object.freeze({ [CELSIUS]: 22, [FAHRENHEIT]: 72 });
 const DEFAULT_THERMOSTAT_MODE = 'HEAT';
 
 const asNumber = (value) =>
@@ -106,6 +107,9 @@ function defaultState(capabilities, attributes) {
   const state = {};
   for (const capability of new Set(capabilities || [])) {
     Object.assign(state, DEFAULT_STATE[capability]);
+    if (capability === 'TemperatureSensor')
+      state.temperature =
+        DEFAULT_TEMPERATURE[temperatureScaleOf({ attributes: configured })];
     if (capability === 'ThermostatController') {
       const range = configured.temperatureRange || {};
       const scale = temperatureScaleOf({ attributes: configured });
@@ -188,6 +192,7 @@ module.exports = {
   propertyOwners,
   DEFAULT_STATE,
   DEFAULT_SETPOINT,
+  DEFAULT_TEMPERATURE,
   DEFAULT_THERMOSTAT_MODE,
   defaultState,
   createState,
