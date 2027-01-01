@@ -1,5 +1,29 @@
 # Changes
 
+## 0.66.0 (Unreleased)
+
+### Users
+
+- Google Home shows temperature, humidity and motion sensors, with their
+  readings. A new sensor shows as not ready in Google until its flow
+  reports a reading.
+- Speaker (basic) devices work with Google: volume up and down, and mute.
+  This needs Node-RED nodes 0.5.0.
+- Google offers only temperatures within a thermostat's range.
+- A scene can be set as one that can be turned off, with "Can be turned
+  off" on the device form. Saying "turn off" to it sends `Deactivate` to
+  the flow, from Alexa and Google. This needs Node-RED nodes 0.5.0.
+
+### Operator
+
+- The `google-sensors` flag (off, test, all) and the
+  `GOOGLE_SENSORS_TEST_ACCOUNTS` setting control who gets sensors in
+  Google. See docs/operations/settings.md.
+- Sync devices has a test run for every Google-linked account, which
+  sends each a Request Sync only. Run it once sensors are on for all.
+- Speaker (basic) for Google and scenes that can be turned off are
+  offered only to accounts whose bridges all run add-in 0.5.0 or later.
+
 ## 0.64.0
 
 ### Users

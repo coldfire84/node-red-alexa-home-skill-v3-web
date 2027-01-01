@@ -56,9 +56,9 @@ A sensor before its first reading:
   Assistant sends it, since the service knows nothing about the hardware).
   The rules are in `src/services/google-sensors.js`.
 - `TemperatureControl` is the recorded fallback, chosen by one constant
-  (`SENSOR_TEMPERATURE_TRAIT`). The owner tests one sensor on an admin
-  account, with the `google-sensors` flag on `admins`, before anyone
-  else gets sensors. If Google reads option A badly, the constant changes.
+  (`SENSOR_TEMPERATURE_TRAIT`). The owner tests one sensor on a test
+  account, with the `google-sensors` flag on `test` and the account in
+  `GOOGLE_SENSORS_TEST_ACCOUNTS`, before anyone else gets sensors. If Google reads option A badly, the constant changes.
 - A reading is known once a flow has reported it: the service stores
   `temperatureTime` and `motionTime` (`src/services/readings.js`). A
   scale change removes the temperature and its time.
