@@ -17,6 +17,8 @@ const alexaSchema = require('../specs/alexa-schema');
 const testFlags = require('../flags');
 
 const DAY = 24 * 60 * 60 * 1000;
+// A 0.5 add-in's install ID, which it sends with each response
+const BRIDGE_ID = '3f2b6c1e-8d4a-4b7e-9c2f-1a5d6e7f8a9b';
 
 module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const scenes = require(path.join(SRC, 'services', 'scenes'));
@@ -51,7 +53,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const reversible = await scene('Movie Time', true);
   const fixed = await scene('Good Night', false);
   const bridgeOn = () =>
-    bridges().insertOne({ username: user.username, accountId: user._id, bridgeId: 'b1', version: '0.6.0', status: 'online', lastOnlineAt: new Date(), expireAt: new Date(Date.now() + 90 * DAY) });
+    bridges().insertOne({ username: user.username, accountId: user._id, bridgeId: BRIDGE_ID, version: '0.6.0', status: 'online', lastOnlineAt: new Date(), expireAt: new Date(Date.now() + 90 * DAY) });
   const bridgeOff = () => bridges().deleteMany({ username: user.username });
 
   const discovery = async () => {
@@ -91,7 +93,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .then((r) => r);
     if (acknowledged) {
       const sent = await waitFor(device, from);
-      if (sent) broker.emit('message', 'response/' + user.username + '/' + device.endpointId, Buffer.from(JSON.stringify({ messageId, success: true })));
+      if (sent) broker.emit('message', 'response/' + user.username + '/' + device.endpointId, Buffer.from(JSON.stringify({ messageId, success: true, installId: BRIDGE_ID })));
     }
     const res = await pending;
     return { res, sent: commandsTo(device, from).length };
@@ -107,7 +109,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       })
       .then((r) => r);
     const sent = await Promise.race([waitFor(device, from), pending.then(() => undefined)]);
-    if (sent) broker.emit('message', 'response/' + user.username + '/' + device.endpointId, Buffer.from(JSON.stringify({ messageId: sent.requestId, success: true })));
+    if (sent) broker.emit('message', 'response/' + user.username + '/' + device.endpointId, Buffer.from(JSON.stringify({ messageId: sent.requestId, success: true, installId: BRIDGE_ID })));
     const res = await pending;
     return { result: res.body.payload.commands[0], sent: sent && sent.execution.execution[0] };
   };

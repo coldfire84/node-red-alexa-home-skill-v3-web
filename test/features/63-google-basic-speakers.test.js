@@ -16,6 +16,8 @@ const google = require('../specs/google-checker');
 const testFlags = require('../flags');
 
 const DAY = 24 * 60 * 60 * 1000;
+// A 0.5 add-in's install ID, which it sends with each response
+const BRIDGE_ID = '3f2b6c1e-8d4a-4b7e-9c2f-1a5d6e7f8a9b';
 const VOLUME = 'action.devices.traits.Volume';
 
 module.exports = async (t, { app, broker, fixtures, SRC }) => {
@@ -68,7 +70,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('the bridge check: closed with no record or while recording is off', async () => {
     testFlags.set('notice-recording', 'on');
     assert.equal(await support.supportsNewCommandsAsync(user), false, 'no record');
-    await bridge(user, 'b1', online('0.5.0'));
+    await bridge(user, BRIDGE_ID, online('0.5.0'));
     assert.equal(await support.supportsNewCommandsAsync(user), true, 'one 0.5.0 bridge online');
     testFlags.set('notice-recording', 'off');
     assert.equal(await support.supportsNewCommandsAsync(user), false, 'recording off');
@@ -142,7 +144,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.ok(published, execution.command + ' sent');
       const message = JSON.parse(published.message);
       assert.deepEqual(message.execution.execution, [execution]);
-      broker.emit('message', 'response/' + user.username + '/' + speaker.endpointId, Buffer.from(JSON.stringify({ messageId: message.requestId, success: true })));
+      broker.emit('message', 'response/' + user.username + '/' + speaker.endpointId, Buffer.from(JSON.stringify({ messageId: message.requestId, success: true, installId: BRIDGE_ID })));
       const res = await pending;
       assert.deepEqual(google.checkExecute(res.body, synced), []);
       assert.deepEqual(res.body.payload.commands, [{ ids: [String(speaker.endpointId)], status: 'SUCCESS', states: { online: true } }]);
