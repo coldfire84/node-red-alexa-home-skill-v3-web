@@ -19,7 +19,7 @@ const config = require('../config/settings');
 // who did not ask; all mail has an hourly ceiling too, and these emails
 // are in its account lane (services/mail-budget.js).
 ///////////////////////////////////////////////////////////////////////////
-const crypto = require('crypto');
+const linkTokens = require('./link-tokens');
 const logger = require('../loaders/logger');
 const templates = require('./email-templates');
 const { translator } = require('./i18n');
@@ -202,15 +202,15 @@ async function prepareVerificationAsync(message) {
     : await Account().findOne({ email: message.to });
   // Only an account that still needs verifying, in its language
   if (!account || account.isVerified === true || beingDeleted(account)) return NOT_NEEDED;
-  const token = new VerifyEmail({
-    user: account,
+  const { token, hash } = linkTokens.create();
+  await VerifyEmail.create({
+    user: account._id,
     email: account.email,
     revision: emailChange.revisionOf(account),
-    token: crypto.randomBytes(16).toString('hex'),
+    token: hash,
   });
-  await token.save();
   const text = translator(account.language || message.locale);
-  const body = templates.render('verifyEmail', { token: token.token, username: account.username, fqdn: host(), brand: brand(), change: false }, text);
+  const body = templates.render('verifyEmail', { token, username: account.username, fqdn: host(), brand: brand(), change: false }, text);
   return Object.assign({ to: account.email, account: account._id, subject: text.t('email.verify.subject', { brand: brand() }) }, body);
 }
 
@@ -240,6 +240,22 @@ function existingAccountAsync(account, typed, locale) {
 }
 
 /**
+ * A new password reset link for account, bound to its emailRevision and
+ * passwordRevision: resolves the code for the email. Only the code's hash
+ * is stored (services/link-tokens.js).
+ */
+async function newResetLinkAsync(account) {
+  const { token, hash } = linkTokens.create();
+  await LostPassword.create({
+    uuid: hash,
+    user: account._id,
+    revision: emailChange.revisionOf(account),
+    passwordRevision: emailChange.passwordRevisionOf(account),
+  });
+  return token;
+}
+
+/**
  * The signup-existing kind's email. When the account is not verified the
  * email carries a link to set its password instead of a verification
  * link, so that whoever verifies the account also chose its password
@@ -263,13 +279,7 @@ async function prepareExistingAsync(message) {
     account.superuser !== true &&
     account.admin !== true
   ) {
-    const link = new LostPassword({
-      user: account,
-      revision: emailChange.revisionOf(account),
-      passwordRevision: emailChange.passwordRevisionOf(account),
-    });
-    await link.save();
-    uuid = link.uuid;
+    uuid = await newResetLinkAsync(account);
   }
   const text = translator(account.language || message.locale);
   const body = templates.render('existingAccount', { username: account.username, fqdn: host(), brand: brand(), uuid }, text);
@@ -318,14 +328,9 @@ async function prepareResetAsync(message) {
   // Bound to the account's emailRevision: once a new address is verified
   // the link resets nothing (a change only started leaves it working)
   const account = users[0];
-  const link = new LostPassword({
-    user: account,
-    revision: emailChange.revisionOf(account),
-    passwordRevision: emailChange.passwordRevisionOf(account),
-  });
-  await link.save();
+  const uuid = await newResetLinkAsync(account);
   const text = translator(account.language || message.locale);
-  const body = templates.render('resetPassword', { uuid: link.uuid, username: account.username, fqdn: host(), brand: brand() }, text);
+  const body = templates.render('resetPassword', { uuid, username: account.username, fqdn: host(), brand: brand() }, text);
   return Object.assign({ to: email, account: account._id, subject: text.t('email.reset.subject', { brand: brand() }) }, body);
 }
 

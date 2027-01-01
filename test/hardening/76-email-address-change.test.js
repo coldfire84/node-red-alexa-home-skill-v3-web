@@ -11,6 +11,7 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  const linkTokens = require(path.join(SRC, 'services', 'link-tokens'));
   const { SITE_ORIGIN, oauthModels } = fixtures;
   const PASSWORD = 'Correct-Horse-42';
   const Account = require(path.join(SRC, 'models', 'account'));
@@ -75,7 +76,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(sent[0].subject, 'Verify the new email address for your Test Brand account');
     const tokens = await VerifyEmail.find({ user: user._id }).lean();
     assert.equal(tokens.length, 1);
-    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].token, to, 0]);
+    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [linkTokens.hashOf(sent[0].token), to, 0]);
   });
 
   await t.test('the current password is needed; a superuser changing another account is exempt', async () => {
@@ -219,7 +220,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.isVerified, true);
     assert.equal(account.emailChange && account.emailChange.previous, undefined);
     // Used up
-    assert.equal(await VerifyEmail.countDocuments({ token: link }), 0);
+    assert.equal(await VerifyEmail.countDocuments({ token: linkTokens.hashOf(link) }), 0);
     assert.equal((await verify(link)).status, 400);
   });
 

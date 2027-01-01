@@ -38,7 +38,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const second = 'second-' + stamp + '@new.example';
     const older = await emailChange.saveChange(await Account.findById(user._id), first, new Date());
     const newer = await emailChange.saveChange(older, second, new Date());
-    const link = await emailChange.newToken(newer);
+    const { link } = await emailChange.newToken(newer);
     const since = mail.length;
     // The older change's send comes late
     await emailChange.sendVerification(older, { locale: 'en' });

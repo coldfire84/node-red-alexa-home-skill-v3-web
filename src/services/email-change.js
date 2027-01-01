@@ -34,7 +34,7 @@ const config = require('../config/settings');
 // every password change and reset) is the one read before the current
 // password was checked.
 ///////////////////////////////////////////////////////////////////////////
-const crypto = require('crypto');
+const linkTokens = require('./link-tokens');
 const VerifyEmail = require('../models/verifyEmail');
 const LostPassword = require('../models/lostPassword');
 const Account = require('../models/account');
@@ -50,6 +50,18 @@ const supportEmail = () => config.get().SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
 // How long a verification link works: the lifetime of its document
 const LINK_LIFETIME_MS =
   VerifyEmail.schema.path('createdAt').options.expires * 1000;
+
+// How long a password reset link works: the lifetime of its document
+const RESET_LIFETIME_MS =
+  LostPassword.schema.path('createdDate').options.expires * 1000;
+
+/** True when a reset link is past its lifetime, or has no creation time. */
+function isResetExpired(link, now = Date.now()) {
+  return (
+    !link.createdDate ||
+    new Date(link.createdDate).getTime() + RESET_LIFETIME_MS <= now
+  );
+}
 
 /**
  * True when a and b are the same address. Only the same text counts: a
@@ -194,22 +206,25 @@ async function saveChange(account, newAddress, at, set = {}) {
 }
 
 /**
- * A verification link for account's current address and revision. Links
- * of the account's older revisions are removed; a newer revision's links
- * are left alone (a delayed send for an older change must not remove
- * them).
+ * A verification link for account's current address and revision:
+ * resolves { link, token }, the stored link (holding the code's hash) and
+ * the code for the email (services/link-tokens.js). Links of the account's
+ * older revisions are removed; a newer revision's links are left alone (a
+ * delayed send for an older change must not remove them).
  */
 async function newToken(account) {
   const revision = revisionOf(account);
   const older = [{ revision: { $lt: revision } }];
   if (revision > 0) older.push({ revision: { $exists: false } });
   await VerifyEmail.deleteMany({ user: account._id, $or: older });
-  return VerifyEmail.create({
+  const { token, hash } = linkTokens.create();
+  const link = await VerifyEmail.create({
     user: account._id,
     email: account.email,
     revision,
-    token: crypto.randomBytes(16).toString('hex'),
+    token: hash,
   });
+  return { link, token };
 }
 
 /**
@@ -252,11 +267,11 @@ async function prepareVerificationAsync(message) {
   )
     return NOT_NEEDED;
   const words = i18n.translator(account.language || message.locale);
-  const token = await newToken(account);
+  const { token } = await newToken(account);
   const body = templates.render(
     'verifyEmail',
     {
-      token: token.token,
+      token,
       username: account.username,
       fqdn: config.get().WEB_HOSTNAME,
       brand: config.get().BRAND,
@@ -631,6 +646,7 @@ module.exports = {
   sendVerification,
   prepareVerificationAsync,
   isExpired,
+  isResetExpired,
   redeemFilter,
   promoteAsync,
   resetWithLinkAsync,

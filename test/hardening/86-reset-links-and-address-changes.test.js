@@ -43,6 +43,12 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await fixtures.mailSettled();
     return res;
   };
+  // The code in the last reset link emailed to address (only its hash is
+  // stored: services/link-tokens.js)
+  const resetCode = (address) => {
+    const found = mail.filter((m) => m.to === address && /\/change-password\//.test(m.text)).at(-1);
+    return found && found.token;
+  };
   const useReset = (uuid) =>
     request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: uuid, password: NEW_PASSWORD });
   const passwordStill = async (user, password) => {
@@ -60,7 +66,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal((await save(agent, user, unique('moved-again'))).status, 201);
     assert.equal((await Account.findById(user._id).lean()).emailRevision || 0, 0, 'no revision raised');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 1, 'the link is kept');
-    const used = await useReset(link.uuid);
+    const used = await useReset(resetCode(user.email));
     assert.equal(used.status, 202);
     assert.ok(await passwordStill(user, NEW_PASSWORD));
     const account = await Account.findById(user._id).lean();
@@ -148,7 +154,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       return query;
     };
     try {
-      assert.equal((await useReset(link.uuid)).status, 202);
+      assert.equal((await useReset(resetCode(user.email))).status, 202);
     } finally {
       Account.findOneAndUpdate = findOneAndUpdate;
     }
@@ -175,7 +181,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.emailRevision, 1, 'verification raises emailRevision');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 0, 'links removed');
     await LostPassword.create({ uuid: link.uuid, user: user._id, revision: link.revision, passwordRevision: link.passwordRevision });
-    assert.equal((await useReset(link.uuid)).status, 400);
+    assert.equal((await useReset(resetCode(user.email))).status, 400);
     assert.ok(await passwordStill(user, PASSWORD));
     assert.equal((await Account.findById(user._id).lean()).email, to);
   });
@@ -192,8 +198,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
           if (found && !reset && username === user.username) {
             reset = true;
             await askReset(user.email);
-            const link = await LostPassword.findOne({ user: user._id }).lean();
-            const used = await useReset(link.uuid);
+            const used = await useReset(resetCode(user.email));
             assert.equal(used.status, 202);
           }
           cb(err, found, info);

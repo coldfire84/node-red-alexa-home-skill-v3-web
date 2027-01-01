@@ -96,9 +96,10 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const un = mail.slice(before2);
     assert.equal(un.length, 1);
     assert.match(un[0].subject, /already have/i);
-    const link = /\/change-password\/([A-Za-z0-9_-]{42})/.exec(un[0].text);
+    const link = /\/change-password\/([A-Za-z0-9_-]{43})/.exec(un[0].text);
     assert.ok(link, 'a reset link');
-    assert.ok(await mongoose.connection.db.collection('lostpasswords').findOne({ uuid: link[1], user: unverified._id }));
+    const linkTokens = require(path.join(SRC, 'services', 'link-tokens'));
+    assert.ok(await mongoose.connection.db.collection('lostpasswords').findOne({ uuid: linkTokens.hashOf(link[1]), user: unverified._id }));
     assert.equal(await mongoose.connection.db.collection('verifyemails').countDocuments({ user: unverified._id }), tokens, 'no verification link');
     // No account was created for any of them
     assert.equal(await fixtures.Account.countDocuments({ email: verified.email }), 1);

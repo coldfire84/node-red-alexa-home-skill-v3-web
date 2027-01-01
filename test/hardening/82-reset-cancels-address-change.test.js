@@ -25,6 +25,12 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
         await fixtures.mailSettled();
         return res;
       });
+  // The code in the last reset link emailed to address (only its hash is
+  // stored: services/link-tokens.js)
+  const resetCode = (address) => {
+    const found = mail.filter((m) => m.to === address && /\/change-password\//.test(m.text)).at(-1);
+    return found && found.token;
+  };
   const verify = (token) =>
     request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
   const linkTo = (address, since) => {
@@ -48,11 +54,11 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       .send({ email: user.email });
     assert.equal(asked.status, 202);
     await fixtures.mailSettled();
-    const reset = await LostPassword.findOne({ user: user._id });
+    assert.ok(await LostPassword.exists({ user: user._id }), 'a reset link');
     const used = await request(app)
       .post('/change-password')
       .set('Origin', SITE_ORIGIN)
-      .send({ token: reset.uuid, password: NEW_PASSWORD });
+      .send({ token: resetCode(user.email), password: NEW_PASSWORD });
     assert.equal(used.status, 202);
     const account = await Account.findById(user._id).lean();
     assert.equal(account.email, user.email);
@@ -72,11 +78,11 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const user = await fixtures.createUser();
     await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
     await fixtures.mailSettled();
-    const reset = await LostPassword.findOne({ user: user._id });
+    assert.ok(await LostPassword.exists({ user: user._id }), 'a reset link');
     const used = await request(app)
       .post('/change-password')
       .set('Origin', SITE_ORIGIN)
-      .send({ token: reset.uuid, password: NEW_PASSWORD });
+      .send({ token: resetCode(user.email), password: NEW_PASSWORD });
     assert.equal(used.status, 202);
     const account = await Account.findById(user._id).lean();
     assert.equal(account.email, user.email);

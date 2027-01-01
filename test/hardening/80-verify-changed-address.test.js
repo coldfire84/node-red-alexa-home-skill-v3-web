@@ -11,6 +11,7 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  const linkTokens = require(path.join(SRC, 'services', 'link-tokens'));
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
   const Account = require(path.join(SRC, 'models', 'account'));
@@ -63,7 +64,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.deepEqual(await credentials(user._id), before);
     // No topics document made for it
     assert.equal(await Topics.countDocuments({ topics: userTopics(user.username) }), 0);
-    assert.equal(await VerifyEmail.countDocuments({ token: link }), 0, 'used up');
+    assert.equal(await VerifyEmail.countDocuments({ token: linkTokens.hashOf(link) }), 0, 'used up');
   });
 
   await t.test('with a password change at the same moment, the new broker password stays', async () => {
@@ -108,7 +109,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     } finally {
       Account.updateOne = updateOne;
     }
-    assert.equal(await VerifyEmail.countDocuments({ token: link }), 1, 'kept');
+    assert.equal(await VerifyEmail.countDocuments({ token: linkTokens.hashOf(link) }), 1, 'kept');
     assert.equal((await Account.findById(user._id).lean()).isVerified, false);
     assert.equal((await verify(link)).status, 202);
     assert.equal((await Account.findById(user._id).lean()).isVerified, true);
@@ -127,7 +128,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     }
     assert.equal((await Account.findById(user._id).lean()).isVerified, true);
     // The link stays until it expires but cannot verify again
-    assert.equal(await VerifyEmail.countDocuments({ token: link }), 1);
+    assert.equal(await VerifyEmail.countDocuments({ token: linkTokens.hashOf(link) }), 1);
     assert.equal((await verify(link)).status, 400);
   });
 

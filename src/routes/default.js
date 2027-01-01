@@ -42,10 +42,11 @@ const {
   OBJECT_ID,
 } = require('../services/web-utils');
 const { canonicalEndpointId } = require('../services/endpoint-id');
-// The links' tokens, as the app makes them: password reset links uid2(42)
-// (models/lostPassword.js), email verification links 16 random bytes in hex
-const RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
-const VERIFY_TOKEN = /^[0-9a-f]{32}$/;
+// The shapes of the links sent before 0.66 (password reset uid2(42),
+// verification 16 random bytes in hex), looked up as they are until they
+// expire (services/link-tokens.js)
+const LEGACY_RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
+const LEGACY_VERIFY_TOKEN = /^[0-9a-f]{32}$/;
 const {
   CASE_INSENSITIVE,
   isDuplicateKeyError,
@@ -134,6 +135,7 @@ var mqtt_user = config.get().MQTT_USER;
 // The rule for every new password (services/password-policy.js), and the
 // values its messages name
 const passwordPolicy = require('../services/password-policy');
+const linkTokens = require('../services/link-tokens');
 const PASSWORD_VALUES = {
   min: passwordPolicy.PASSWORD_MIN_CHARS,
   max: passwordPolicy.PASSWORD_MAX_CHARS,
@@ -738,8 +740,8 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
 router.post('/verify', credentialLimiter, async (req, res) => {
   try {
     if (req.body.token) {
-      // Only a token of the shape the app makes is looked up
-      var given = requireString(req.body.token, VERIFY_TOKEN);
+      // Only a code of a shape the app makes is looked up, by its hash
+      var given = linkTokens.storedValueOf(req.body.token, LEGACY_VERIFY_TOKEN);
       if (!given)
         return res
           .status(400)
@@ -1057,8 +1059,8 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
       //logger.log('verbose' , "[Change Password] Anonymous user request, body: " + JSON.stringify(req.body));
       if (req.body.token) {
         // Validate a token exists to change password, if it does, and it matches log user in and reset password
-        // Only a token of the shape the app makes is looked up
-        var token = requireString(req.body.token, RESET_TOKEN);
+        // Only a code of a shape the app makes is looked up, by its hash
+        var token = linkTokens.storedValueOf(req.body.token, LEGACY_RESET_TOKEN);
         if (!token)
           return res
             .status(400)
@@ -1067,6 +1069,12 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
+        // A link past its lifetime may still be stored until MongoDB
+        // removes it
+        if (lostPassword && emailChange.isResetExpired(lostPassword)) {
+          await LostPassword.deleteOne({ _id: lostPassword._id });
+          lostPassword = null;
+        }
         if (lostPassword && lostPassword.user) {
           // The rule for new passwords
           var passwordKey = await passwordPolicy.problemAsync(
