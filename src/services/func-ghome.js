@@ -13,6 +13,8 @@ const {
   withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
+const { googleTypeOf, isSensor, SENSOR } = require('./google-types');
+const sensors = require('./google-sensors');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -102,6 +104,9 @@ const queryDeviceStateAsync = async (device) => {
     // "outside of these traits" (reportStateAndNotification)
     var synced = await buildSyncDeviceAsync(device);
     if (!synced) return undefined;
+    // A sensor's states are its readings (google-sensors.js)
+    if (synced.type == SENSOR)
+      return Object.assign(dev, sensors.sensorStates(synced.traits, device));
     for (let trait of synced.traits) {
       // Limit supported traits, add new ones here once SYNC and gHomeReplaceCapability function updated
       if (trait == 'action.devices.traits.Brightness') {
@@ -149,16 +154,8 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       if (trait == 'action.devices.traits.OpenClose') {
-        if (synced.type == 'action.devices.types.SENSOR') {
-          // A contact sensor: Alexa's DETECTED is open ("the two pieces of
-          // the sensor aren't in contact"), NOT_DETECTED closed
-          var contact = (device.state || {}).contact;
-          if (contact == 'DETECTED') dev.openPercent = 100;
-          else if (contact == 'NOT_DETECTED') dev.openPercent = 0;
-        } else {
-          var position = openPercentOf((device.state || {}).rangeValue);
-          if (position !== undefined) dev.openPercent = position;
-        }
+        var position = openPercentOf((device.state || {}).rangeValue);
+        if (position !== undefined) dev.openPercent = position;
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
       // Only complete: Home Graph "overwrites all data for that trait"
@@ -218,17 +215,26 @@ function temperatureSettingStates(device, synced) {
 }
 
 // QUERY: true for a device whose TemperatureSetting states are incomplete
-// (no valid mode or setpoint stored). Google's answer for it is
+// (no valid mode or setpoint stored), or a sensor with a trait that has
+// no known reading yet (google-sensors.js). Google's answer for it is
 // deviceNotReady ("<device(s)> <is/are>n't ready",
 // developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
 const notReadyAsync = async (device) => {
   var synced = await buildSyncDeviceAsync(device);
+  if (synced && synced.type == SENSOR)
+    return sensors.notReady(synced.traits, device);
   return Boolean(
     synced &&
     synced.traits.includes('action.devices.traits.TemperatureSetting') &&
     temperatureSettingStates(device, synced) === undefined
   );
 };
+
+// Whether the device cannot take the execution: a sensor takes no
+// commands (its traits are query-only)
+function unsupportedCommand(execution, device) {
+  return isSensor(device);
+}
 
 const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
   try {
@@ -321,13 +327,9 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
         }
       }
     }
-    // A contact sensor takes no commands (its OpenClose is query-only):
-    // "functionNotSupported" ("the device doesn't have the requested
-    // capability")
-    if (
-      Array.isArray(dbDevice.displayCategories) &&
-      dbDevice.displayCategories.indexOf('CONTACT_SENSOR') > -1
-    ) {
+    // A command the device cannot take: "functionNotSupported" ("the
+    // device doesn't have the requested capability")
+    if (unsupportedCommand(command.execution[0], dbDevice)) {
       return {
         status: false,
         response: {
@@ -511,9 +513,15 @@ const buildSyncDeviceAsync = async (device) => {
     };
     attributes.reversible = false;
   }
+  // A sensor's attributes (google-sensors.js)
+  if (type == SENSOR)
+    Object.assign(attributes, sensors.sensorAttributes(traits, deviceJSON));
   // TemperatureSetting: availableThermostatModes (array; the string form is
   // deprecated) and thermostatTemperatureUnit, both required
-  if (traits.indexOf('action.devices.traits.TemperatureSetting') > -1) {
+  if (
+    type != SENSOR &&
+    traits.indexOf('action.devices.traits.TemperatureSetting') > -1
+  ) {
     var modes = Array.isArray(stored.thermostatModes)
       ? stored.thermostatModes
           .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
@@ -544,16 +552,6 @@ const buildSyncDeviceAsync = async (device) => {
   }
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
     attributes.sceneReversible = false;
-  }
-  // OpenClose for a contact sensor: open or closed only, and read only
-  // (queryOnlyOpenClose: "can only be queried for state information and
-  // cannot be controlled")
-  if (
-    type == 'action.devices.types.SENSOR' &&
-    traits.indexOf('action.devices.traits.OpenClose') > -1
-  ) {
-    attributes.discreteOnlyOpenClose = true;
-    attributes.queryOnlyOpenClose = true;
   }
   // TransportControl: transportControlSupportedCommands is required. The
   // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
@@ -705,6 +703,8 @@ function openPercentOf(value) {
 
 // Convert Alexa Device Capabilities to Google Home-compatible
 const gHomeReplaceCapability = async (capability, type) => {
+  // A sensor gets only its sensor traits (google-sensors.js)
+  if (type == SENSOR) return sensors.sensorTrait(capability) || 'Not Supported';
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
   if (capability == 'PowerController') {
     return 'action.devices.traits.OnOff';
@@ -723,13 +723,6 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'action.devices.traits.InputSelector';
   } else if (capability == 'PlaybackController') {
     return 'action.devices.traits.MediaState';
-  } else if (
-    capability == 'ContactSensor' &&
-    type == 'action.devices.types.SENSOR'
-  ) {
-    // Google's sensor guide: "window sensors should use the OpenClose trait
-    // with the queryOnlyOpenClose attribute set to true"
-    return 'action.devices.traits.OpenClose';
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
@@ -755,37 +748,9 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'Not Supported';
   }
 };
-// Convert Alexa Device Types to Google Home-compatible
-const gHomeReplaceType = async (type) => {
-  // Limit supported device types, add new ones here
-  if (type == 'ACTIVITY_TRIGGER') {
-    return 'action.devices.types.SCENE';
-  } else if (type == 'CONTACT_SENSOR') {
-    return 'action.devices.types.SENSOR';
-  } else if (type == 'EXTERIOR_BLIND') {
-    return 'action.devices.types.AWNING';
-  } else if (type == 'FAN') {
-    return 'action.devices.types.FAN';
-  } else if (type == 'INTERIOR_BLIND') {
-    return 'action.devices.types.BLINDS';
-  } else if (type == 'LIGHT') {
-    return 'action.devices.types.LIGHT';
-  } else if (type == 'SPEAKER') {
-    return 'action.devices.types.SPEAKER';
-  } else if (type == 'SMARTLOCK') {
-    return 'action.devices.types.LOCK';
-  } else if (type == 'SMARTPLUG') {
-    return 'action.devices.types.OUTLET';
-  } else if (type == 'SWITCH') {
-    return 'action.devices.types.SWITCH';
-  } else if (type.indexOf('THERMOSTAT') > -1) {
-    return 'action.devices.types.THERMOSTAT';
-  } else if (type == 'TV') {
-    return 'action.devices.types.TV';
-  } else {
-    return 'NA';
-  }
-};
+// Convert Alexa Device Types to Google Home-compatible: 'NA' for a device
+// Google gets none of (google-types.js)
+const gHomeReplaceType = async (type) => googleTypeOf(type) || 'NA';
 // Nested attribute/ element tester
 function getSafe(fn) {
   try {

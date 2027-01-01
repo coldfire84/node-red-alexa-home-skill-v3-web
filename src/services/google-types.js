@@ -1,0 +1,42 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Google device types for the portal's display categories
+///////////////////////////////////////////////////////////////////////////
+// Device type pages: developers.home.google.com/cloud-to-cloud/guides.
+// A device with one category gets that category's Google type. A device
+// with several gets THERMOSTAT when one of them is THERMOSTAT (a thermostat
+// that also has Temperature sensor stays a thermostat), and no Google type
+// otherwise, so Google gets none of it.
+
+const GOOGLE_TYPES = Object.freeze({
+  ACTIVITY_TRIGGER: 'action.devices.types.SCENE',
+  CONTACT_SENSOR: 'action.devices.types.SENSOR',
+  EXTERIOR_BLIND: 'action.devices.types.AWNING',
+  FAN: 'action.devices.types.FAN',
+  INTERIOR_BLIND: 'action.devices.types.BLINDS',
+  LIGHT: 'action.devices.types.LIGHT',
+  SMARTLOCK: 'action.devices.types.LOCK',
+  SMARTPLUG: 'action.devices.types.OUTLET',
+  SPEAKER: 'action.devices.types.SPEAKER',
+  SWITCH: 'action.devices.types.SWITCH',
+  THERMOSTAT: 'action.devices.types.THERMOSTAT',
+  TV: 'action.devices.types.TV',
+});
+const SENSOR = 'action.devices.types.SENSOR';
+const THERMOSTAT_CATEGORY = 'THERMOSTAT';
+
+/** The Google type for the display categories, or undefined for none. */
+function googleTypeOf(categories) {
+  const list = Array.isArray(categories) ? categories : [];
+  if (list.includes(THERMOSTAT_CATEGORY))
+    return GOOGLE_TYPES[THERMOSTAT_CATEGORY];
+  if (list.length !== 1 || !Object.hasOwn(GOOGLE_TYPES, list[0]))
+    return undefined;
+  return GOOGLE_TYPES[list[0]];
+}
+
+/** Whether Google gets the device as a sensor (query only). */
+const isSensor = (device) =>
+  Boolean(device) && googleTypeOf(device.displayCategories) === SENSOR;
+
+module.exports = { GOOGLE_TYPES, SENSOR, googleTypeOf, isSensor };
