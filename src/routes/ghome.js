@@ -202,6 +202,10 @@ router.post(
             );
           var refusals = {
             challengeNeeded: 'challenge',
+            // A lock paused after wrong PINs, or with a PIN that cannot be
+            // checked (services/lock-pin.js)
+            tooManyFailedAttempts: 'challenge',
+            securityRestriction: 'challenge',
             valueOutOfRange: 'invalidValue',
             // Google still lists a device deleted here: one Request Sync
             // (services/stale-devices.js), counted on the user's side

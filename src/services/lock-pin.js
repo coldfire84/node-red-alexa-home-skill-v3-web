@@ -1,0 +1,316 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Lock PIN checks for Google's secondary user verification
+// (developers.home.google.com/cloud-to-cloud/enhancements/
+// secondary-user-verification): Google asks for the PIN, the service
+// checks it. Wrong PINs are limited per lock and per account, counted in
+// MongoDB (models/pin-attempt.js) so a restart keeps them. The counter is
+// tied to the account, not to an address (OWASP Authentication Cheat
+// Sheet, "Login Throttling").
+//
+// Each attempt reserves a place on the account's row and on the lock's row
+// before the PIN is compared, so requests sent at the same time cannot
+// pass the limits. A right PIN gives its places back; a wrong one keeps
+// them and counts as failed. A row whose failed count reaches its limit
+// pauses PIN commands until its window ends; a new PIN clears the lock's
+// row (not the account's). When a counter cannot be read or written, the
+// command is refused (fail closed).
+///////////////////////////////////////////////////////////////////////////
+const crypto = require('crypto');
+const PinAttempt = require('../models/pin-attempt');
+const logger = require('../loaders/logger');
+const { isPin } = require('./device-rules');
+
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+const PIN_LIMITS = {
+  device: { limit: 5, windowMs: 15 * MINUTE_MS },
+  account: { limit: 20, windowMs: DAY_MS },
+};
+// How long a row is kept after its window ends (TTL index)
+const KEEP_AFTER_WINDOW_MS = DAY_MS;
+// Counter writes wait for the journal, so a restart cannot undo one
+const DURABLE = { writeConcern: { w: 1, j: true } };
+const DUPLICATE_KEY = 11000;
+
+// A PIN stored before the rule for new PINs (device-rules.js isPin) still
+// works, as stored, up to this length
+const LEGACY_PIN_MAX = 64;
+
+const OUTCOMES = {
+  OK: 'ok',
+  PIN_NEEDED: 'pinNeeded',
+  WRONG: 'wrong',
+  LOCKED: 'locked',
+  BUSY: 'busy',
+  UNUSABLE: 'unusable',
+};
+const RESERVED = 'reserved';
+
+let clock = () => new Date();
+/** Tests only: the time the counters use (none: the real time). */
+function useClock(fn) {
+  clock = fn || (() => new Date());
+}
+
+const deviceKey = (accountId, endpointId) =>
+  'd:' + String(accountId) + ':' + String(endpointId);
+const accountKey = (accountId) => 'a:' + String(accountId);
+const later = (date, ms) => new Date(date.getTime() + ms);
+const windowFields = (now, windowMs) => ({
+  windowEnds: later(now, windowMs),
+  expiresAt: later(now, windowMs + KEEP_AFTER_WINDOW_MS),
+});
+
+/** Whether a device asks Google for a PIN. */
+const requiresPin = (device) =>
+  Boolean(device && device.attributes) &&
+  device.attributes.require2FA == true &&
+  device.attributes.type2FA == 'pin';
+/** Whether a stored PIN can be checked at all. */
+const isUsableStored = (pin) =>
+  typeof pin === 'string' && pin.length > 0 && pin.length <= LEGACY_PIN_MAX;
+/** Whether a supplied PIN has the form the stored one allows. */
+const isWellFormed = (supplied, stored) =>
+  isPin(stored)
+    ? isPin(supplied)
+    : typeof supplied === 'string' &&
+      supplied.length > 0 &&
+      supplied.length <= LEGACY_PIN_MAX;
+
+// SHA-256 of the string's UTF-16 code units: lossless for any string, and
+// the same length for every PIN
+const digest = (text) =>
+  crypto.createHash('sha256').update(Buffer.from(text, 'utf16le')).digest();
+/** Whether two strings are equal, compared in constant time. */
+const matches = (supplied, stored) =>
+  crypto.timingSafeEqual(digest(supplied), digest(stored));
+
+// One insert attempt of a reservation: a row in a live window below its
+// limit gets one more; no such row, a new one. The unique key turns the
+// insert into E11000 when the row exists but is full or its window ended.
+async function reserveOnceAsync(key, { limit, windowMs }, now) {
+  const row = await PinAttempt.findOneAndUpdate(
+    { key, windowEnds: { $gt: now }, reserved: { $lt: limit } },
+    {
+      $inc: { reserved: 1, failed: 0 },
+      $setOnInsert: windowFields(now, windowMs),
+    },
+    Object.assign(
+      { upsert: true, returnDocument: 'after', lean: true },
+      DURABLE
+    )
+  );
+  return { state: RESERVED, key, windowEnds: row.windowEnds };
+}
+
+// After E11000: why the row refused, read once
+async function afterRefusalAsync(key, limits, now) {
+  const row = await PinAttempt.findOne({ key }).lean();
+  if (row && row.windowEnds > now) {
+    if (row.failed >= limits.limit)
+      return { state: OUTCOMES.LOCKED, windowEnds: row.windowEnds };
+    if (row.reserved >= limits.limit) return { state: OUTCOMES.BUSY };
+  }
+  if (row && row.windowEnds <= now) {
+    // Its window ended: a new one, unless another request started it
+    const fields = windowFields(now, limits.windowMs);
+    const reset = await PinAttempt.updateOne(
+      { key, windowEnds: row.windowEnds },
+      { $set: Object.assign({ reserved: 1, failed: 0 }, fields) },
+      DURABLE
+    );
+    return reset.matchedCount === 1
+      ? { state: RESERVED, key, windowEnds: fields.windowEnds }
+      : { state: OUTCOMES.BUSY };
+  }
+  // Below the limit, or gone: another request inserted it first
+  try {
+    return await reserveOnceAsync(key, limits, now);
+  } catch (e) {
+    return { state: OUTCOMES.BUSY };
+  }
+}
+
+/**
+ * Reserves one attempt on a row: { state: 'reserved', key, windowEnds },
+ * { state: 'locked', windowEnds } or { state: 'busy' } (the limit is held
+ * by attempts in flight, or the counter could not be read or written).
+ */
+async function reserveAsync(key, limits) {
+  const now = clock();
+  try {
+    try {
+      return await reserveOnceAsync(key, limits, now);
+    } catch (e) {
+      if (e.code !== DUPLICATE_KEY) throw e;
+    }
+    return await afterRefusalAsync(key, limits, now);
+  } catch (e) {
+    logger.log('warn', '[Lock PIN] Counter not available: ' + e.message);
+    return { state: OUTCOMES.BUSY };
+  }
+}
+
+/** Gives back a reservation (a right PIN); nothing once its window ended. */
+async function refundAsync({ key, windowEnds }) {
+  try {
+    await PinAttempt.updateOne(
+      { key, windowEnds, reserved: { $gt: 0 } },
+      { $inc: { reserved: -1 } },
+      DURABLE
+    );
+  } catch (e) {
+    logger.log('warn', '[Lock PIN] Attempt not given back: ' + e.message);
+  }
+}
+
+/** Counts a wrong PIN: the row's failed count, or undefined. */
+async function recordFailureAsync({ key, windowEnds }) {
+  try {
+    const row = await PinAttempt.findOneAndUpdate(
+      { key, windowEnds },
+      { $inc: { failed: 1 } },
+      Object.assign({ returnDocument: 'after', lean: true }, DURABLE)
+    );
+    return row ? row.failed : undefined;
+  } catch (e) {
+    logger.log('warn', '[Lock PIN] Wrong PIN not counted: ' + e.message);
+    return undefined;
+  }
+}
+
+/**
+ * Checks the PIN Google sent for a command on a lock. challenge: the
+ * execution's challenge. Returns one of OUTCOMES.
+ */
+async function checkAsync({ accountId, endpointId, stored, challenge }) {
+  const supplied =
+    challenge !== null && typeof challenge === 'object'
+      ? challenge.pin
+      : undefined;
+  if (supplied === undefined) return OUTCOMES.PIN_NEEDED;
+  if (!isUsableStored(stored)) return OUTCOMES.UNUSABLE;
+
+  const account = await reserveAsync(accountKey(accountId), PIN_LIMITS.account);
+  if (account.state !== RESERVED) return account.state;
+  const device = await reserveAsync(
+    deviceKey(accountId, endpointId),
+    PIN_LIMITS.device
+  );
+  if (device.state !== RESERVED) {
+    await refundAsync(account);
+    return device.state;
+  }
+
+  if (isWellFormed(supplied, stored) && matches(supplied, stored)) {
+    await Promise.all([refundAsync(account), refundAsync(device)]);
+    return OUTCOMES.OK;
+  }
+  const [accountFailed, deviceFailed] = await Promise.all([
+    recordFailureAsync(account),
+    recordFailureAsync(device),
+  ]);
+  const accountFull = accountFailed >= PIN_LIMITS.account.limit;
+  const deviceFull = deviceFailed >= PIN_LIMITS.device.limit;
+  if (!accountFull && !deviceFull) return OUTCOMES.WRONG;
+  logger.log(
+    'warn',
+    '[Lock PIN] Paused after too many wrong PINs: ' +
+      (accountFull ? 'account' : 'device') +
+      ', endpointId: ' +
+      endpointId
+  );
+  return OUTCOMES.LOCKED;
+}
+
+/** Clears a lock's row after its PIN was changed. */
+async function resetDeviceAsync(accountId, endpointId) {
+  await PinAttempt.updateOne(
+    { key: deviceKey(accountId, endpointId) },
+    {
+      $set: Object.assign(
+        { reserved: 0, failed: 0 },
+        windowFields(clock(), PIN_LIMITS.device.windowMs)
+      ),
+    },
+    DURABLE
+  );
+}
+
+/**
+ * The account's paused rows: { account: Date or undefined, devices: Map of
+ * endpointId to Date }, each the end of the pause.
+ */
+async function lockoutsAsync(accountId, endpointIds) {
+  const now = clock();
+  const byKey = new Map(
+    endpointIds.map((id) => [deviceKey(accountId, id), id])
+  );
+  const rows = await PinAttempt.find({
+    key: { $in: [accountKey(accountId), ...byKey.keys()] },
+    windowEnds: { $gt: now },
+  }).lean();
+  const result = { account: undefined, devices: new Map() };
+  for (const row of rows) {
+    if (row.key === accountKey(accountId)) {
+      if (row.failed >= PIN_LIMITS.account.limit)
+        result.account = row.windowEnds;
+    } else if (row.failed >= PIN_LIMITS.device.limit) {
+      result.devices.set(byKey.get(row.key), row.windowEnds);
+    }
+  }
+  return result;
+}
+
+/**
+ * What My Devices says about the account's PIN devices: { account: the end
+ * of an account pause or undefined, paused: [{ name, until }], unusable:
+ * [name] (a stored PIN that cannot be checked) }.
+ */
+async function noticesAsync(accountId, devices) {
+  const locks = devices.filter(requiresPin);
+  const lockouts = await lockoutsAsync(
+    accountId,
+    locks.map((d) => d.endpointId)
+  );
+  return {
+    account: lockouts.account,
+    paused: locks
+      .filter((d) => lockouts.devices.has(d.endpointId))
+      .map((d) => ({
+        name: d.friendlyName,
+        until: lockouts.devices.get(d.endpointId),
+      })),
+    unusable: locks
+      .filter((d) => !isUsableStored(d.attributes.pin))
+      .map((d) => d.friendlyName),
+  };
+}
+
+/** The account's rows, for deleting or counting them with the account. */
+const rowsOf = (accountId) => ({
+  $or: [
+    { key: accountKey(accountId) },
+    { key: { $regex: '^d:' + String(accountId) + ':' } },
+  ],
+});
+
+module.exports = {
+  PIN_LIMITS,
+  OUTCOMES,
+  useClock,
+  deviceKey,
+  accountKey,
+  requiresPin,
+  isUsableStored,
+  matches,
+  reserveAsync,
+  refundAsync,
+  recordFailureAsync,
+  checkAsync,
+  resetDeviceAsync,
+  lockoutsAsync,
+  noticesAsync,
+  rowsOf,
+};

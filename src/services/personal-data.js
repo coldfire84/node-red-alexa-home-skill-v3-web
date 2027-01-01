@@ -36,6 +36,7 @@ const alexaAuth = require('../models/alexa-auth');
 const { CASE_INSENSITIVE } = require('./account-indexes');
 const MailSend = require('../models/mail-send');
 const DeletionNotice = require('../models/deletion-notice');
+const PinAttempt = require('../models/pin-attempt');
 
 // Loaded when first used: these load the MQTT client and mail settings,
 // which scripts that only read the registry do not need
@@ -52,6 +53,7 @@ const activity = lazy('./activity');
 const recentCommands = lazy('./recent-commands');
 const bridges = lazy('./bridges');
 const accountMail = lazy('./account-mail');
+const lockPin = lazy('./lock-pin');
 
 // What remove() and count() read from the account
 const FIELDS = 'username email emailChange topics superuser admin type deleting';
@@ -348,6 +350,20 @@ const STORES = [
     remove: async (account) => MailSend.deleteMany(await sendsOfAsync(account)),
     count: async (account) =>
       MailSend.countDocuments(await sendsOfAsync(account)),
+  },
+  {
+    name: 'pinAttempts',
+    label: 'Lock PIN attempts',
+    collections: ['pinattempts'],
+    holds:
+      'Counts of wrong lock PINs per lock and per account, for the attempt limits',
+    notExported:
+      'They are security counters, removed by MongoDB within two days.',
+    stage: 'records',
+    remove: async (account) =>
+      PinAttempt.deleteMany(lockPin().rowsOf(account._id)),
+    count: (account) =>
+      PinAttempt.countDocuments(lockPin().rowsOf(account._id)),
   },
   {
     name: 'deletedAccounts',

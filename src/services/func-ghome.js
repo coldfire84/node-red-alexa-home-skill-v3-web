@@ -28,6 +28,7 @@ const scenes = require('./scenes');
 const preview = require('./preview');
 // Rule 7: the account's Node-RED is not answering
 const fastAnswers = require('./fast-answers');
+const lockPin = require('./lock-pin');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -295,6 +296,23 @@ const STEP_SPEAKER_COMMANDS = [
   'action.devices.commands.mute',
 ];
 
+// Google's answer for each PIN check that does not let a command through
+// (secondary user verification; errors and exceptions). pinIncorrect is
+// not used: Google would not ask again.
+const PIN_ANSWERS = {
+  [lockPin.OUTCOMES.PIN_NEEDED]: {
+    errorCode: 'challengeNeeded',
+    challengeNeeded: { type: 'pinNeeded' },
+  },
+  [lockPin.OUTCOMES.WRONG]: {
+    errorCode: 'challengeNeeded',
+    challengeNeeded: { type: 'challengeFailedPinNeeded' },
+  },
+  [lockPin.OUTCOMES.LOCKED]: { errorCode: 'tooManyFailedAttempts' },
+  [lockPin.OUTCOMES.BUSY]: { errorCode: 'transientError' },
+  [lockPin.OUTCOMES.UNUSABLE]: { errorCode: 'securityRestriction' },
+};
+
 // offers: as offersAsync
 const validateCommandAsync = async (
   command,
@@ -404,71 +422,37 @@ const validateCommandAsync = async (
         },
       };
     }
-    // Handle 2FA requirement
-    var hasRequire2FA = getSafe(() => dbDevice.attributes.require2FA);
-    if (hasRequire2FA == true) {
-      var hasChallengeType = getSafe(() => dbDevice.attributes.type2FA); // check device for 2FA challenge type
-      var hasChallengePin = getSafe(() => command.execution[0].challenge.pin); // check request itself for pin
-      // PIN Required, NO pin supplied
-      if (hasChallengeType == 'pin' && hasChallengePin == undefined) {
+    // A PIN device (Google secondary user verification): the PIN Google
+    // sent is checked with its attempt limits (services/lock-pin.js)
+    if (lockPin.requiresPin(dbDevice)) {
+      var outcome = await lockPin.checkAsync({
+        accountId: req.user._id,
+        endpointId: dbDevice.endpointId,
+        stored: dbDevice.attributes.pin,
+        challenge: getSafe(() => command.execution[0].challenge),
+      });
+      if (outcome !== lockPin.OUTCOMES.OK) {
         logger.log(
           'warn',
-          '[GHome Validation] pinNeeded but not supplied for command against endpointId:' +
+          '[GHome Validation] PIN check (' +
+            outcome +
+            ') for command against endpointId:' +
             commandDevice.id
         );
-        var errResponse = {
-          requestId: req.body.requestId,
-          payload: {
-            commands: [
-              {
-                ids: [commandDevice.id.toString()],
-                status: 'ERROR',
-                errorCode: 'challengeNeeded',
-                challengeNeeded: {
-                  type: 'pinNeeded',
-                },
-              },
-            ],
+        return {
+          status: false,
+          response: {
+            requestId: req.body.requestId,
+            payload: {
+              commands: [
+                Object.assign(
+                  { ids: [commandDevice.id.toString()], status: 'ERROR' },
+                  PIN_ANSWERS[outcome]
+                ),
+              ],
+            },
           },
         };
-        logger.log(
-          'debug',
-          '[GHome Validation] Color Temperature valueOutOfRange error response:' +
-            JSON.stringify(errResponse)
-        );
-        return { status: false, response: errResponse };
-      }
-      // PIN required, wrong PIN
-      else if (
-        hasChallengeType == 'pin' &&
-        hasChallengePin != dbDevice.attributes.pin
-      ) {
-        logger.log(
-          'warn',
-          '[GHome Validation] wrong pin supplied for command against endpointId:' +
-            commandDevice.id
-        );
-        var errResponse = {
-          requestId: req.body.requestId,
-          payload: {
-            commands: [
-              {
-                ids: [commandDevice.id.toString()],
-                status: 'ERROR',
-                errorCode: 'challengeNeeded',
-                challengeNeeded: {
-                  type: 'challengeFailedPinNeeded',
-                },
-              },
-            ],
-          },
-        };
-        logger.log(
-          'debug',
-          '[GHome Validation] Color Temperature valueOutOfRange error response:' +
-            JSON.stringify(errResponse)
-        );
-        return { status: false, response: errResponse };
       }
     }
     // No matches against defined validation rules, return true
