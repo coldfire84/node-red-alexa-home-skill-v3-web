@@ -53,7 +53,8 @@
 - Test accounts: the accounts named in the new `FEATURE_TEST_ACCOUNTS`
   setting, set on the server only, get every account feature at its
   fullest setting whatever its flag says: recording, the unused-account
-  and two-copies emails, early answers `on` and Google sensors. The
+  warnings and deletions, the two-copies emails, early answers `on` and
+  Google sensors. The
   Privacy Policy date still applies to them. It replaces
   `GOOGLE_SENSORS_TEST_ACCOUNTS`. Admin, Settings and the start-up log
   show how many names are set, never the names.

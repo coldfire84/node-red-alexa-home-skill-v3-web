@@ -99,11 +99,16 @@ async function activeAccountIdsAsync(since) {
  * Ids (as strings, sorted) of every account linked to Google (Google in
  * its active services), used recently or not: after a release that adds
  * devices or traits for Google, each is sent a Request Sync so Google asks
- * for its device list again (services/admin-resend.js).
+ * for its device list again (services/admin-resend.js). At most limit + 1
+ * are read, so a caller with a cap of limit can tell there are too many
+ * without loading them all.
  */
-async function googleLinkedAccountIdsAsync() {
-  const ids = await Account.distinct('_id', { activeServices: 'Google' });
-  return ids.map(String).sort();
+async function googleLinkedAccountIdsAsync(limit) {
+  const found = await Account.find({ activeServices: 'Google' }, { _id: 1 })
+    .sort({ _id: 1 })
+    .limit(limit + 1)
+    .lean();
+  return found.map((a) => String(a._id)).sort();
 }
 
 // The Login with Amazon client the event gateway needs (alexa-gateway.js)

@@ -193,7 +193,7 @@ async function previewAsync(kind) {
       throw new ResendError('There are too many active accounts.');
     platforms = ids.map(() => ALEXA | GOOGLE);
   } else if (kind === KINDS.googleLinked) {
-    ids = await lists.googleLinkedAccountIdsAsync();
+    ids = await lists.googleLinkedAccountIdsAsync(options.maxAccounts);
     if (ids.length > options.maxAccounts)
       throw new ResendError('There are too many Google-linked accounts.');
     platforms = ids.map(() => GOOGLE);

@@ -49,11 +49,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const alexaOnly = await linked(['Amazon'], 1);
 
     await t.test('the selection: every account with Google active, used or not', async () => {
-      const ids = await realLinked();
+      const ids = await realLinked(100000);
       assert.ok(ids.includes(String(dormant._id)));
       assert.ok(ids.includes(String(both._id)));
       assert.ok(!ids.includes(String(alexaOnly._id)));
       assert.deepEqual(ids, [...ids].sort());
+      assert.equal((await realLinked(1)).length, 2, 'at most one more than the cap is read');
     });
 
     // Only the accounts of this test
