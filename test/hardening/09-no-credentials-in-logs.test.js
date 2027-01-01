@@ -90,6 +90,29 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       }
     });
 
+    await t.test('nested and malformed PIN values are redacted whole', async () => {
+      const { redact, redactValue } = require(path.join(SRC, 'services', 'log-redact'));
+      const util = require('util');
+      const cases = [
+        ['a bracket inside a quoted value', '{"pin":["1]2","Pin-Nested-1"],"after":"kept"}', ['Pin-Nested-1']],
+        ['a nested array', '{"challenge":[["a"],["Pin-Nested-2"]]}', ['Pin-Nested-2']],
+        ['an object value', '{"challenge":{"pin":"Pin-Nested-3","ack":true}}', ['Pin-Nested-3']],
+        ['an object value, encoded twice', JSON.stringify({ body: JSON.stringify({ challenge: { pin: 'Pin-Nested-4', note: 'a } b' } }) }), ['Pin-Nested-4']],
+        ['an unterminated value', '{"challenge":{"pin":"Pin-Nested-5', ['Pin-Nested-5']],
+        ['an unclosed array', '{"pin":["Pin-Nested-6", "x"', ['Pin-Nested-6']],
+        ['util.inspect of an object value', util.inspect({ challenge: { pin: 'Pin-Nested-7', other: ['x', '}'] } }), ['Pin-Nested-7']],
+        ['util.inspect of a nested array', util.inspect({ pin: [['a'], ['Pin-Nested-8']] }), ['Pin-Nested-8']],
+        ['util.inspect, unclosed', "{ challenge: { pin: 'Pin-Nested-9'", ['Pin-Nested-9']],
+      ];
+      for (const [name, text, secrets] of cases) {
+        const out = redact(text);
+        for (const secret of secrets) assert.ok(!out.includes(secret), name + ' was not redacted: ' + out);
+      }
+      assert.ok(redact('{"pin":["1]2","x"],"after":"kept"}').includes('"after":"kept"'), 'what follows the value stays');
+      const copy = redactValue({ inputs: [{ payload: { commands: [{ execution: [{ challenge: { pin: 'Pin-Value-1' } }] }] } }] });
+      assert.ok(!JSON.stringify(copy).includes('Pin-Value-1'), 'structured values are redacted before they are text');
+    });
+
     await t.test('ordinary words and error codes stay readable', async () => {
       const { redact } = require(path.join(SRC, 'services', 'log-redact'));
       for (const text of [

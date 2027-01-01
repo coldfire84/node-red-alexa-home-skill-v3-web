@@ -14,6 +14,7 @@ const {
 } = require('./device-rules');
 const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
+const { redactValue } = require('./log-redact');
 const {
   temperatureScaleOf,
   scaleName,
@@ -383,7 +384,8 @@ const queryDeviceStateAsync = async (device) => {
     logger.log(
       'error',
       '[Alexa State] Device: has no reportState attribute, check MongoDB schema, device: ' +
-        JSON.stringify(device)
+        // Redacted as a value before it is text (a lock's PIN)
+        JSON.stringify(redactValue(device))
     );
     return undefined;
   }

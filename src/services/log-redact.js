@@ -64,15 +64,39 @@ function stringEnd(text, start, depth) {
 }
 
 // Where a JSON object or array value ends: the index after its closing
-// bracket (brackets inside its strings are counted too: the value may end
-// late, never early), or the end of the text
+// bracket, or the end of the text (malformed: all of the rest is the
+// value). Its strings (quoted with depth backslashes, as the key) are
+// skipped whole, so a bracket inside one never ends it early; brackets of
+// both kinds are counted, so nested values end where they close.
 const CLOSING = { '{': '}', '[': ']' };
-function bracketEnd(text, start) {
-  const open = text[start];
+function bracketEnd(text, start, depth = 0) {
+  const quote = '\\'.repeat(depth) + '"';
   let level = 0;
   for (let i = start; i < text.length; i++) {
-    if (text[i] === open) level++;
-    else if (text[i] === CLOSING[open] && --level === 0) return i + 1;
+    if (text.startsWith(quote, i)) {
+      const end = stringEnd(text, i + quote.length, depth);
+      if (end < 0) return text.length;
+      i = end + quote.length - 1;
+    } else if (CLOSING[text[i]]) level++;
+    else if ((text[i] === '}' || text[i] === ']') && --level === 0)
+      return i + 1;
+  }
+  return text.length;
+}
+
+// The same outside JSON (util.inspect and similar): strings in ' or ",
+// with backslash escapes
+function looseBracketEnd(text, start) {
+  let level = 0;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) j += text[j] === '\\' ? 2 : 1;
+      if (j >= text.length) return text.length;
+      i = j;
+    } else if (CLOSING[c]) level++;
+    else if ((c === '}' || c === ']') && --level === 0) return i + 1;
   }
   return text.length;
 }
@@ -87,7 +111,7 @@ function jsonValue(text, start, opening, depth) {
     return [end + opening.length, text.slice(start + opening.length, end)];
   }
   if (CLOSING[text[start]]) {
-    const end = bracketEnd(text, start);
+    const end = bracketEnd(text, start, depth);
     return [end, text.slice(start, end)];
   }
   const bare = BARE_VALUE.exec(text.slice(start));
@@ -112,20 +136,36 @@ function redactJsonPairs(text) {
   return out + text.slice(last);
 }
 
-// key: 'value', key: "value", key: 123, key: [ ... ] and key=value outside
-// JSON (objects printed by util.inspect, MongoDB errors, query strings)
+// key: 'value', key: "value", key: 123, key: [ ... ], key: { ... } and
+// key=value outside JSON (objects printed by util.inspect, MongoDB errors,
+// query strings)
 const LOOSE_PAIR = new RegExp(
   '(?<![\\w"\\\\])(' +
     KEYS +
-    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*|\\[[^\\]]*\\])' +
+    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*|[[{])' +
     '|=([^\\s&"\',;)}\\]]+))',
   'gi'
 );
 function redactLoosePairs(text) {
+  // Objects and arrays first: the whole value, to its closing bracket
+  const opening = new RegExp(LOOSE_PAIR.source, LOOSE_PAIR.flags);
+  let out = '';
+  let last = 0;
+  let match;
+  while ((match = opening.exec(text))) {
+    if (match[3] !== '[' && match[3] !== '{') continue;
+    const start = match.index + match[0].length - 1;
+    const end = looseBracketEnd(text, start);
+    out += text.slice(last, start) + "'" + REDACTED + "'";
+    last = end;
+    opening.lastIndex = end;
+  }
+  text = out + text.slice(last);
   return text.replace(LOOSE_PAIR, (match, key, colon, value, setting) => {
     if (setting !== undefined) {
       return keepsValue(key, setting) ? match : key + '=' + REDACTED;
     }
+    if (value === '[' || value === '{') return match;
     const unquoted = value.replace(/^["']|["']$/g, '');
     return keepsValue(key, unquoted)
       ? match
