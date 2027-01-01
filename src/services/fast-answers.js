@@ -722,7 +722,7 @@ function createFastAnswers(options = {}) {
    */
   function timedOut(username, { nodeRedSeen, sentAt } = {}) {
     try {
-      if (settings.silentMode() === 'off') return false;
+      if (settings.silentMode(username) === 'off') return false;
       const time = now();
       // Sent before the account's Node-RED was last heard: not evidence
       if (sentAt !== undefined && heard.get(username) >= sentAt) return false;
