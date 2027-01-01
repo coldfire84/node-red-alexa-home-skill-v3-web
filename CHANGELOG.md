@@ -21,6 +21,16 @@
   devices as offline meanwhile. Commands are still sent. This follows
   the fast answers switch at silent or on; Node-RED nodes of every
   version are covered.
+- Stricter PIN checks for locks with Google. A lock takes at most 5
+  wrong PINs in 15 minutes, and an account at most 20 in a day; then
+  Google pauses commands that need the PIN until the time My Devices
+  shows. A new PIN for the lock ends its pause at once. The lock and its
+  own app still work.
+- A new or changed PIN has 4 to 8 digits. A PIN set before still works
+  until you change it, and the device is marked Needs review.
+- My Devices no longer holds the PIN: the device form shows that a PIN is
+  set, and leaving the field empty keeps it. A PIN that cannot be checked
+  is shown with a request to set a new one.
 
 ### Operator
 
@@ -43,6 +53,12 @@
   id or parameters.
 - A timeout for a command sent before the account's Node-RED last sent a
   message no longer counts toward the not-answering circuit.
+
+### Notes
+
+- Wrong-PIN counts are kept in a new collection, pinattempts, removed
+  with the account and by MongoDB within two days.
+- The tests run MongoDB with journaling, as production does.
 
 ## 0.64.0
 
