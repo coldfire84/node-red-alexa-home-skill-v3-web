@@ -1780,6 +1780,107 @@ router.delete(
 ///////////////////////////////////////////////////////////////////////////
 // Device (Post)
 ///////////////////////////////////////////////////////////////////////////
+// Why an edit of the signed-in account's device is refused, as
+// { status, text, plain (sent as text/plain) }, or null. previous: the device as stored; device: the
+// form (its empty PIN already replaced by the stored one)
+function deviceEditRefusal(req, device, previous) {
+  // A dotted or $ field name in what is written would store something
+  // other than what the rules below check
+  if (
+    hasUnsafeFieldNames({
+      capabilities: device.capabilities,
+      displayCategories: device.displayCategories,
+      attributes: device.attributes,
+    })
+  )
+    return { status: 400, text: req.t('api.unsafeFields'), plain: true };
+  // The name and description are text, as on create: this update
+  // writes them as given, without the schema's casts
+  if (
+    typeof device.friendlyName !== 'string' ||
+    typeof device.description !== 'string'
+  )
+    return { status: 400, text: problemText(newProblems(device), req.t) };
+  // Alexa's and Google's rules; an edit may not add a problem the
+  // device did not already have (device-rules.js newProblems)
+  const found = newProblems(
+    Object.assign({}, previous, editedFields(device)),
+    previous
+  );
+  if (found.length > 0)
+    return { status: 400, text: problemText(found, req.t) };
+  return googleLockRefusal(req, device);
+}
+
+// Require 2FA PIN on Google Home-enabled user Smart Lock
+function googleLockRefusal(req, device) {
+  if (
+    req.user.activeServices.indexOf('Google') > -1 &&
+    device.displayCategories == 'SMARTLOCK' &&
+    (!device.attributes.require2FA ||
+      !device.attributes.pin ||
+      !device.attributes.type2FA)
+  ) {
+    logger.log(
+      'warn',
+      '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
+    );
+    return { status: 400, text: req.t('api.lockPin'), plain: true };
+  }
+  return null;
+}
+
+// The fields a device edit writes, from the form
+const editedFields = (device) => ({
+  friendlyName: device.friendlyName,
+  description: device.description,
+  capabilities: device.capabilities,
+  displayCategories: device.displayCategories,
+  reportState: device.reportState,
+  attributes: device.attributes,
+});
+
+// A new PIN clears that lock's wrong-PIN count, not the account's: before
+// the save, so attempts against the new PIN are never cleared, and a count
+// that cannot be cleared keeps the old PIN. false when it could not be
+// cleared
+async function clearPinCountIfChangedAsync(req, device, data, previous) {
+  if (pinOf({ attributes: device.attributes }) === pinOf(previous)) return true;
+  try {
+    await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
+    return true;
+  } catch (e) {
+    logger.log('warn', '[Update Device] PIN attempts not cleared');
+    return false;
+  }
+}
+
+// One write on the device as it is at that moment: the form's fields,
+// and the stored state with the defaults of newly ticked interfaces
+// and without the values of unticked ones (services/
+// default-state.js), so a reading stored meanwhile is kept. Any
+// state sent is ignored. Resolves the saved device, or null when it was
+// deleted since it was read (nothing saved, nothing to tell)
+async function saveDeviceEditAsync(req, data, previous, fields) {
+  const written = await Devices.updateOne(
+    { _id: data._id, username: req.user.username },
+    editStages(previous, fields, new Date().toISOString()).concat(
+      fieldStages(fields)
+    ),
+    { updatePipeline: true }
+  );
+  if (written.matchedCount === 0) return null;
+  // As after any save of a device (models/devices.js)
+  stateMessages.forgetAccount(req.user.username);
+  const saved = await Devices.findById(data._id);
+  try {
+    await devicesRevision.raiseAsync({ _id: req.user._id });
+  } finally {
+    notify.changed(req.user, data.endpointId);
+  }
+  return saved;
+}
+
 router.post(
   '/device/:dev_id',
   defaultLimiter,
@@ -1788,124 +1889,33 @@ router.post(
   async (req, res) => {
     try {
       // Read data from POST
-      var device = req.body;
-      if (req.user.username === device.username) {
-        // Find related device in MongoDB (an ObjectId as text only), of
-        // the signed-in account
-        var data = requireString(device._id, OBJECT_ID)
-          ? await Devices.findOne({
-              _id: device._id,
-              username: req.user.username,
-            })
-          : null;
-        if (!data) return res.status(404).send();
-        // A dotted or $ field name in what is written would store something
-        // other than what the rules below check
-        if (
-          hasUnsafeFieldNames({
-            capabilities: device.capabilities,
-            displayCategories: device.displayCategories,
-            attributes: device.attributes,
+      const device = req.body;
+      // Access denied, send 401 status
+      if (req.user.username !== device.username) return res.status(401).send();
+      // Find related device in MongoDB (an ObjectId as text only), of
+      // the signed-in account
+      const data = requireString(device._id, OBJECT_ID)
+        ? await Devices.findOne({
+            _id: device._id,
+            username: req.user.username,
           })
-        ) {
-          return res
-            .status(400)
-            .type('text/plain')
-            .send(req.t('api.unsafeFields'));
-        }
-        // The name and description are text, as on create: this update
-        // writes them as given, without the schema's casts
-        if (
-          typeof device.friendlyName !== 'string' ||
-          typeof device.description !== 'string'
-        ) {
-          return res.status(400).send(problemText(newProblems(device), req.t));
-        }
-        // Alexa's and Google's rules; an edit may not add a problem the
-        // device did not already have (device-rules.js newProblems)
-        var previous = data.toJSON();
-        // An empty PIN keeps the stored one (the page never has it)
-        keepStoredPin(device.attributes, previous.attributes);
-        var found = newProblems(
-          Object.assign({}, previous, {
-            friendlyName: device.friendlyName,
-            description: device.description,
-            capabilities: device.capabilities,
-            displayCategories: device.displayCategories,
-            reportState: device.reportState,
-            attributes: device.attributes,
-          }),
-          previous
-        );
-        if (found.length > 0) {
-          return res.status(400).send(problemText(found, req.t));
-        }
-        // Require 2FA PIN on Google Home-enabled user Smart Lock
-        if (
-          req.user.activeServices.indexOf('Google') > -1 &&
-          device.displayCategories == 'SMARTLOCK' &&
-          (!device.attributes.require2FA ||
-            !device.attributes.pin ||
-            !device.attributes.type2FA)
-        ) {
-          logger.log(
-            'warn',
-            '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
-          );
-          return res.status(400).type('text/plain').send(req.t('api.lockPin'));
-        }
-
-        // One write on the device as it is at that moment: the form's fields,
-        // and the stored state with the defaults of newly ticked interfaces
-        // and without the values of unticked ones (services/
-        // default-state.js), so a reading stored meanwhile is kept. Any
-        // state sent is ignored
-        var fields = {
-          friendlyName: device.friendlyName,
-          description: device.description,
-          capabilities: device.capabilities,
-          displayCategories: device.displayCategories,
-          reportState: device.reportState,
-          attributes: device.attributes,
-        };
-        // A new PIN clears that lock's wrong-PIN count, not the account's:
-        // before the save, so attempts against the new PIN are never
-        // cleared, and a count that cannot be cleared keeps the old PIN
-        if (pinOf({ attributes: device.attributes }) !== pinOf(previous)) {
-          try {
-            await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
-          } catch (e) {
-            logger.log('warn', '[Update Device] PIN attempts not cleared');
-            return res.status(500).send();
-          }
-        }
-        var written = await Devices.updateOne(
-          { _id: data._id, username: req.user.username },
-          editStages(previous, fields, new Date().toISOString()).concat(
-            fieldStages(fields)
-          ),
-          { updatePipeline: true }
-        );
-        // Deleted since it was read: nothing was saved, nothing to tell
-        if (written.matchedCount === 0) return res.status(404).send();
-        // As after any save of a device (models/devices.js)
-        stateMessages.forgetAccount(req.user.username);
-        var saved = await Devices.findById(data._id);
-        try {
-          await devicesRevision.raiseAsync({ _id: req.user._id });
-        } finally {
-          notify.changed(req.user, data.endpointId);
-        }
-        // Return 201 status
-        res.status(201).send(publicDevice(saved));
-        logger.log(
-          'debug',
-          '[Update Device] Updated device: ' + data.endpointId
-        );
-      } else {
-        // Access denied, send 401 status
-        res.status(401).send();
+        : null;
+      if (!data) return res.status(404).send();
+      const previous = data.toJSON();
+      // An empty PIN keeps the stored one (the page never has it)
+      keepStoredPin(device.attributes, previous.attributes);
+      const refusal = deviceEditRefusal(req, device, previous);
+      if (refusal) {
+        if (refusal.plain) res.type('text/plain');
+        return res.status(refusal.status).send(refusal.text);
       }
+      if (!(await clearPinCountIfChangedAsync(req, device, data, previous)))
+        return res.status(500).send();
+      const saved = await saveDeviceEditAsync(req, data, previous, editedFields(device));
+      if (!saved) return res.status(404).send();
+      // Return 201 status
+      res.status(201).send(publicDevice(saved));
+      logger.log('debug', '[Update Device] Updated device: ' + data.endpointId);
     } catch (e) {
       // General error, send 500 status
       logger.log(

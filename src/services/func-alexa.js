@@ -607,119 +607,107 @@ const sendStateAsync = (user, state) => {
   );
 };
 
+// A SetColorTemperature outside attributes.colorTemperatureRange is refused
+// with 417 (VALUE_OUT_OF_RANGE)
+function validateColorTemperature(deviceJSON, req) {
+  const compare = req.body.directive.payload.colorTemperatureInKelvin;
+  const range = getSafe(() => deviceJSON.attributes.colorTemperatureRange);
+  if (range == undefined) {
+    logger.log(
+      'debug',
+      '[Alexa Command] Device: ' +
+        req.body.directive.endpoint.endpointId +
+        ' does not have attributes.colorTemperatureRange defined'
+    );
+    return { status: true };
+  }
+  if (compare < range.temperatureMinK || compare > range.temperatureMaxK) {
+    logger.log(
+      'warn',
+      '[Alexa Command] User: ' +
+        req.user.username +
+        ', requested color temperature: ' +
+        compare +
+        ', on device: ' +
+        req.body.directive.endpoint.endpointId +
+        ', which is out of range: ' +
+        JSON.stringify(range)
+    );
+    // Send 417 HTTP code back to Lambda, Lambda will send correct error message to Alexa
+    return { status: false, response: 417 };
+  }
+  return { status: true };
+}
+
+// A thermostat command: a malformed temperature is refused with 418
+// (INVALID_DIRECTIVE) and one outside attributes.temperatureRange with
+// 416 (TEMPERATURE_VALUE_OUT_OF_RANGE). The setpoint asked for, or the
+// stored setpoint plus the change when both are known, is compared in
+// the device's scale, both at full precision and as Node-RED would be
+// sent it (services/temperature-scale.js)
+function validateThermostat(deviceJSON, req) {
+  if (thermostatInput(req.body.directive) === undefined) {
+    logger.log(
+      'warn',
+      '[Alexa Command] Malformed temperature in a thermostat command for user: ' +
+        userRef(req.user)
+    );
+    return { status: false, response: 418 };
+  }
+  if (!withinRange(thermostatTargets(deviceJSON, req.body.directive), deviceJSON)) {
+    logger.log(
+      'warn',
+      '[Alexa Command] Thermostat setpoint out of range for user: ' +
+        userRef(req.user) +
+        ', on device: ' +
+        req.body.directive.endpoint.endpointId
+    );
+    // Lambda answers 416 with TEMPERATURE_VALUE_OUT_OF_RANGE
+    return { status: false, response: 416 };
+  }
+  return { status: true };
+}
+
+// A Deactivate for a scene that cannot be turned off, or that the
+// account's bridges would mishandle, is refused with 418 (INVALID_DIRECTIVE)
+async function validateSceneDeactivateAsync(deviceJSON, req) {
+  if (
+    scenes.canTurnOff(deviceJSON) &&
+    (await bridgeSupport.supportsNewCommandsAsync(req.user))
+  )
+    return { status: true };
+  logger.log(
+    'warn',
+    '[Alexa Command] Deactivate refused for a scene that cannot be turned off, user: ' +
+      userRef(req.user)
+  );
+  return { status: false, response: 418 };
+}
+
+// The check for a directive with limits, by namespace and name
+function validatorFor(namespace, name) {
+  if (
+    namespace == 'Alexa.ColorTemperatureController' &&
+    name == 'SetColorTemperature'
+  )
+    return validateColorTemperature;
+  if (
+    namespace == 'Alexa.ThermostatController' &&
+    (name == 'SetTargetTemperature' || name == 'AdjustTargetTemperature')
+  )
+    return validateThermostat;
+  if (namespace == 'Alexa.SceneController' && name == scenes.DEACTIVATE)
+    return validateSceneDeactivateAsync;
+  return undefined;
+}
+
 // Validate command where limits are in-place, i.e. min/ max thermostat temperature or bulb colour temperature
 const validateCommandAsync = async (device, req) => {
   try {
-    var deviceJSON = JSON.parse(JSON.stringify(device));
-    var name = req.body.directive.header.name;
-    var namespace = req.body.directive.header.namespace;
-    // Check attributes.colorTemperatureRange, send 417 to Lambda (VALUE_OUT_OF_RANGE) response if values are out of range
-    if (
-      namespace == 'Alexa.ColorTemperatureController' &&
-      name == 'SetColorTemperature'
-    ) {
-      var compare = req.body.directive.payload.colorTemperatureInKelvin;
-      // Handle Out of Range
-      var hasColorTemperatureRange = getSafe(
-        () => deviceJSON.attributes.colorTemperatureRange
-      );
-      if (hasColorTemperatureRange != undefined) {
-        if (
-          compare <
-            deviceJSON.attributes.colorTemperatureRange.temperatureMinK ||
-          compare > deviceJSON.attributes.colorTemperatureRange.temperatureMaxK
-        ) {
-          logger.log(
-            'warn',
-            '[Alexa Command] User: ' +
-              req.user.username +
-              ', requested color temperature: ' +
-              compare +
-              ', on device: ' +
-              req.body.directive.endpoint.endpointId +
-              ', which is out of range: ' +
-              JSON.stringify(deviceJSON.attributes.colorTemperatureRange)
-          );
-          // Send 417 HTTP code back to Lambda, Lambda will send correct error message to Alexa
-          return { status: false, response: 417 };
-        } else {
-          return { status: true };
-        }
-      } else {
-        logger.log(
-          'debug',
-          '[Alexa Command] Device: ' +
-            req.body.directive.endpoint.endpointId +
-            ' does not have attributes.colorTemperatureRange defined'
-        );
-        return { status: true };
-      }
-    }
-    // A thermostat command: a malformed temperature is refused with 418
-    // (INVALID_DIRECTIVE) and one outside attributes.temperatureRange with
-    // 416 (TEMPERATURE_VALUE_OUT_OF_RANGE). The setpoint asked for, or the
-    // stored setpoint plus the change when both are known, is compared in
-    // the device's scale, both at full precision and as Node-RED would be
-    // sent it (services/temperature-scale.js)
-    else if (
-      req.body.directive.header.namespace == 'Alexa.ThermostatController' &&
-      (req.body.directive.header.name == 'SetTargetTemperature' ||
-        req.body.directive.header.name == 'AdjustTargetTemperature')
-    ) {
-      if (thermostatInput(req.body.directive) === undefined) {
-        logger.log(
-          'warn',
-          '[Alexa Command] Malformed temperature in a thermostat command for user: ' +
-            userRef(req.user)
-        );
-        return { status: false, response: 418 };
-      }
-      if (
-        !withinRange(
-          thermostatTargets(deviceJSON, req.body.directive),
-          deviceJSON
-        )
-      ) {
-        logger.log(
-          'warn',
-          '[Alexa Command] Thermostat setpoint out of range for user: ' +
-            userRef(req.user) +
-            ', on device: ' +
-            req.body.directive.endpoint.endpointId
-        );
-        // Lambda answers 416 with TEMPERATURE_VALUE_OUT_OF_RANGE
-        return { status: false, response: 416 };
-      }
-      return { status: true };
-    }
-    // A Deactivate for a scene that cannot be turned off, or that the
-    // account's bridges would mishandle, is refused with 418
-    // (INVALID_DIRECTIVE)
-    else if (
-      namespace == 'Alexa.SceneController' &&
-      name == scenes.DEACTIVATE
-    ) {
-      if (
-        scenes.canTurnOff(deviceJSON) &&
-        (await bridgeSupport.supportsNewCommandsAsync(req.user))
-      )
-        return { status: true };
-      logger.log(
-        'warn',
-        '[Alexa Command] Deactivate refused for a scene that cannot be turned off, user: ' +
-          userRef(req.user)
-      );
-      return { status: false, response: 418 };
-    }
-    // Generate 418 error, INVALID_DIRECTIVE on ModeController AdjustMode
-    // if (req.body.directive.header.namespace == "Alexa.ModeController" && req.body.directive.header.name == "AdjustMode" && (deviceJSON.displayCategories.indexOf('INTERIOR_BLIND') > -1 || deviceJSON.displayCategories.indexOf('EXTERIOR_BLIND') > -1)) {
-    // 	logger.log('warn', "[Alexa API] User: " + req.user.username + ", requested AdjustMode directive which is unsupported on the device type." );
-    // 	res.status(418).send();
-    // 	validationStatus = false;
-    // }
-    else {
-      return { status: true };
-    }
+    const deviceJSON = JSON.parse(JSON.stringify(device));
+    const { name, namespace } = req.body.directive.header;
+    const validate = validatorFor(namespace, name);
+    return validate ? await validate(deviceJSON, req) : { status: true };
   } catch (e) {
     logger.log(
       'error',

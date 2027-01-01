@@ -720,33 +720,50 @@ function createFastAnswers(options = {}) {
    * given: not known, so 3 timeouts are needed); sentAt: when the command
    * was sent (ms). Returns notAnswering(username) afterwards.
    */
+  // Whether a timeout counts as evidence: rule 7 on, and the command sent
+  // after the account's Node-RED was last heard
+  const countsAsEvidence = (username, sentAt) =>
+    settings.silentMode(username) !== 'off' &&
+    !(sentAt !== undefined && heard.get(username) >= sentAt);
+
+  // The account's circuit, made when it has none; undefined when the table
+  // is full of circuits that still matter
+  function circuitFor(username, time) {
+    const circuit = circuits.get(username);
+    if (circuit) return circuit;
+    if (circuits.size >= settings.maxAccounts) {
+      for (const [name, c] of circuits)
+        if (!(c.openUntil > time) && time - c.firstAt >= SILENT.quietMs)
+          circuits.delete(name);
+      if (circuits.size >= settings.maxAccounts) return undefined;
+    }
+    const made = { timeouts: 0, firstAt: time, openUntil: 0, probeAt: 0 };
+    circuits.set(username, made);
+    return made;
+  }
+
+  // Whether this timeout opens the circuit: a stale bridge's first, or
+  // enough of them over the span
+  const opensCircuit = (circuit, nodeRedSeen, time) =>
+    (nodeRedSeen !== undefined && staleBridge(nodeRedSeen)) ||
+    (circuit.timeouts >= SILENT.timeouts &&
+      time - circuit.firstAt >= SILENT.spanMs);
+
   function timedOut(username, { nodeRedSeen, sentAt } = {}) {
     try {
-      if (settings.silentMode(username) === 'off') return false;
+      if (!countsAsEvidence(username, sentAt)) return false;
       const time = now();
-      // Sent before the account's Node-RED was last heard: not evidence
-      if (sentAt !== undefined && heard.get(username) >= sentAt) return false;
-      let circuit = circuits.get(username);
-      if (!circuit) {
-        if (circuits.size >= settings.maxAccounts) {
-          for (const [name, c] of circuits)
-            if (!(c.openUntil > time) && time - c.firstAt >= SILENT.quietMs)
-              circuits.delete(name);
-          if (circuits.size >= settings.maxAccounts) return;
-        }
-        circuit = { timeouts: 0, firstAt: time, openUntil: 0, probeAt: 0 };
-        circuits.set(username, circuit);
-      }
+      const circuit = circuitFor(username, time);
+      if (!circuit) return;
       circuit.timeouts += 1;
       if (circuit.openUntil > time) {
         circuit.openUntil = time + SILENT.openMs;
         return notAnswering(username);
       }
-      const enough =
-        (nodeRedSeen !== undefined && staleBridge(nodeRedSeen)) ||
-        (circuit.timeouts >= SILENT.timeouts &&
-          time - circuit.firstAt >= SILENT.spanMs);
-      if (enough && quietFor(username, time) >= SILENT.quietMs) {
+      if (
+        opensCircuit(circuit, nodeRedSeen, time) &&
+        quietFor(username, time) >= SILENT.quietMs
+      ) {
         circuit.openUntil = time + SILENT.openMs;
         circuit.probeAt = time;
       }

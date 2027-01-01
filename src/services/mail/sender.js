@@ -46,6 +46,7 @@ const queue = require('./queue');
 const kinds = require('./kinds');
 const { keyOf, releaseAsync } = require('./admission');
 const mailBudget = require('../mail-budget');
+const { isDuplicateKeyError } = require('../account-indexes');
 
 const LOCK_ID = 'sender';
 const LANES = mailBudget.LANES;
@@ -112,7 +113,7 @@ function createSender({
       leased = Boolean(lock && lock.holder === holder);
     } catch (e) {
       // Another process holds it
-      if (e && e.code === 11000) leased = false;
+      if (isDuplicateKeyError(e)) leased = false;
       else throw e;
     }
     // Just taken (at start, or from another process): the hour so far
@@ -175,41 +176,45 @@ function createSender({
     failuresInRow = 0;
   }
 
-  async function processAsync(message) {
-    const kind = kinds.get(message.kind);
-    const now = clock();
-    if (message.expiresAt <= now) return finish(message, 'expired');
-    let email;
+  // The kind's email for message, or a final state reached instead:
+  // { email } or { done } (finish's result)
+  async function prepareStep(message) {
     try {
-      email = await kind.prepare(message, {
+      const email = await kinds.get(message.kind).prepare(message, {
         held: held.get(String(message._id)),
       });
+      if (email === kinds.NOT_NEEDED)
+        return { done: await finish(message, 'cancelled') };
+      return { email };
     } catch (e) {
       // A poison record: never tried again
       logger.log('error', '[Mail] Could not prepare an email', {
         kind: message.kind,
         error: e && e.name,
       });
-      return finish(message, 'failed', { outcome: 'failed' });
+      return {
+        done: await finish(message, 'failed', { outcome: 'failed' }),
+      };
     }
-    if (email === kinds.NOT_NEEDED) return finish(message, 'cancelled');
-    const sentAs = email.kind || message.kind;
-    if (
-      kinds.get(sentAs).honoursSuppression &&
-      (await MailSuppression.exists({ _id: keyOf(email.to) }))
-    )
-      return finish(message, 'suppressed', { kind: sentAs });
-    // Still this process's lease, just before the mail server
+  }
+
+  // Whether the email may go to the mail server now: 'go', 'lost' (no
+  // lease: put back, the turn stops) or 'wait' (no room: put back)
+  async function gateStep(message, now) {
     if (!(await leaseAsync())) {
       await queue.requeueAsync(message, 0, now, { countAttempt: false });
       return 'lost';
     }
     if (!budget().take(now.getTime(), { lane: message.lane })) {
       await queue.requeueAsync(message, 0, now, { countAttempt: false });
-      return;
+      return 'wait';
     }
+    return 'go';
+  }
+
+  function sendStep(email) {
     lastSendAt = Date.now();
-    const result = await smtp().send(
+    return smtp().send(
       {
         to: email.to,
         from: require('../mail-from').fromAddress(),
@@ -219,38 +224,34 @@ function createSender({
       },
       { deadlineMs: d.MAIL_SEND_DEADLINE_MS }
     );
-    const after = clock();
-    if (result.outcome === 'sent') {
-      noteSuccess(message);
-      const account = email.account || message.account;
-      logger.log('info', '[Mail] Sent', {
-        kind: sentAs,
-        account: account ? String(account) : undefined,
-      });
-      return finish(message, 'sent', { kind: sentAs, outcome: 'sent' });
-    }
-    noteFailure(message, result.code);
-    if (result.recipientGone) {
-      await MailSuppression.updateOne(
-        { _id: keyOf(email.to) },
-        {
-          $set: {
-            reason: 'refused',
-            at: after,
-            expiresAt: new Date(after.getTime() + d.SUPPRESSION_KEEP_MS),
-          },
+  }
+
+  // A recipient refused for good: suppressed, and the message failed
+  async function suppressStep({ message, email, sentAs, result, after }) {
+    await MailSuppression.updateOne(
+      { _id: keyOf(email.to) },
+      {
+        $set: {
+          reason: 'refused',
+          at: after,
+          expiresAt: new Date(after.getTime() + d.SUPPRESSION_KEEP_MS),
         },
-        { upsert: true }
-      );
-      logger.log('warn', '[Mail] Refused for good: address suppressed', {
-        kind: sentAs,
-      });
-      return finish(message, 'failed', {
-        kind: sentAs,
-        outcome: 'refused',
-        code: result.code,
-      });
-    }
+      },
+      { upsert: true }
+    );
+    logger.log('warn', '[Mail] Refused for good: address suppressed', {
+      kind: sentAs,
+    });
+    return finish(message, 'failed', {
+      kind: sentAs,
+      outcome: 'refused',
+      code: result.code,
+    });
+  }
+
+  // A send not taken: tried again after a back-off while attempts and its
+  // age allow, otherwise failed
+  async function retryOrFailStep(message, sentAs, result, after) {
     if (result.outcome === 'limit')
       holdUntil = after.getTime() + d.SENDER_HOLD_MS;
     // A permanent refusal of the message: trying again gives the same
@@ -269,6 +270,45 @@ function createSender({
       outcome: result.outcome,
       code: result.code,
     });
+  }
+
+  // What the mail server's answer means for message
+  function outcomeStep(message, email, sentAs, result) {
+    const after = clock();
+    if (result.outcome === 'sent') {
+      noteSuccess(message);
+      const account = email.account || message.account;
+      logger.log('info', '[Mail] Sent', {
+        kind: sentAs,
+        account: account ? String(account) : undefined,
+      });
+      return finish(message, 'sent', { kind: sentAs, outcome: 'sent' });
+    }
+    noteFailure(message, result.code);
+    if (result.recipientGone)
+      return suppressStep({ message, email, sentAs, result, after });
+    return retryOrFailStep(message, sentAs, result, after);
+  }
+
+  /** One claimed message: expired, prepared, checked, sent and settled. 'lost' when the lease was. */
+  async function processAsync(message) {
+    const now = clock();
+    if (message.expiresAt <= now) return finish(message, 'expired');
+    const prepared = await prepareStep(message);
+    if (!prepared.email) return prepared.done;
+    const { email } = prepared;
+    const sentAs = email.kind || message.kind;
+    if (
+      kinds.get(sentAs).honoursSuppression &&
+      (await MailSuppression.exists({ _id: keyOf(email.to) }))
+    )
+      return finish(message, 'suppressed', { kind: sentAs });
+    // Still this process's lease, just before the mail server
+    const gate = await gateStep(message, now);
+    if (gate === 'lost') return 'lost';
+    if (gate !== 'go') return;
+    const result = await sendStep(email);
+    return outcomeStep(message, email, sentAs, result);
   }
 
   function lanesWithRoom(now) {

@@ -32,6 +32,7 @@ const crypto = require('crypto');
 const PinAttempt = require('../models/pin-attempt');
 const logger = require('../loaders/logger');
 const { isPin } = require('./device-rules');
+const { isDuplicateKeyError } = require('./account-indexes');
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -43,7 +44,6 @@ const PIN_LIMITS = {
 const KEEP_AFTER_WINDOW_MS = DAY_MS;
 // Counter writes wait for the journal, so a restart cannot undo one
 const DURABLE = { writeConcern: { w: 1, j: true } };
-const DUPLICATE_KEY = 11000;
 
 // A PIN stored before the rule for new PINs (device-rules.js isPin) still
 // works, as stored, up to this length
@@ -210,7 +210,7 @@ async function reserveAsync(key, limits) {
     try {
       return await reserveOnceAsync(key, limits, now);
     } catch (e) {
-      if (e.code !== DUPLICATE_KEY) throw e;
+      if (!isDuplicateKeyError(e)) throw e;
     }
     return await afterRefusalAsync(key, limits, now);
   } catch (e) {
@@ -247,44 +247,36 @@ async function recordFailureAsync({ key, generation }) {
   }
 }
 
-/**
- * Checks the PIN Google sent for a command on a lock. challenge: the
- * execution's challenge. Returns one of OUTCOMES.
- */
-async function checkAsync({ accountId, endpointId, stored, challenge }) {
-  const supplied =
-    challenge !== null && typeof challenge === 'object'
-      ? challenge.pin
-      : undefined;
-  if (!isUsableStored(stored)) return OUTCOMES.UNUSABLE;
-  if (!(await indexReadyAsync())) return OUTCOMES.BUSY;
-  if (supplied === undefined) {
-    // A paused lock or account says so, rather than asking for a PIN
-    try {
-      const paused = await lockoutsAsync(accountId, [endpointId]);
-      if (paused.account || paused.devices.has(endpointId))
-        return OUTCOMES.LOCKED;
-    } catch (e) {
-      return OUTCOMES.BUSY;
-    }
-    return OUTCOMES.PIN_NEEDED;
+// No PIN sent: a paused lock or account says so, rather than asking for one
+async function withoutPinAsync(accountId, endpointId) {
+  try {
+    const paused = await lockoutsAsync(accountId, [endpointId]);
+    if (paused.account || paused.devices.has(endpointId))
+      return OUTCOMES.LOCKED;
+  } catch (e) {
+    return OUTCOMES.BUSY;
   }
+  return OUTCOMES.PIN_NEEDED;
+}
 
+// Both reservations, account first: { account, device } or { state } when
+// one was refused (the other given back)
+async function reserveBothAsync(accountId, endpointId) {
   const account = await reserveAsync(accountKey(accountId), PIN_LIMITS.account);
-  if (account.state !== RESERVED) return account.state;
+  if (account.state !== RESERVED) return { state: account.state };
   const device = await reserveAsync(
     deviceKey(accountId, endpointId),
     PIN_LIMITS.device
   );
   if (device.state !== RESERVED) {
     await refundAsync(account);
-    return device.state;
+    return { state: device.state };
   }
+  return { account, device };
+}
 
-  if (isWellFormed(supplied, stored) && matches(supplied, stored)) {
-    await Promise.all([refundAsync(account), refundAsync(device)]);
-    return OUTCOMES.OK;
-  }
+// A wrong PIN counted on both rows: WRONG, or LOCKED once a row is full
+async function wrongPinAsync({ account, device }, endpointId) {
   const [accountFailed, deviceFailed] = await Promise.all([
     recordFailureAsync(account),
     recordFailureAsync(device),
@@ -300,6 +292,30 @@ async function checkAsync({ accountId, endpointId, stored, challenge }) {
       endpointId
   );
   return OUTCOMES.LOCKED;
+}
+
+/** The PIN in a challenge, or undefined. */
+const pinOf = (challenge) =>
+  challenge !== null && typeof challenge === 'object'
+    ? challenge.pin
+    : undefined;
+
+/**
+ * Checks the PIN Google sent for a command on a lock. challenge: the
+ * execution's challenge. Returns one of OUTCOMES.
+ */
+async function checkAsync({ accountId, endpointId, stored, challenge }) {
+  const supplied = pinOf(challenge);
+  if (!isUsableStored(stored)) return OUTCOMES.UNUSABLE;
+  if (!(await indexReadyAsync())) return OUTCOMES.BUSY;
+  if (supplied === undefined) return withoutPinAsync(accountId, endpointId);
+  const held = await reserveBothAsync(accountId, endpointId);
+  if (held.state) return held.state;
+  if (isWellFormed(supplied, stored) && matches(supplied, stored)) {
+    await Promise.all([refundAsync(held.account), refundAsync(held.device)]);
+    return OUTCOMES.OK;
+  }
+  return wrongPinAsync(held, endpointId);
 }
 
 /**

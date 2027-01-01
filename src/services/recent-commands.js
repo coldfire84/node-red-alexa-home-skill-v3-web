@@ -31,6 +31,22 @@ const FENCE_MS = 60 * 60 * 1000;
 const enabledFromEnv = (...who) =>
   require('../config/features').recording.gate(...who);
 
+/** An id (text or ObjectId) or an account: { who (the account or undefined), accountId }. */
+function accountOf(account) {
+  const who =
+    account && typeof account === 'object' && !account._bsontype
+      ? account
+      : undefined;
+  if (!who) return { who, accountId: account };
+  return { who, accountId: who.id !== undefined ? who.id : who._id };
+}
+
+/** An endpoint id as recorded: text of at most 64 characters, or null. */
+const endpointIdText = (endpointId) =>
+  endpointId === undefined || endpointId === null
+    ? null
+    : String(endpointId).slice(0, 64);
+
 function createRecentCommands(options = {}) {
   const settings = Object.assign(
     {
@@ -55,43 +71,43 @@ function createRecentCommands(options = {}) {
    * endpointId, name, outcome }. Returns the entry (the caller may add ms
    * once timed), or null when not recorded. Never throws.
    */
+  // Whether the account's records are fenced off at at (a fence that has
+  // ended is removed)
+  function fenced(key, at) {
+    const until = fences.get(key);
+    if (until === undefined) return false;
+    if (until > at) return true;
+    fences.delete(key);
+    return false;
+  }
+
+  // The account's ring, moved to the newest place; a new one when it has
+  // none or was idle past its expiry (as after the sweep)
+  function ringFor(key, at) {
+    let ring = rings.get(key);
+    if (ring) rings.delete(key);
+    if (ring && at - ring.last > settings.idleMs) ring = null;
+    if (!ring) {
+      ring = { last: at, entries: [] };
+      while (rings.size >= settings.maxAccounts)
+        rings.delete(rings.keys().next().value);
+    }
+    ring.last = at;
+    rings.set(key, ring);
+    return ring;
+  }
+
   function add(account, { platform, endpointId, name, outcome }) {
     try {
-      // An id (text or ObjectId) or an account
-      const who =
-        account && typeof account === 'object' && !account._bsontype
-          ? account
-          : undefined;
-      const accountId = who
-        ? who.id !== undefined
-          ? who.id
-          : who._id
-        : account;
+      const { who, accountId } = accountOf(account);
       if (!accountId || !settings.enabled(who)) return null;
       const key = String(accountId);
       const at = settings.now();
-      const until = fences.get(key);
-      if (until !== undefined) {
-        if (until > at) return null;
-        fences.delete(key);
-      }
-      let ring = rings.get(key);
-      if (ring) rings.delete(key);
-      // Idle past its expiry: starts again, as after the sweep
-      if (ring && at - ring.last > settings.idleMs) ring = null;
-      if (!ring) {
-        ring = { last: at, entries: [] };
-        while (rings.size >= settings.maxAccounts)
-          rings.delete(rings.keys().next().value);
-      }
-      ring.last = at;
-      rings.set(key, ring);
+      if (fenced(key, at)) return null;
+      const ring = ringFor(key, at);
       const entry = {
         at,
-        endpointId:
-          endpointId === undefined || endpointId === null
-            ? null
-            : String(endpointId).slice(0, 64),
+        endpointId: endpointIdText(endpointId),
         name: String(name || 'other').slice(0, 80),
         platform,
         outcome,
