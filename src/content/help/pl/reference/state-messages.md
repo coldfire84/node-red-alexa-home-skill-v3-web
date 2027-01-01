@@ -2,7 +2,7 @@
 title: "Wiadomości stanu"
 summary: Nazwy i wartości stanu, które przyjmuje węzeł stanu, oraz które interfejsy pokazują stan.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Wysyłaj stan do węzła **alexa-smart-home-v3-state** jako `msg.payload.state`,
 | `percentage`, `percentageDelta` | liczba całkowita od 0 do 100, zmiana od -100 do 100 |
 | `rangeValue`, `rangeValueDelta` | liczba |
 | `temperature` | liczba, w skali urządzenia |
+| `humidity` | liczba od 0 do 100, wilgotność względna (urządzenia z interfejsem Wilgotność) |
 | `thermostatSetPoint`, `targetSetpointDelta` | od -100 do 100, liczba |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` lub `OFF`, jeden z trybów urządzenia |
 | `lock` | `"LOCKED"` lub `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Węzeł stanu sprawdza każdą wartość przed wysłaniem. Wartość niezgodna z
 
 Nazwy kończące się na Delta zmieniają zapisaną wartość, więc usługa musi najpierw mieć jakąś wartość.
 
+`percentage` to interfejs Procent, np. prędkość wentylatora. To nie wilgotność: dla niej wysyłaj `humidity`. Do `humidity` potrzebne są węzły Node-RED w wersji 0.6.0.
+
 ## Które interfejsy pokazują stan {#support}
 
 | Interfejs | Aplikacja Alexa | Google Home |
 |---|---|---|
 | Zasilanie, Jasność, Kolor, Temperatura barwowa, Zamek, Zakres, Termostat, Czujnik otwarcia | Tak | Tak |
 | Procent, Czujnik ruchu, Czujnik temperatury | Tak | Nie |
+| Czujnik wilgotności | Tak | Tylko termostaty |
 | Wejście, Głośnik | Nie | Tak |
 | Kanał, Odtwarzanie, Scena, Głośnik (prosty) | Nie | Nie |
 
-Stan interfejsu Zakres dociera do Google tylko dla rolet, wentylatorów i termostatów. Dla termostatu Google pokazuje też temperaturę w pomieszczeniu, jeśli wysyłasz `temperature`.
+Stan interfejsu Zakres dociera do Google tylko dla rolet, wentylatorów i termostatów. Dla termostatu Google pokazuje też temperaturę w pomieszczeniu, jeśli wysyłasz `temperature`, a także wilgotność, jeśli wysyłasz również `humidity`.

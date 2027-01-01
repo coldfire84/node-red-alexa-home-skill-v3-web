@@ -1,12 +1,12 @@
 ---
-title: "Sensoren: Temperatur, Bewegung und Kontakt"
+title: "Sensoren: Temperatur, Luftfeuchtigkeit, Bewegung und Kontakt"
 summary: Senden Sie Sensorwerte an Alexa, um sie abzufragen oder um Alexa-Routinen zu starten.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Gerätetypen:** Temperatursensor, Bewegungsmelder, Kontaktsensor, jeweils mit der gleichnamigen Schnittstelle. Schalten Sie für jeden **Status melden** ein. Google erhält diese Sensoren nicht.
+**Gerätetypen:** Temperatur-/Feuchtigkeitssensor, Bewegungsmelder, Kontaktsensor, jeweils mit der gleichnamigen Schnittstelle. Fügen Sie einem Temperatursensor, der auch die Luftfeuchtigkeit misst, die Schnittstelle **Luftfeuchtigkeit** hinzu. Schalten Sie für jeden **Status melden** ein. Google erhält diese Sensoren nicht.
 
 Sensoren nehmen keine Befehle an: Ihr Flow sendet ihre Werte an einen Status-Node.
 
@@ -17,11 +17,13 @@ Sensoren nehmen keine Befehle an: Ihr Flow sendet ihre Werte an einen Status-Nod
 „Alexa, ist Hintertür offen?“
 ```
 
+Amazon führt keinen Sprachbefehl für die Luftfeuchtigkeit auf: Alexa erhält den Messwert, und die Alexa App zeigt ihn beim Gerät an.
+
 Ein Bewegungs- oder Kontaktsensor kann auch eine Alexa-Routine starten: Erstellen Sie in der Alexa App eine Routine und wählen Sie den Sensor unter **Smart Home**, wenn Sie festlegen, wodurch sie startet.
 
 ## Der Flow {#flow}
 
-Drei Reihen, eine pro Sensor. Jede hört auf ein Tasmota-Topic und sendet den Wert an den Status-Node dieses Sensors. Wählen Sie in jedem Status-Node ein anderes Gerät.
+Drei Reihen, eine pro Sensor. Jede hört auf ein Tasmota-Topic und sendet den Wert an den Status-Node dieses Sensors. Wählen Sie in jedem Status-Node ein anderes Gerät. Die erste Reihe sendet auch die Luftfeuchtigkeit, wenn der Sensor sie misst.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Drei Reihen, eine pro Sensor. Jede hört auf ein Tasmota-Topic und sendet den We
 | Sensor | Zu sendender Status |
 |---|---|
 | Temperatur | `{ "temperature": 21.5 }` in der Skala des Geräts |
+| Luftfeuchtigkeit | `{ "humidity": 48 }`, die relative Luftfeuchtigkeit von 0 bis 100 (benötigt die Node-RED-Nodes 0.6.0) |
 | Bewegung | `{ "motion": "DETECTED" }` oder `"NOT_DETECTED"` |
 | Kontakt | `{ "contact": "DETECTED" }` (offen) oder `"NOT_DETECTED"` (geschlossen) |
 

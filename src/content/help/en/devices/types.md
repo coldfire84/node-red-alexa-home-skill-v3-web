@@ -2,7 +2,7 @@
 title: Device types and what each assistant supports
 summary: Choose the right type and interfaces, and see what Alexa and Google do with them.
 order: 1
-revision: 5
+revision: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 | Speaker | Yes | Yes | Amplifiers and speakers |
 | Contact sensor | Yes | Yes | Doors and windows |
 | Motion sensor | Yes | No | Motion detectors |
-| Temperature sensor | Yes | No | Room or outdoor temperature |
+| Temperature / humidity sensor | Yes | No | Room or outdoor temperature and humidity |
 | Advanced / other | Yes | No | Anything else (Alexa only) |
 
 ## Interfaces {#interfaces}
@@ -51,17 +51,19 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 | Contact sensor | "Is Kitchen Window open?" | Yes | Yes |
 | Motion sensor | Starts an Alexa routine | Yes | No |
 | Temperature sensor | "What is the temperature in the Lounge?" | Yes | No |
+| Humidity sensor | Shown with the device; Alexa lists no voice requests for it | Yes | Thermostats only |
 
 Version 0.5.0 of the Node-RED nodes passes every command in this table to your flow, from whichever assistant sends it. See [messages for each interface](/help/reference/messages) for what arrives. The input names are in [TVs and receivers](/help/recipes/locks-scenes-media#inputs).
 
 ## Things to know {#notes}
 
-- **Thermostats** have one target temperature. Thermostats with separate heating and cooling targets are not supported. They need the Heat or Cool mode (Alexa requires one). Google always uses degrees Celsius, whatever scale you set, so use Celsius for a thermostat you control with Google.
+- **Thermostats** have one target temperature. Thermostats with separate heating and cooling targets are not supported. They need the Heat or Cool mode (Alexa requires one). Temperatures reach your flow in the device's own scale, from Alexa and from Google. A Fahrenheit thermostat used with Google needs version 0.6.0 of the Node-RED nodes.
 - **Range** is 0 (closed) to 100 (open) for blinds, and 0 to 10 for other devices, with low (1), medium (5) and high (10).
 - **Show as a curtain in Google Home** (for Interior blind) sends the blind to Google as a curtain, which takes the same commands. Alexa still gets a blind.
 - **Colour temperature** needs a range in whole kelvin from 1000 to 10000. Alexa's named shades run from 2200 (warm white) to 7000 (cool white).
 - **Speaker (basic)** cannot be set to a volume. Alexa turns it up or down in steps.
 - **Sensors** take no commands. Turn on Report state and send their state from your flow.
+- **Humidity** can be added to a temperature sensor or a thermostat. It needs version 0.6.0 of the Node-RED nodes, which send `humidity` to the service.
 - Alexa features vary by country and language. Amazon lists them on its [list of interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Names in the Alexa and Google documentation {#names}
@@ -87,3 +89,4 @@ Amazon and Google each have their own name for every interface. Use these names 
 | Contact sensor | `Alexa.ContactSensor` | `OpenClose` |
 | Motion sensor | `Alexa.MotionSensor` | none |
 | Temperature sensor | `Alexa.TemperatureSensor` | none |
+| Humidity sensor | `Alexa.HumiditySensor` | `TemperatureSetting` (room humidity, thermostats) |

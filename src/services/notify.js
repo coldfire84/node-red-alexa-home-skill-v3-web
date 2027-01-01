@@ -3,17 +3,21 @@
 // Tells Alexa, Google and the account's Node-RED when an account's devices
 // change.
 //
-// Routes call changed() or deleted() after the database write. Changes are
-// collected per account for a short time (debounce, 3 s by default; at
-// most 15 s after the first) and then sent:
+// Routes call changed() or deleted() after the database write (and after
+// the revision is raised). The Node-RED bridge is told at once; changes for
+// Alexa and Google are collected per account for a short time (debounce,
+// 3 s by default; at most 15 s after the first) and then sent:
 // - Alexa: DeleteReport for deleted endpoints, then AddOrUpdateReport for
 //   added or changed ones (alexa-discovery.js), when Amazon is active.
 // - Google: one Request Sync (homegraph.js), when Google is active.
 // - Node-RED (the bridge): the account's device-list revision, one
 //   retained message (bridge-notifications.js), whether or not Alexa or
-//   Google are linked. After a first verification it is sent at once
-//   (verified()); when the account is deleted, what is pending is dropped
-//   and the retained message cleared (accountDeletedAsync()).
+//   Google are linked, sent at once after every change, so a saved device
+//   reaches the bridge without waiting. bridge-notifications.js reads the
+//   revision when each publish goes, one at a time per account, so a lower
+//   revision never follows a higher one. When the account is deleted, what
+//   is pending is dropped and the retained message cleared
+//   (accountDeletedAsync()).
 // After the Alexa skill is linked (AcceptGrant, linked()), the account's
 // whole Alexa inventory is sent as well, through the same path as the
 // superuser's resend (resend-device-lists.js planAccountAsync): discovery
@@ -206,8 +210,28 @@ function record(user, endpointIds, isDelete, opts) {
   }
   entry.google.pending = true;
   if (!opts || opts.byOwner !== false) entry.google.byOwner = true;
-  entry.bridge.pending = true;
   schedule(entry);
+  announce(entry);
+}
+
+// The account's revision to its Node-RED now, or straight after the send
+// in flight (which then sends the revision current at that time)
+function announce(entry) {
+  entry.bridge.pending = true;
+  if (!entry.bridge.inflight) startBridge(entry);
+}
+
+function startBridge(entry) {
+  entry.bridge.pending = false;
+  entry.bridge.inflight = run(
+    entry,
+    'bridge',
+    () => sendBridge(entry.id),
+    () => {
+      entry.bridge.pending = true;
+    },
+    { revision: 1 }
+  );
 }
 
 /**
@@ -264,15 +288,13 @@ function verified(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
-  entry.bridge.pending = true;
-  schedule(entry, 0);
+  announce(entryFor(user._id));
 }
 
 /**
  * The device list changed with nothing for Alexa or Google to hear (a
  * device removed again before anyone was told of it): only Node-RED gets
- * the revision, with the same debounce.
+ * the revision, at once.
  */
 function revised(user) {
   if (!user || user._id === undefined) return;
@@ -280,9 +302,7 @@ function revised(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
-  entry.bridge.pending = true;
-  schedule(entry);
+  announce(entryFor(user._id));
 }
 
 /**
@@ -425,18 +445,7 @@ function flush(entry) {
       { requestSync: 1 }
     );
   }
-  if (!entry.bridge.inflight && entry.bridge.pending) {
-    entry.bridge.pending = false;
-    entry.bridge.inflight = run(
-      entry,
-      'bridge',
-      () => sendBridge(entry.id),
-      () => {
-        entry.bridge.pending = true;
-      },
-      { revision: 1 }
-    );
-  }
+  if (!entry.bridge.inflight && entry.bridge.pending) startBridge(entry);
 }
 
 // Puts a failed Alexa send's changes back with those recorded since
@@ -505,6 +514,14 @@ function run(entry, platform, send, keep, size) {
     })
     .finally(() => {
       entry[platform].inflight = null;
+      // A change announced while this one was in flight goes now; one
+      // kept after a database error waits for its retry (failures > 0)
+      if (
+        platform === 'bridge' &&
+        entry.bridge.pending &&
+        entry.bridge.failures === 0
+      )
+        startBridge(entry);
       const more =
         alexaPending(entry.alexa) ||
         entry.google.pending ||

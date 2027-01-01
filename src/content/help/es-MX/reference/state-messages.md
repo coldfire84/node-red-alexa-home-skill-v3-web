@@ -2,7 +2,7 @@
 title: Mensajes de estado
 summary: Los nombres y valores de estado que acepta el nodo de estado, y qué interfaces muestran estado.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Envía el estado a un nodo **alexa-smart-home-v3-state** como `msg.payload.state
 | `percentage`, `percentageDelta` | un número entero de 0 a 100, un cambio de -100 a 100 |
 | `rangeValue`, `rangeValueDelta` | un número |
 | `temperature` | un número, en la escala del dispositivo |
+| `humidity` | un número de 0 a 100, la humedad relativa (dispositivos con la interfaz Humedad) |
 | `thermostatSetPoint`, `targetSetpointDelta` | de -100 a 100, un número |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` u `OFF`, uno de los modos del dispositivo |
 | `lock` | `"LOCKED"` o `"UNLOCKED"` |
@@ -34,13 +35,16 @@ El nodo de estado comprueba cada valor antes de enviarlo. Un valor que no cumple
 
 Los nombres que terminan en Delta cambian el valor guardado, así que el servicio necesita antes un valor.
 
+`percentage` es la interfaz Porcentaje, como la velocidad de un ventilador. No es la humedad: para eso envía `humidity`. Para `humidity` se necesita la versión 0.6.0 de los nodos de Node-RED.
+
 ## Qué interfaces muestran estado {#support}
 
 | Interfaz | App de Alexa | Google Home |
 |---|---|---|
 | Encendido, Brillo, Color, Temperatura de color, Cerradura, Rango, Termostato, Sensor de contacto | Sí | Sí |
 | Porcentaje, Sensor de movimiento, Sensor de temperatura | Sí | No |
+| Sensor de humedad | Sí | Solo termostatos |
 | Entrada, Bocina | No | Sí |
 | Canal, Reproducción, Escena, Bocina (básica) | No | No |
 
-El estado de Rango llega a Google solo en persianas, ventiladores y termostatos. En un termostato, Google muestra también la temperatura de la habitación si envías `temperature`.
+El estado de Rango llega a Google solo en persianas, ventiladores y termostatos. En un termostato, Google muestra también la temperatura de la habitación si envías `temperature`, y la humedad si envías también `humidity`.

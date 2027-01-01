@@ -1,12 +1,12 @@
 ---
-title: "Sensorer: temperatur, rörelse och kontakt"
+title: "Sensorer: temperatur, luftfuktighet, rörelse och kontakt"
 summary: Skicka sensorvärden till Alexa, för att fråga efter dem eller starta rutiner i Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Enhetstyper:** Temperatursensor, Rörelsesensor, Kontaktsensor, var och en med gränssnittet med samma namn. Slå på **Rapportera status** för var och en. Google får inte de här sensorerna.
+**Enhetstyper:** Temperatur-/fuktsensor, Rörelsesensor, Kontaktsensor, var och en med gränssnittet med samma namn. Lägg till gränssnittet **Luftfuktighet** på en temperatursensor som också mäter luftfuktighet. Slå på **Rapportera status** för var och en. Google får inte de här sensorerna.
 
 Sensorer tar inte emot kommandon: ditt flöde skickar deras värden till en statusnod.
 
@@ -17,11 +17,13 @@ Sensorer tar inte emot kommandon: ditt flöde skickar deras värden till en stat
 "Alexa, is Back Door open?"
 ```
 
+Amazon har inget röstkommando för luftfuktighet: Alexa får värdet, och Alexa-appen visar det med enheten.
+
 En rörelse- eller kontaktsensor kan också starta en rutin i Alexa: skapa en rutin i Alexa-appen och välj sensorn under **Smart Home** när du anger vad som startar den.
 
 ## Flödet {#flow}
 
-Tre rader, en per sensor. Varje rad lyssnar på ett Tasmota-topic och skickar värdet till sensorns statusnod. Välj en annan enhet i varje statusnod.
+Tre rader, en per sensor. Varje rad lyssnar på ett Tasmota-topic och skickar värdet till sensorns statusnod. Välj en annan enhet i varje statusnod. Den första raden skickar även luftfuktigheten när sensorn mäter den.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Tre rader, en per sensor. Varje rad lyssnar på ett Tasmota-topic och skickar v�
 | Sensor | Status att skicka |
 |---|---|
 | Temperatur | `{ "temperature": 21.5 }` i enhetens skala |
+| Luftfuktighet | `{ "humidity": 48 }`, den relativa luftfuktigheten från 0 till 100 (kräver Node-RED-noderna 0.6.0) |
 | Rörelse | `{ "motion": "DETECTED" }` eller `"NOT_DETECTED"` |
 | Kontakt | `{ "contact": "DETECTED" }` (öppen) eller `"NOT_DETECTED"` (stängd) |
 

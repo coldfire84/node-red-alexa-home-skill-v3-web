@@ -2,7 +2,7 @@
 title: Tipos de dispositivo y qué admite cada asistente
 summary: Elige el tipo y las interfaces adecuados, y mira qué hacen Alexa y Google con ellos.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa recibe todas las interfaces. Google recibe las interfaces que tienen una f
 | Altavoz | Sí | Sí | Amplificadores y altavoces |
 | Sensor de contacto | Sí | Sí | Puertas y ventanas |
 | Sensor de movimiento | Sí | No | Detectores de movimiento |
-| Sensor de temperatura | Sí | No | Temperatura de una habitación o del exterior |
+| Sensor de temperatura/humedad | Sí | No | Temperatura y humedad de una habitación o del exterior |
 | Avanzado/otro | Sí | No | Cualquier otra cosa (solo Alexa) |
 
 ## Interfaces {#interfaces}
@@ -51,17 +51,19 @@ Alexa recibe todas las interfaces. Google recibe las interfaces que tienen una f
 | Sensor de contacto | «¿Está abierta la ventana de la cocina?» | Sí | Sí |
 | Sensor de movimiento | Inicia una rutina de Alexa | Sí | No |
 | Sensor de temperatura | «¿Qué temperatura hace en el salón?» | Sí | No |
+| Sensor de humedad | Se muestra con el dispositivo; Alexa no indica ninguna petición de voz para él | Sí | Solo termostatos |
 
 La versión 0.5.0 de los nodos de Node-RED pasa a tu flujo todas las órdenes de esta tabla, las envíe el asistente que las envíe. Consulta los [mensajes de cada interfaz](/help/reference/messages) para ver qué llega. Los nombres de las entradas están en [Televisores y receptores](/help/recipes/locks-scenes-media#inputs).
 
 ## Conviene saber {#notes}
 
-- Los **termostatos** tienen una sola temperatura objetivo. No se admiten termostatos con temperaturas objetivo separadas para calor y frío. Necesitan el modo Calor o Frío (Alexa exige uno). Google siempre usa grados Celsius, sea cual sea la escala que elijas, así que usa Celsius en un termostato que controles con Google.
+- Los **termostatos** tienen una sola temperatura objetivo. No se admiten termostatos con temperaturas objetivo separadas para calor y frío. Necesitan el modo Calor o Frío (Alexa exige uno). Las temperaturas llegan a tu flujo en la escala del propio dispositivo, tanto desde Alexa como desde Google. Un termostato en Fahrenheit que uses con Google necesita la versión 0.6.0 de los nodos de Node-RED.
 - **Rango** va de 0 (cerrada) a 100 (abierta) en las persianas, y de 0 a 10 en otros dispositivos, con bajo (1), medio (5) y alto (10).
 - **Temperatura de color** necesita un rango en kelvin enteros de 1000 a 10000. Los tonos con nombre de Alexa van de 2200 (blanco cálido) a 7000 (blanco frío).
 - **Mostrar como cortina en Google Home** (en Persiana interior) envía la persiana a Google como cortina, que acepta los mismos comandos. Alexa sigue recibiendo una persiana.
 - **Altavoz (básico)** no se puede fijar en un volumen. Alexa lo sube o lo baja por pasos.
 - Los **sensores** no reciben órdenes. Activa Informar del estado y envía su estado desde tu flujo.
+- **Humedad** se puede añadir a un sensor de temperatura o a un termostato. Necesita la versión 0.6.0 de los nodos de Node-RED, que envían `humidity` al servicio.
 - Las funciones de Alexa varían según el país y el idioma. Amazon las detalla en su [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nombres en la documentación de Alexa y Google {#names}
@@ -87,3 +89,4 @@ Amazon y Google tienen cada uno su propio nombre para cada interfaz. Usa estos n
 | Sensor de contacto | `Alexa.ContactSensor` | `OpenClose` |
 | Sensor de movimiento | `Alexa.MotionSensor` | ninguno |
 | Sensor de temperatura | `Alexa.TemperatureSensor` | ninguno |
+| Sensor de humedad | `Alexa.HumiditySensor` | `TemperatureSetting` (humedad de la habitación, termostatos) |

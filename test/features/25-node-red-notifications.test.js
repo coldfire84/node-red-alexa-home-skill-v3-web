@@ -1,8 +1,8 @@
 'use strict';
 // The service tells the account's Node-RED (the add-in, a bridge) when its
 // device list changes: a third consumer of the device-change step
-// (services/notify.js) beside Alexa and Google, with the same per-account
-// debounce, publishing the account's revision as one retained QoS 1 message
+// (services/notify.js) beside Alexa and Google, told at once (Alexa and
+// Google keep their per-account debounce), publishing the account's revision as one retained QoS 1 message
 // on notification/<username>/system/devices. One publisher per account
 // topic: publishes for an account go one at a time and read the revision
 // when they are sent, so an older one never lands after a newer one. Every
@@ -79,40 +79,47 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
   bridge.options.ratePerSecond = 1000;
   bridge.options.clearRetryMs = 20;
   try {
-    await t.test('a burst of edits is one retained QoS 1 message with the revision, without Alexa or Google', async () => {
+    await t.test('each edit is announced at once as one retained QoS 1 message with the revision, without waiting for the Alexa and Google debounce', async () => {
       longDebounce();
       const user = await fixtures.createUser();
       const agent = await fixtures.login(app, user);
       const n = since();
-      for (const name of ['Burst A', 'Burst B', 'Burst C'])
-        assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body(name))).status, 201);
-      assert.equal(publishedSince(n, systemTopic(user.username)).length, 0, 'waiting for the debounce');
-      await notify.drainAsync();
+      assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Burst A'))).status, 201);
+      // No drain: the debounce is a minute, and the bridge is told anyway
+      assert.ok(await until(() => publishedSince(n, systemTopic(user.username)).length === 1, 1000), 'announced at once');
       const sent = publishedSince(n, systemTopic(user.username));
-      assert.equal(sent.length, 1, 'one message for the burst');
       assert.deepEqual(sent[0].options, { qos: 1, retain: true });
       const payload = JSON.parse(sent[0].message);
       assert.deepEqual(Object.keys(payload).sort(), ['revision', 'schema', 'time', 'type']);
       assert.equal(payload.schema, 1);
       assert.equal(payload.type, 'devices.changed');
-      // Raised once after each write
-      assert.equal(payload.revision, 3);
+      assert.equal(payload.revision, 1);
       assert.ok(!Number.isNaN(Date.parse(payload.time)));
       // Nothing else: no device data, and nothing on command/ or message/
       assert.ok(!sent[0].message.includes('Burst'));
       assert.equal(publishedSince(n).filter((p) => p.topic.includes(user.username)).length, 1);
+      // A burst: each raised revision may be announced, never a lower one
+      // after a higher one, and the last is the newest
+      for (const name of ['Burst B', 'Burst C'])
+        assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body(name))).status, 201);
+      assert.ok(await until(() => revisions(n, systemTopic(user.username)).at(-1) === 3, 1000), 'the newest announced');
+      const seen = revisions(n, systemTopic(user.username));
+      assert.deepEqual(seen, seen.slice().sort((a, b) => a - b), 'in order');
 
       // A write while that account's publish is in flight is sent after it
+      await bridge.whenIdle();
       const held = hold(systemTopic(user.username));
       const m = since();
       assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Burst D'))).status, 201);
-      const draining = notify.drainAsync();
       assert.ok(await until(() => publishedSince(m, systemTopic(user.username)).length === 1), 'in flight');
       assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Burst E'))).status, 201);
+      await tick(50);
+      assert.equal(publishedSince(m, systemTopic(user.username)).length, 1, 'waits for the one in flight');
       held.release();
-      await draining;
-      await notify.drainAsync();
+      assert.ok(await until(() => revisions(m, systemTopic(user.username)).at(-1) === 5, 1000));
       assert.deepEqual(revisions(m, systemTopic(user.username)), [4, 5]);
+      await notify.drainAsync();
+      await bridge.whenIdle();
     });
     notify.options.debounceMs = 30;
     notify.options.maxWaitMs = 300;
@@ -150,12 +157,14 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       }
     }
 
-    await t.test('deleting an account cancels its pending publish and clears the retained message before the record goes', async () => {
+    await t.test('deleting an account clears the retained message before the record goes, and nothing is published for it after', async () => {
       notify.options.debounceMs = 2000;
       notify.options.maxWaitMs = 5000;
       const user = await fixtures.createUser();
       const agent = await fixtures.login(app, user);
       assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Pending'))).status, 201);
+      // The edit's revision is announced at once
+      await bridge.whenIdle();
       const n = since();
       await deleteMarked(async () => {
         const res = await fixtures.deleteAccount(agent, user._id);
@@ -169,7 +178,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.equal(order[0].message, '', 'an empty message clears it');
       assert.deepEqual(order[0].options, { qos: 1, retain: true });
       assert.equal(order[1].topic, '(account record removed)');
-      // The pending publish never went, and nothing is published for the account
+      // Nothing is published for the account after the clear
       assert.equal(publishedSince(n, systemTopic(user.username)).length, 1);
       assert.equal(await bridge.publishAccountAsync(user._id), 'skipped');
       assert.equal(publishedSince(n, systemTopic(user.username)).length, 1);

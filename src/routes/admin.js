@@ -69,7 +69,7 @@ router.get(
           title: 'OAuth services | ' + config.get().BRAND,
         });
       } else {
-        res.redirect(403, '/');
+        adminRole.refuseNonAdmin(req, res);
       }
     } catch (e) {
       logger.log(
@@ -124,7 +124,7 @@ function accountFilters(now) {
 // One account's edit fields, for Edit on the Accounts page (the list
 // itself carries no full email address)
 router.get('/user/:id/edit', defaultLimiter, ensureAuthenticated, async (req, res) => {
-  if (!adminRole.isAdmin(req.user)) return res.status(403).send('Forbidden');
+  if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
   if (!/^[0-9a-f]{24}$/i.test(String(req.params.id))) return res.status(404).send('Not found');
   const account = await Account.findById(req.params.id).select('username email country type admin superuser').lean();
   if (!account) return res.status(404).send('Not found');
@@ -165,7 +165,7 @@ function searchOf(req) {
 }
 function searchPost(path, keep) {
   return (req, res) => {
-    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
     const body = req.body || {};
     const params = [];
     for (const k of keep) {
@@ -182,7 +182,7 @@ router.post('/user-devices', defaultLimiter, ensureAuthenticated, searchPost('us
 
 router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
-    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
     const now = new Date();
     const filters = accountFilters(now);
     const view = ACCOUNT_VIEWS.includes(req.query.view) ? req.query.view : 'all';
@@ -366,22 +366,20 @@ const statsPage = require('./count-page').countPage({
   locals: analyticsLocalsAsync,
 });
 router.get('/analytics', defaultLimiter, ensureAuthenticated, (req, res) => {
-  if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+  if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
   return statsPage(req, res);
 });
 router.get(['/', '/stats'], defaultLimiter, ensureAuthenticated, (req, res) => {
-  if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+  if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
   return res.redirect(req.path === '/' ? 302 : 301, '/admin/analytics');
 });
 ///////////////////////////////////////////////////////////////////////////
 // Sync devices to Alexa and Google, a resend of every active account's
 // device list (services/admin-resend.js): counts only
 ///////////////////////////////////////////////////////////////////////////
-// Admins only; others get 403 (a visitor not logged in is sent to log in)
-function adminOnly(req, res, next) {
-  if (req.user && adminRole.isAdmin(req.user)) return next();
-  return res.status(403).send('Forbidden');
-}
+// Admins only; others get 403 (services/admin-role.js refuseNonAdmin; a
+// visitor not logged in is sent to log in)
+const adminOnly = adminRole.adminOnly;
 // The actions are sent by the page's script: JSON, from this site. The
 // app already refuses a POST whose Origin or Referer names another site;
 // these also need one of them, so a request that names no origin at all
@@ -510,7 +508,7 @@ router.post(
       }
       // Not an admin, redirect
       else {
-        res.redirect(403, '/');
+        adminRole.refuseNonAdmin(req, res);
       }
     } catch (e) {
       // Error handler
@@ -541,7 +539,7 @@ router.post(
           return res.status(400).send('Error updating account state!');
         }
       } else if (!adminRole.isAdmin(req.user)) {
-        return res.redirect(403, '/');
+        return adminRole.refuseNonAdmin(req, res);
       } else if (!req.params.id && !req.params.state) {
         return res.status(400).send('Please supply user _id and account state');
       }
@@ -563,7 +561,7 @@ const DEVICE_VIEWS = ['all', 'reporting', 'silent'];
 const DEVICE_SORTS = { id: 'endpointId', account: 'username', name: 'friendlyName' };
 router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
-    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    if (!adminRole.isAdmin(req.user)) return adminRole.refuseNonAdmin(req, res);
     const filters = { all: {}, reporting: { reportState: true }, silent: { reportState: { $ne: true } } };
     const view = DEVICE_VIEWS.includes(req.query.view) ? req.query.view : 'all';
     const { s, q } = searchOf(req);
@@ -639,7 +637,7 @@ router.put(
         res.status(201).send(serviceReply(application));
       } else {
         //res.status(401).send();
-        res.redirect(403, '/');
+        adminRole.refuseNonAdmin(req, res);
       }
     } catch (e) {
       logger.log(
@@ -687,7 +685,7 @@ router.post(
         await data.save();
         res.status(201).send(serviceReply(data));
       } else {
-        res.redirect(403, '/');
+        adminRole.refuseNonAdmin(req, res);
       }
     } catch (e) {
       logger.log(
@@ -711,7 +709,7 @@ router.delete(
         await oauthModels.Application.deleteOne({ _id: req.params.id });
         res.status(200).send();
       } else {
-        res.redirect(403, '/');
+        adminRole.refuseNonAdmin(req, res);
       }
     } catch (e) {
       logger.log(

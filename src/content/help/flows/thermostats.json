@@ -1,5 +1,5 @@
 {
-  "name": "Thermostats: target temperature, mode and room temperature",
+  "name": "Thermostats: target temperature, mode, room temperature and humidity",
   "match": [
     "ThermostatController"
   ],
@@ -93,7 +93,7 @@
       "id": "e5d0000000000006",
       "type": "function",
       "name": "Room temperature",
-      "func": "// A temperature sensor in the room (Tasmota telemetry):\n// Alexa and Google show it as the current temperature\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nreturn { payload: { state: { temperature: sensor.Temperature } }, acknowledge: true };",
+      "func": "// A temperature sensor in the room (Tasmota telemetry): Alexa and\n// Google show it as the current temperature, and the humidity when the\n// sensor reads it (SI7021, AM2301 and BME280 do; DS18B20 does not)\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nconst state = { temperature: sensor.Temperature };\nif (typeof sensor.Humidity === 'number') state.humidity = sensor.Humidity;\nreturn { payload: { state: state }, acknowledge: true };",
       "outputs": 1,
       "timeout": 0,
       "noerr": 0,

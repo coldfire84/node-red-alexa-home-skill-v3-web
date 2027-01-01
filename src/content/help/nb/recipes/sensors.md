@@ -1,12 +1,12 @@
 ---
-title: "Sensorer: temperatur, bevegelse og kontakt"
+title: "Sensorer: temperatur, luftfuktighet, bevegelse og kontakt"
 summary: Send sensormålinger til Alexa, for å spørre etter dem eller starte rutiner i Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Enhetstyper:** Temperatursensor, Bevegelsessensor, Kontaktsensor, hver med grensesnittet med samme navn. Slå på **Rapporter status** for hver av dem. Google får ikke disse sensorene.
+**Enhetstyper:** Temperatur-/fuktighetssensor, Bevegelsessensor, Kontaktsensor, hver med grensesnittet med samme navn. Legg til grensesnittet **Luftfuktighet** på en temperatursensor som også måler luftfuktighet. Slå på **Rapporter status** for hver av dem. Google får ikke disse sensorene.
 
 Sensorer tar ikke imot kommandoer: flyten din sender målingene deres til en statusnode.
 
@@ -17,11 +17,13 @@ Sensorer tar ikke imot kommandoer: flyten din sender målingene deres til en sta
 "Alexa, is Back Door open?"
 ```
 
+Amazon oppgir ingen talekommando for luftfuktighet: Alexa får målingen, og Alexa-appen viser den sammen med enheten.
+
 En bevegelses- eller kontaktsensor kan også starte en rutine i Alexa: opprett en rutine i Alexa-appen og velg sensoren under **Smart Home** når du angir hva som starter den.
 
 ## Flyten {#flow}
 
-Tre rader, én per sensor. Hver rad lytter på et Tasmota-topic og sender målingen til statusnoden for den sensoren. Velg en annen enhet i hver statusnode.
+Tre rader, én per sensor. Hver rad lytter på et Tasmota-topic og sender målingen til statusnoden for den sensoren. Velg en annen enhet i hver statusnode. Den første raden sender også luftfuktigheten når sensoren måler den.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Tre rader, én per sensor. Hver rad lytter på et Tasmota-topic og sender målin
 | Sensor | Status som skal sendes |
 |---|---|
 | Temperatur | `{ "temperature": 21.5 }` i enhetens skala |
+| Luftfuktighet | `{ "humidity": 48 }`, den relative luftfuktigheten fra 0 til 100 (krever Node-RED-nodene 0.6.0) |
 | Bevegelse | `{ "motion": "DETECTED" }` eller `"NOT_DETECTED"` |
 | Kontakt | `{ "contact": "DETECTED" }` (åpen) eller `"NOT_DETECTED"` (lukket) |
 

@@ -82,6 +82,10 @@ const activity = require('../services/activity');
 const recentCommands = require('../services/recent-commands');
 const accountActivity = require('../services/account-activity');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
+// Device state is made by the service, never taken from the form
+const { createState, editStages } = require('../services/default-state');
+const stateMessages = require('../services/state-messages');
+const humidity = require('../services/humidity');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
 const problemText = (found, t) =>
@@ -1365,6 +1369,8 @@ router.get(
           lastSeen: req.user.lastSeen && req.user.lastSeen.nodeRed,
         }),
         timelineSvg: bridgeView.timelineSvg,
+        // Only a valid stored humidity is shown (services/humidity.js)
+        isHumidity: humidity.isHumidity,
         reviews: reviews,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
@@ -1460,6 +1466,9 @@ router.put(
         return res.status(400).type('text/plain').send(req.t('api.lockPin'));
       }
 
+      // The starting state is the service's; any state sent is ignored
+      // (services/default-state.js)
+      device.state = createState(device, new Date().toISOString());
       // Create new device; the revision is raised after the write
       // (services/devices-revision.js)
       var dev = new Devices(device);
@@ -1800,13 +1809,20 @@ router.post(
             capabilities: device.capabilities,
             displayCategories: device.displayCategories,
             attributes: device.attributes,
-            state: device.state,
           })
         ) {
           return res
             .status(400)
             .type('text/plain')
             .send(req.t('api.unsafeFields'));
+        }
+        // The name and description are text, as on create: this update
+        // writes them as given, without the schema's casts
+        if (
+          typeof device.friendlyName !== 'string' ||
+          typeof device.description !== 'string'
+        ) {
+          return res.status(400).send(problemText(newProblems(device), req.t));
         }
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
@@ -1825,15 +1841,6 @@ router.post(
         if (found.length > 0) {
           return res.status(400).send(problemText(found, req.t));
         }
-        // Update elements based upon user submission
-        data.friendlyName = device.friendlyName;
-        data.description = device.description;
-        data.capabilities = device.capabilities;
-        data.displayCategories = device.displayCategories;
-        data.reportState = device.reportState;
-        data.attributes = device.attributes;
-        data.state = device.state;
-
         // Require 2FA PIN on Google Home-enabled user Smart Lock
         if (
           req.user.activeServices.indexOf('Google') > -1 &&
@@ -1849,15 +1856,38 @@ router.post(
           return res.status(400).type('text/plain').send(req.t('api.lockPin'));
         }
 
-        // Save updated device, then raise the revision
-        await data.save();
+        // One write on the device as it is at that moment: the form's fields,
+        // and the stored state with the defaults of newly ticked interfaces
+        // and without the values of unticked ones (services/
+        // default-state.js), so a reading stored meanwhile is kept. Any
+        // state sent is ignored
+        var fields = {
+          friendlyName: device.friendlyName,
+          description: device.description,
+          capabilities: device.capabilities,
+          displayCategories: device.displayCategories,
+          reportState: device.reportState,
+          attributes: device.attributes,
+        };
+        var written = await Devices.updateOne(
+          { _id: data._id, username: req.user.username },
+          editStages(previous, fields, new Date().toISOString()).concat(
+            fieldStages(fields)
+          ),
+          { updatePipeline: true }
+        );
+        // Deleted since it was read: nothing was saved, nothing to tell
+        if (written.matchedCount === 0) return res.status(404).send();
+        // As after any save of a device (models/devices.js)
+        stateMessages.forgetAccount(req.user.username);
+        var saved = await Devices.findById(data._id);
         try {
           await devicesRevision.raiseAsync({ _id: req.user._id });
         } finally {
           notify.changed(req.user, data.endpointId);
         }
         // Return 201 status
-        res.status(201).send(data);
+        res.status(201).send(saved);
         logger.log(
           'debug',
           '[Update Device] Updated device: ' + data.endpointId
@@ -2182,6 +2212,20 @@ const resetAdminWithLink = async (link, account, password) => {
     return { outcome: 'failed' };
   }
 };
+
+// The update pipeline stage that writes a device form's fields as given:
+// each value is a literal, so text starting with $ is stored, not read as
+// a field path; a field the form left out is removed, as a save of the
+// document did
+function fieldStages(fields) {
+  const set = {};
+  const unset = [];
+  for (const [name, value] of Object.entries(fields)) {
+    if (value === undefined) unset.push(name);
+    else set[name] = { $literal: value };
+  }
+  return [{ $set: set }].concat(unset.length ? [{ $unset: unset }] : []);
+}
 
 // A password reset with a link: 'reset', 'stale' (the link no longer
 // matches the account) or 'failed'. Never rejects.

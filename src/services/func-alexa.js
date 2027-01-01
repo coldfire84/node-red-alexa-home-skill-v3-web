@@ -14,6 +14,15 @@ const {
 } = require('./device-rules');
 const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
+const {
+  temperatureScaleOf,
+  scaleName,
+  setpointForDevice,
+  changeForDevice,
+  withinRange,
+} = require('./temperature-scale');
+const humidity = require('./humidity');
+const { bridgeDetails } = require('./bridge-details');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 // Per-account history (only with RECORD_TRAFFIC=1), loaded when used
@@ -266,6 +275,19 @@ const queryDeviceStateAsync = async (device) => {
                 });
               }
               break;
+            case 'HumiditySensor':
+              // Only a valid stored reading, with its own sample time:
+              // until the first one, humidity is left out rather than made up
+              if (humidity.isHumidity(deviceJSON.state.humidity)) {
+                properties.push({
+                  namespace: 'Alexa.HumiditySensor',
+                  name: 'relativeHumidity',
+                  value: deviceJSON.state.humidity,
+                  timeOfSample: humidity.sampleTime(deviceJSON.state),
+                  uncertaintyInMilliseconds: 1000,
+                });
+              }
+              break;
             case 'ThermostatController': {
               // Each property on its own, only when known: "All the
               // properties are optional" (Alexa.ThermostatController); the
@@ -374,12 +396,16 @@ const queryDeviceStateAsync = async (device) => {
 // not changed), devices still unsendable (no usable name) left out, and at
 // most 300 (Amazon's limit per customer). The counts are logged with an
 // account reference (options.user). { all: true } builds every device as
-// stored, in the order given, for the Node-RED add-in's device list.
+// stored, in the order given, for the Node-RED add-in's device list,
+// each with its `bridge` details (bridge-details.js) when it has any.
 const buildEndpointsAsync = async (devices, options = {}) => {
   var endpoints = [];
   if (options.all) {
     for (let device of devices) {
-      endpoints.push(await buildEndpointAsync(device));
+      var endpoint = await buildEndpointAsync(device);
+      var bridge = bridgeDetails(device);
+      if (bridge) endpoint.bridge = bridge;
+      endpoints.push(endpoint);
     }
     return endpoints;
   }
@@ -465,13 +491,15 @@ const buildEndpointAsync = async (device, fixes) => {
 
 // Interfaces whose properties are sensor readings: their changes are
 // reported as PHYSICAL_INTERACTION, as in Amazon's MotionSensor,
-// ContactSensor and TemperatureSensor examples. Other changes keep
+// ContactSensor and TemperatureSensor examples; humidity is read by the
+// same sensors, so it is reported the same way. Other changes keep
 // APP_INTERACTION ("Customer interaction with a device app",
 // Alexa.ChangeReport): the service cannot tell what changed them.
 const SENSOR_INTERFACES = [
   'Alexa.MotionSensor',
   'Alexa.ContactSensor',
   'Alexa.TemperatureSensor',
+  'Alexa.HumiditySensor',
 ];
 
 // A ChangeReport for a device (queryDeviceStateAsync properties): "You
@@ -614,46 +642,42 @@ const validateCommandAsync = async (device, req) => {
         return { status: true };
       }
     }
-    // Check attributes.temperatureRange, send 416 to Lambda (TEMPERATURE_VALUE_OUT_OF_RANGE) response if values are out of range
+    // A thermostat command: a malformed temperature is refused with 418
+    // (INVALID_DIRECTIVE) and one outside attributes.temperatureRange with
+    // 416 (TEMPERATURE_VALUE_OUT_OF_RANGE). The setpoint asked for, or the
+    // stored setpoint plus the change when both are known, is compared in
+    // the device's scale, both at full precision and as Node-RED would be
+    // sent it (services/temperature-scale.js)
     else if (
       req.body.directive.header.namespace == 'Alexa.ThermostatController' &&
-      req.body.directive.header.name == 'SetTargetTemperature'
+      (req.body.directive.header.name == 'SetTargetTemperature' ||
+        req.body.directive.header.name == 'AdjustTargetTemperature')
     ) {
-      var compare = req.body.directive.payload.targetSetpoint.value;
-      // Handle Temperature Out of Range
-      var hasTemperatureRange = getSafe(
-        () => deviceJSON.attributes.temperatureRange
-      );
-      if (hasTemperatureRange != undefined) {
-        if (
-          compare < deviceJSON.attributes.temperatureRange.temperatureMin ||
-          compare > deviceJSON.attributes.temperatureRange.temperatureMax
-        ) {
-          logger.log(
-            'warn',
-            '[Alexa Command] User: ' +
-              req.user.username +
-              ', requested temperature: ' +
-              compare +
-              ', on device: ' +
-              req.body.directive.endpoint.endpointId +
-              ', which is out of range: ' +
-              JSON.stringify(deviceJSON.attributes.temperatureRange)
-          );
-          // Send 416 HTTP code back to Lamnda, Lambda will send correct error message to Alexa
-          return { status: false, response: 416 };
-        } else {
-          return { status: true };
-        }
-      } else {
+      if (thermostatInput(req.body.directive) === undefined) {
         logger.log(
-          'debug',
-          '[Alexa Command] Device: ' +
-            req.body.directive.endpoint.endpointId +
-            ' does not have attributes.temperatureRange defined'
+          'warn',
+          '[Alexa Command] Malformed temperature in a thermostat command for user: ' +
+            userRef(req.user)
         );
-        return { status: true };
+        return { status: false, response: 418 };
       }
+      if (
+        !withinRange(
+          thermostatTargets(deviceJSON, req.body.directive),
+          deviceJSON
+        )
+      ) {
+        logger.log(
+          'warn',
+          '[Alexa Command] Thermostat setpoint out of range for user: ' +
+            userRef(req.user) +
+            ', on device: ' +
+            req.body.directive.endpoint.endpointId
+        );
+        // Lambda answers 416 with TEMPERATURE_VALUE_OUT_OF_RANGE
+        return { status: false, response: 416 };
+      }
+      return { status: true };
     }
     // Generate 418 error, INVALID_DIRECTIVE on ModeController AdjustMode
     // if (req.body.directive.header.namespace == "Alexa.ModeController" && req.body.directive.header.name == "AdjustMode" && (deviceJSON.displayCategories.indexOf('INTERIOR_BLIND') > -1 || deviceJSON.displayCategories.indexOf('EXTERIOR_BLIND') > -1)) {
@@ -1152,6 +1176,10 @@ const replaceCapabilityAsync = async (
       return withProperties('ColorTemperatureController', [
         'colorTemperatureInKelvin',
       ]);
+    case 'HumiditySensor':
+      // Declared as soon as the interface is ticked; state leaves humidity
+      // out until Node-RED reports a reading (queryDeviceStateAsync)
+      return withProperties('HumiditySensor', ['relativeHumidity']);
     case 'InputController':
       // Input names from Amazon's list; commands and state are translated
       // to and from the names Node-RED flows use (device-rules.js INPUTS)
@@ -1364,6 +1392,75 @@ function alexaThermostatModes(attributes) {
   return supportedModes;
 }
 
+// The temperature field of a thermostat directive, when it is well formed:
+// an own object with a finite value and a Celsius or Fahrenheit scale
+// (targetSetpoint of SetTargetTemperature, targetSetpointDelta of
+// AdjustTargetTemperature). Undefined otherwise
+function thermostatInput(directive) {
+  var payload = directive.payload;
+  var field =
+    directive.header.name == 'SetTargetTemperature'
+      ? 'targetSetpoint'
+      : 'targetSetpointDelta';
+  if (!isPlainObject(payload) || !Object.hasOwn(payload, field))
+    return undefined;
+  var given = payload[field];
+  if (
+    !isPlainObject(given) ||
+    !Object.hasOwn(given, 'value') ||
+    !Number.isFinite(given.value) ||
+    !Object.hasOwn(given, 'scale') ||
+    scaleName(given.scale) === undefined
+  )
+    return undefined;
+  return given;
+}
+
+// The setpoints a well-formed thermostat directive would lead to, in the
+// device's scale: at full precision and as Node-RED would be sent it. The
+// setpoint asked for, or the stored setpoint plus the change; none when a
+// change is asked for and no setpoint is stored
+function thermostatTargets(device, directive) {
+  var given = thermostatInput(directive);
+  if (directive.header.name == 'SetTargetTemperature') {
+    var setpoint = setpointForDevice(given.value, given.scale, device);
+    return [setpoint.exact, setpoint.value];
+  }
+  var stored = getSafe(() => device.state.thermostatSetPoint);
+  if (!Number.isFinite(stored)) return [];
+  var change = changeForDevice(given.value, given.scale, device);
+  return [stored + change.exact, stored + change.value];
+}
+
+// A JSON object (not null, not an array)
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// A thermostat directive with its temperature in the device's scale, as
+// Node-RED flows and the stored state use it: targetSetpoint of
+// SetTargetTemperature and targetSetpointDelta of AdjustTargetTemperature,
+// each with the device's scale. Other directives are left as they are.
+// Changes directive in place
+function toDeviceScale(device, directive) {
+  if (getSafe(() => directive.header.namespace) != 'Alexa.ThermostatController')
+    return;
+  var payload = directive.payload || {};
+  var convert = (field, forDevice) => {
+    var given = payload[field];
+    if (!given || typeof given.value !== 'number') return;
+    var converted = forDevice(given.value, given.scale, device);
+    payload[field] = Object.assign({}, given, {
+      value: converted.value,
+      scale: converted.scale,
+    });
+  };
+  if (directive.header.name == 'SetTargetTemperature')
+    convert('targetSetpoint', setpointForDevice);
+  if (directive.header.name == 'AdjustTargetTemperature')
+    convert('targetSetpointDelta', changeForDevice);
+}
+
 // The stored thermostat mode for Alexa (upper case), or undefined when none
 // is stored or it is not one of the device's Alexa modes
 function storedThermostatMode(device) {
@@ -1373,12 +1470,6 @@ function storedThermostatMode(device) {
   return alexaThermostatModes(getSafe(() => device.attributes)).includes(mode)
     ? mode
     : undefined;
-}
-
-// The device's temperature scale for Alexa; Celsius when none is stored
-function temperatureScaleOf(device) {
-  var scale = String(getSafe(() => device.attributes.temperatureScale) || '');
-  return scale.toUpperCase() === 'FAHRENHEIT' ? 'FAHRENHEIT' : 'CELSIUS';
 }
 
 // Nested attribute/ element tester
@@ -1402,4 +1493,5 @@ module.exports = {
   replaceCapabilityAsync,
   validateCommandAsync,
   buildCommandResponseAsync,
+  toDeviceScale,
 };

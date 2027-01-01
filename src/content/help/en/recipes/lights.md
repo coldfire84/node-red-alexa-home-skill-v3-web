@@ -2,7 +2,7 @@
 title: "Lights: on, off and brightness"
 summary: Turn a light on and off and set its brightness, and show its state in the Alexa and Google apps.
 order: 1
-revision: 3
+revision: 4
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Every message also has `msg.name` (the device's name) and `msg.acknowledge`. See
 
 ## Showing the light's state {#state}
 
-The flow sends each command to the state node too, so the Alexa and Google apps show the light as on or off and at the brightness you set. For "brighter" and "dim", the state node adds the change to the brightness it last reported. After Node-RED starts it does not know the brightness yet, so report the light's real brightness from your flow when you can (see [reporting state](/help/state/report-state)).
+The flow sends each command to the state node too, so the Alexa and Google apps show the light as on or off and at the brightness you set. For "brighter" and "dim", the state node adds the change to the brightness it last reported. With version 0.6.0 of the Node-RED nodes it keeps that brightness when you deploy, and after Node-RED starts it uses the last brightness the service has, once it has the device list. Report the light's real brightness from your flow when you can (see [reporting state](/help/state/report-state)).

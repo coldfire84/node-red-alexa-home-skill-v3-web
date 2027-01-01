@@ -23,6 +23,11 @@
 //      per device:
 //        SUCCESS, with states: online and the states its executions set,
 //          once Node-RED has acknowledged every one of its executions
+//        PENDING, with the same states, when every one of them was
+//          acknowledged automatically (auto: true, add-in 0.6.0): Node-RED
+//          got the command but the flow has not confirmed it. Google's
+//          PENDING is "Command is enqueued but expected to succeed"; the
+//          flow's state report then reaches Google by Report State
 //        ERROR transientError: Node-RED answered that one failed, the
 //          message could not be published, or no acknowledgement came in
 //          time. Google's error list has no code for a timeout; it gives
@@ -70,7 +75,11 @@ const executionCount = (commands) =>
       total + uniqueDevices(command).length * command.execution.length,
     0
   );
-const { statesAfterCommand, statesMadeUnknown } = require('./func-ghome');
+const {
+  executionForDevice,
+  statesAfterCommand,
+  statesMadeUnknown,
+} = require('./func-ghome');
 
 /**
  * The result for a device whose check failed: Google's error for one
@@ -139,7 +148,11 @@ async function planAsync({
           entry.result = refusal(validation && validation.response);
           break;
         }
-        entry.sends.push({ command, target, execution });
+        entry.sends.push({
+          command,
+          target,
+          execution: executionForDevice(execution, entry.dbDevice),
+        });
       }
     }
   }
@@ -151,7 +164,10 @@ async function planAsync({
     const states = { online: true };
     for (const send of entry.sends) {
       for (const key of statesMadeUnknown(send.execution)) delete states[key];
-      Object.assign(states, statesAfterCommand(send.execution, syncDevice));
+      Object.assign(
+        states,
+        statesAfterCommand(send.execution, syncDevice, entry.dbDevice)
+      );
     }
     entry.states = states;
   }
@@ -393,10 +409,16 @@ function acknowledge(tracker, waiting, success, answer) {
     return;
   }
   if (!entry || entry.result || !entry.pending.delete(waiting)) return;
+  // One acknowledgement from the flow (or from an add-in that does not
+  // say) is enough for SUCCESS
+  if (!isAutoAcknowledgement(answer)) entry.confirmed = true;
   if (!success) {
     failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {
-    entry.result = { status: 'SUCCESS', states: entry.states };
+    entry.result = {
+      status: entry.confirmed ? 'SUCCESS' : 'PENDING',
+      states: entry.states,
+    };
     settleDevice(request, entry, 'success', answer);
   }
   finishIfDone(tracker, request);
@@ -428,7 +450,21 @@ function expire(tracker, request, at) {
   finishIfDone(tracker, request);
 }
 
+/**
+ * Whether an acknowledgement says the add-in sent it by itself (its own
+ * field auto is true), not the flow.
+ */
+function isAutoAcknowledgement(answer) {
+  return (
+    answer !== null &&
+    typeof answer === 'object' &&
+    Object.hasOwn(answer, 'auto') &&
+    answer.auto === true
+  );
+}
+
 module.exports = {
+  isAutoAcknowledgement,
   planAsync,
   dispatch,
   acknowledge,

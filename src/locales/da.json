@@ -72,6 +72,7 @@
     "ColorController": "Farvestyring",
     "ColorTemperatureController": "Farvetemperaturstyring",
     "ContactSensor": "Kontaktsensor",
+    "HumiditySensor": "Fugtighedssensor",
     "InputController": "Indgangsstyring",
     "LockController": "Låsestyring",
     "MotionSensor": "Bevægelsessensor",
@@ -87,7 +88,6 @@
   },
   "about": {
     "heading": "Om denne tjeneste",
-    "origins": "Den udsprang af Ben Hardills <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
     "helpHeading": "Få hjælp",
     "help": "Start med <a href=\"/help\">hjælpen</a>: trin-for-trin-vejledninger, færdige flows og svar på almindelige problemer.",
     "stuck": "Stil spørgsmål, rapportér fejl og foreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
@@ -95,8 +95,7 @@
     "disclaimer": "Skaberne af og bidragyderne til denne tjeneste og hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
     "privacyHeading": "Privatliv",
     "privacyLink": "Læs hele <a href=\"/privacy\">privatlivspolitikken</a>.",
-    "privacySummary": "Vi gemmer dit brugernavn, din e-mailadresse, dit land og de enheder, du tilføjer, så Alexa og Google Home kan styre dem via din Node-RED. Serverlogs med IP-adresser gemmes i op til 30 dage for at holde tjenesten sikker. Vi bruger ikke analyse eller annoncer, og vi sælger ikke dine data.",
-    "cookiesSummary": "Cookies holder dig logget ind og husker det sprog, du vælger. Cloudflare kan tilføje sin egen sikkerhedscookie.",
+    "privacySummary": "Privatlivspolitikken forklarer, hvilke oplysninger vi har om dig, hvorfor vi har dem, hvor længe vi gemmer dem, og hvilke rettigheder du har. Vi bruger ikke analyse eller annoncer, og vi sælger ikke dine data.",
     "intro": "{{brand}} forbinder Amazon Alexa og Google Home med dine Node-RED-flows.",
     "creditsHeading": "Fotokreditering",
     "creditsIntro": "Billederne på forsiden kommer fra Unsplash og bruges under <a href=\"{{license}}\">Unsplash-licensen</a>.",
@@ -340,6 +339,7 @@
       "contactOpen": "Åben",
       "contactClosed": "Lukket",
       "brightness": "{{value}} % lysstyrke",
+      "humidity": "{{value}} % luftfugtighed",
       "position": "stilling {{value}}",
       "percentage": "{{value}} %",
       "volume": "lydstyrke {{value}}",
@@ -485,7 +485,7 @@
       "SMARTPLUG": "Smartstik/stikkontakt",
       "SWITCH": "Smartkontakt",
       "SPEAKER": "Højttaler",
-      "TEMPERATURE_SENSOR": "Temperatursensor",
+      "TEMPERATURE_SENSOR": "Temperatur-/fugtighedssensor",
       "THERMOSTAT": "Termostat/HVAC",
       "OTHER": "Avanceret/andet"
     },
@@ -510,6 +510,10 @@
       "ContactSensor": {
         "label": "Kontaktsensor",
         "tip": "Gør sensordata tilgængelige"
+      },
+      "HumiditySensor": {
+        "label": "Luftfugtighed",
+        "tip": "Rapportér rummets relative luftfugtighed, fra 0 til 100 %"
       },
       "InputController": {
         "label": "Indgang",
@@ -746,6 +750,11 @@
     "operator": {
       "heading": "Ikke tilgængelig for denne konto",
       "text": "Administrator- og tjenestekonti kan ikke have enheder eller tilknyttes Alexa eller Google."
+    },
+    "adminOnly": {
+      "heading": "Kun for administratorer",
+      "text": "Denne side er kun for administratorer. Du er logget ind som {{username}}.",
+      "short": "Kun administratorer kan gøre dette."
     }
   },
   "api": {

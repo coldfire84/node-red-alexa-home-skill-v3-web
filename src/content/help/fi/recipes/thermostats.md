@@ -2,14 +2,16 @@
 title: "Termostaatit: lämpötila ja tila"
 summary: Aseta tavoitelämpötila ja tila ja näytä huoneen lämpötila.
 order: 4
-source: 2
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti (lisää Lämpötila-anturi, jos haluat raportoida huoneen lämpötilan). Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**. Termostaatilla on yksi tavoitelämpötila: termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta.
+**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti. Uudessa laitteessa Lämpötila-anturi valitaan sen mukana, jotta huoneen lämpötila raportoidaan; poista valinta, jos termostaatissasi ei ole anturia. Lisää Kosteus, jos haluat raportoida myös kosteuden; Google näyttää molemmat. Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**. Termostaatilla on yksi tavoitelämpötila: termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta.
+
+Google näyttää kosteuden vain silloin, kun termostaatti raportoi tilansa, tavoitelämpötilansa ja huoneen lämpötilan.
 
 ```warning
-Google käyttää aina celsiusasteita riippumatta siitä, mikä asteikko laitteelle on asetettu. Käytä Celsiusta termostaatissa, jota ohjaat Googlella.
+Googlen kanssa käytettävä Fahrenheit-termostaatti vaatii Node-RED-solmujen version 0.6.0, joka merkitsee Googlen komentoihin laitteen asteikon.
 ```
 
 ## Mitä voit sanoa {#say}
@@ -42,7 +44,7 @@ Funktio muistaa tavoitelämpötilan ja tilan, raportoi ne tilana ja välittää 
 | "raise the temperature" (vain Alexa) | `AdjustTargetTemperature` | `1` tai `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` tai `ON` (vain Google) |
 
-Lämpötilakomennoissa on myös `msg.temperatureScale`: Alexalta `CELSIUS` tai `FAHRENHEIT`, Googlelta aina `CELSIUS`. Laitteelle asetetun alueen ulkopuolinen lämpötila hylätään ennen kuin se saapuu työnkulkuusi; suhteellisia muutoksia ei tarkisteta, joten pidä funktiossa huolta lämmityksesi rajoista.
+Lämpötilat saapuvat laitteen omalla asteikolla, sekä Alexalta että Googlelta, ja `msg.temperatureScale` on `CELSIUS` tai `FAHRENHEIT`. Palvelu muuntaa toisella asteikolla tehdyn pyynnön lähimpään puoleen celsiusasteeseen tai kokonaiseen fahrenheitasteeseen. Laitteelle asetetun alueen ulkopuolinen lämpötila hylätään ennen kuin se saapuu työnkulkuusi. Myös muutos tarkistetaan, kun palvelu tietää tavoitelämpötilan, joten raportoi se työnkulustasi.
 
 ## Tila Päällä {#on}
 

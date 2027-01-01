@@ -2,14 +2,16 @@
 title: "Termostater: temperatur og tilstand"
 summary: Indstil en ønsket temperatur og en tilstand, og vis rumtemperaturen.
 order: 4
-source: 2
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat (tilføj Temperatursensor for at melde rumtemperaturen). Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til. En termostat har én ønsket temperatur: termostater med separate ønskede temperaturer til varme og køling understøttes ikke.
+**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat. På en ny enhed markeres Temperatursensor sammen med den, så rumtemperaturen kan meldes; fjern markeringen, hvis din termostat ikke har en sensor. Tilføj Luftfugtighed for også at melde luftfugtigheden; Google viser begge. Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til. En termostat har én ønsket temperatur: termostater med separate ønskede temperaturer til varme og køling understøttes ikke.
+
+Google viser kun luftfugtigheden, mens termostaten melder sin tilstand, sin ønskede temperatur og rumtemperaturen.
 
 ```warning
-Google bruger altid grader Celsius, uanset hvilken skala enheden er sat til. Brug Celsius til en termostat, du styrer med Google.
+En Fahrenheit-termostat, der bruges med Google, kræver version 0.6.0 af Node-RED-noderne, som mærker Googles kommandoer med enhedens skala.
 ```
 
 ## Det kan du sige {#say}
@@ -42,7 +44,7 @@ Funktionen husker den ønskede temperatur og tilstanden, melder dem som status o
 | "raise the temperature" (kun Alexa) | `AdjustTargetTemperature` | `1` eller `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` eller `ON` (kun Google) |
 
-Temperaturkommandoer har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, altid `CELSIUS` fra Google. En temperatur uden for det interval, der er angivet for enheden, bliver afvist, før den når dit flow; relative ændringer bliver ikke tjekket, så hold dig inden for din varmes grænser i funktionen.
+Temperaturer kommer frem i enhedens egen skala, fra Alexa og fra Google, med `msg.temperatureScale` sat til `CELSIUS` eller `FAHRENHEIT`. Tjenesten omregner en anmodning i den anden skala til nærmeste halve grad Celsius eller hele grad Fahrenheit. En temperatur uden for det interval, der er angivet for enheden, bliver afvist, før den når dit flow. En ændring bliver også tjekket, når tjenesten kender den ønskede temperatur, så meld den fra dit flow.
 
 ## Tilstanden On {#on}
 

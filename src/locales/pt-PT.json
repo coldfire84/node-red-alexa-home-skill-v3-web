@@ -30,6 +30,7 @@
     "ColorController": "Controlo de cor",
     "ColorTemperatureController": "Controlo de temperatura de cor",
     "ContactSensor": "Sensor de contacto",
+    "HumiditySensor": "Sensor de humidade",
     "InputController": "Controlo de entrada",
     "LockController": "Controlo de fechadura",
     "PercentageController": "Controlo de percentagem",
@@ -48,8 +49,7 @@
     "creditsHeading": "Créditos das fotografias",
     "creditsIntro": "As fotografias da página inicial são do Unsplash e são utilizadas nos termos da <a href=\"{{license}}\">Licença Unsplash</a>.",
     "creditsItem": "Fotografia de <a href=\"{{profile}}\">{{name}}</a> no <a href=\"{{page}}\">Unsplash</a>",
-    "privacySummary": "Guardamos o seu nome de utilizador, endereço de e-mail, país e os dispositivos que adiciona, para que a Alexa e o Google Home os possam controlar através do seu Node-RED. Os registos do servidor com endereços IP são conservados até 30 dias para manter o serviço seguro. Não utilizamos análise nem publicidade, e não vendemos os seus dados.",
-    "cookiesSummary": "Os cookies mantêm a sua sessão iniciada e lembram o idioma que escolhe. A Cloudflare pode adicionar um cookie de segurança próprio."
+    "privacySummary": "A Política de Privacidade explica que dados guardamos sobre si, porque os guardamos, durante quanto tempo os conservamos e quais são os seus direitos. Não utilizamos análise nem publicidade, e não vendemos os seus dados."
   },
   "login": {
     "heading": "Iniciar sessão",
@@ -168,7 +168,8 @@
     "state": {
       "heatingTo": "definido para {{value}}",
       "notReported": "Estado não comunicado",
-      "scene": "As cenas não têm estado"
+      "scene": "As cenas não têm estado",
+      "humidity": "humidade de {{value}}%"
     },
     "rooms_one": "{{count}} divisão",
     "rooms_many": "{{count}} de divisões",
@@ -237,7 +238,8 @@
       "INTERIOR_BLIND": "Estore de interior",
       "TV": "Multimédia",
       "SPEAKER": "Altifalante",
-      "THERMOSTAT": "Termóstato/climatização"
+      "THERMOSTAT": "Termóstato/climatização",
+      "TEMPERATURE_SENSOR": "Sensor de temperatura/humidade"
     },
     "advancedTip": "Modo 'especialista': defina o seu próprio dispositivo personalizado. Os resultados podem variar!",
     "caps": {
@@ -246,6 +248,10 @@
       },
       "ContactSensor": {
         "label": "Sensor de contacto"
+      },
+      "HumiditySensor": {
+        "label": "Humidade",
+        "tip": "Comunica a humidade relativa da divisão, de 0 a 100%"
       },
       "InputController": {
         "tip": "Definir a entrada do dispositivo pelo nome, p. ex. HDMI1, Phono"
@@ -389,6 +395,11 @@
     },
     "operator": {
       "text": "As contas de administrador e de serviço não podem ter dispositivos nem ser associadas à Alexa ou ao Google."
+    },
+    "adminOnly": {
+      "heading": "Apenas para administradores",
+      "text": "Esta página é apenas para administradores. Tem sessão iniciada como {{username}}.",
+      "short": "Apenas os administradores podem fazer isto."
     }
   },
   "api": {

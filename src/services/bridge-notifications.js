@@ -19,8 +19,8 @@
 // flight runs after it, so a revision raised meanwhile is sent too.
 //
 // What publishes (publishAccountAsync):
-//   - notify.js, after a device change, with the same per-account debounce
-//     as Alexa and Google, and at once after a first verification, so a
+//   - notify.js, at once after every device change (Alexa and Google keep
+//     their per-account debounce), and after a first verification, so a
 //     message left for a name that is used again is replaced before any
 //     install can connect;
 //   - republishAll(): at start-up and every time the web app's MQTT client

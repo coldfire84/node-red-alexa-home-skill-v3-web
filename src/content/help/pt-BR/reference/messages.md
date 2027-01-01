@@ -2,7 +2,7 @@
 title: "Mensagens de cada interface"
 summary: O que msg.command e msg.payload trazem em cada comando.
 order: 1
-source: 5
+source: 6
 related: reference/state-messages, devices/types
 ---
 
@@ -37,12 +37,13 @@ As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio.
 | Alto-falante | `SetMute` | `"ON"`, `"OFF"` | Os dois |
 | Alto-falante (básico) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Os comandos de temperatura do termostato também têm `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google.
+As temperaturas do termostato chegam na escala do próprio dispositivo, dos dois, e os comandos também têm `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT`. Um pedido feito na outra escala é convertido antes. Um termostato em Fahrenheit usado com o Google precisa da versão 0.6.0 dos nós do Node-RED para a identificação correta da escala.
 
 - `ON` vem só do Google. Ele pede ao termostato que volte ao modo que tinha antes de ser desligado. O nó de estado não aceita `ON` como estado: volte o seu aquecimento ao último modo e informe esse modo, como `HEAT`. Veja [termostatos](/help/recipes/thermostats#on).
 - O Google envia Reprodução como `Play`, `Pause`, `Stop`, `Next` e `Previous`.
 - O Google muda de canal pelo número. A Alexa também informa o nome do canal.
 - Os nós repassam `Deactivate` quando a Alexa ou o Google o envia. Este serviço configura as cenas como cenas que não podem ser desligadas, então ele normalmente não chega.
+- O pedido do Google para voltar ao último canal (`returnChannel`) não é aceito: ele é respondido como falho.
 - Um comando que os nós não aceitam é respondido na hora como falho, e o nó mostra um aviso com o nome dele.
 
 Um exemplo, para "Alexa, set Bedroom Light to 80%":

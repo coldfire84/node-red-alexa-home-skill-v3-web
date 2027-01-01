@@ -22,10 +22,8 @@ function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) return next();
   return res.redirect('/login');
 }
-function adminOnly(req, res, next) {
-  if (req.user && adminRole.isAdmin(req.user)) return next();
-  return res.status(403).send('Forbidden');
-}
+// Others get 403 (services/admin-role.js refuseNonAdmin)
+const adminOnly = adminRole.adminOnly;
 
 const REASONS = {
   STATIC: 'from the file',

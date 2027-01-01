@@ -72,6 +72,7 @@
     "ColorController": "色制御",
     "ColorTemperatureController": "色温度制御",
     "ContactSensor": "開閉センサー",
+    "HumiditySensor": "湿度センサー",
     "InputController": "入力制御",
     "LockController": "ロック制御",
     "MotionSensor": "人感センサー",
@@ -87,7 +88,6 @@
   },
   "about": {
     "heading": "このサービスについて",
-    "origins": "Ben Hardill氏の<a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>から生まれたサービスです。",
     "helpHeading": "ヘルプ",
     "help": "まずは<a href=\"/help\">ヘルプ</a>をご覧ください。手順ごとのガイド、用意されたフロー、よくある問題への答えがあります。",
     "stuck": "質問、バグ、機能の要望は<a href=\"{{issues}}\">このプロジェクトの GitHub リポジトリ</a>でお知らせください。",
@@ -95,8 +95,7 @@
     "disclaimer": "本サービスおよびWebサイトの作成者と貢献者は、その利用から生じるいかなる問題（機器、財産、負傷または生命に関する損失または損害を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
     "privacyHeading": "プライバシー",
     "privacyLink": "<a href=\"/privacy\">プライバシーポリシー</a>の全文をお読みください。",
-    "privacySummary": "Alexa と Google Home が Node-RED を通じてデバイスを操作できるように、ユーザー名、メールアドレス、国、追加したデバイスを保有しています。サービスの安全を保つため、IP アドレスを含むサーバーログを最長30日間保管します。分析や広告は使用しておらず、データを販売することはありません。",
-    "cookiesSummary": "Cookie はサインインした状態を保ち、選択した言語を記憶します。Cloudflare が独自のセキュリティ Cookie を追加することがあります。",
+    "privacySummary": "プライバシーポリシーでは、お客様について保有する情報、保有する理由、保管期間、お客様の権利について説明しています。分析や広告は使用しておらず、データを販売することはありません。",
     "intro": "{{brand}} は、Amazon Alexa と Google Home をあなたの Node-RED フローにつなぎます。",
     "creditsHeading": "写真のクレジット",
     "creditsIntro": "ホームページの写真は Unsplash のもので、<a href=\"{{license}}\">Unsplash ライセンス</a>に基づいて使用しています。",
@@ -339,6 +338,7 @@
       "contactOpen": "開",
       "contactClosed": "閉",
       "brightness": "明るさ {{value}}%",
+      "humidity": "湿度 {{value}}%",
       "position": "位置 {{value}}",
       "percentage": "{{value}}%",
       "volume": "音量 {{value}}",
@@ -478,7 +478,7 @@
       "SMARTPLUG": "スマートプラグ/コンセント",
       "SWITCH": "スマートスイッチ",
       "SPEAKER": "スピーカー",
-      "TEMPERATURE_SENSOR": "温度センサー",
+      "TEMPERATURE_SENSOR": "温度・湿度センサー",
       "THERMOSTAT": "サーモスタット/空調",
       "OTHER": "高度な設定/その他"
     },
@@ -503,6 +503,10 @@
       "ContactSensor": {
         "label": "開閉センサー",
         "tip": "センサーのデータを取得できるようにする"
+      },
+      "HumiditySensor": {
+        "label": "湿度",
+        "tip": "部屋の相対湿度を 0〜100% で報告します"
       },
       "InputController": {
         "label": "入力",
@@ -737,6 +741,11 @@
     "operator": {
       "heading": "このアカウントでは利用できません",
       "text": "管理者アカウントとサービスアカウントは、デバイスを持つことも、Alexa や Google と連携することもできません。"
+    },
+    "adminOnly": {
+      "heading": "管理者専用",
+      "text": "このページは管理者専用です。{{username}} でサインインしています。",
+      "short": "この操作は管理者のみが行えます。"
     }
   },
   "api": {

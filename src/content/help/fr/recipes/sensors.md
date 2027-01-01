@@ -1,12 +1,12 @@
 ---
-title: "Capteurs : température, mouvement et contact"
+title: "Capteurs : température, humidité, mouvement et contact"
 summary: Envoyez les mesures des capteurs à Alexa, pour les demander ou pour lancer des routines Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Types d'appareils :** Capteur de température, Détecteur de mouvement, Capteur de contact, chacun avec l'interface du même nom. Activez **Signaler l'état** pour chacun. Google ne reçoit pas ces capteurs.
+**Types d'appareils :** Capteur de température/humidité, Détecteur de mouvement, Capteur de contact, chacun avec l'interface du même nom. Ajoutez l'interface **Humidité** à un capteur de température qui mesure aussi l'humidité. Activez **Signaler l'état** pour chacun. Google ne reçoit pas ces capteurs.
 
 Les capteurs ne reçoivent pas de commandes : votre flux envoie leurs mesures à un nœud d'état.
 
@@ -17,11 +17,13 @@ Les capteurs ne reçoivent pas de commandes : votre flux envoie leurs mesures à
 « Alexa, est-ce que Porte arrière est ouverte ? »
 ```
 
+Amazon n'indique aucune demande vocale pour l'humidité : Alexa reçoit la mesure, et l'application Alexa l'affiche avec l'appareil.
+
 Un détecteur de mouvement ou un capteur de contact peut aussi lancer une routine Alexa : dans l'application Alexa, créez une routine et choisissez le capteur sous **Smart Home** quand vous définissez ce qui la déclenche.
 
 ## Le flux {#flow}
 
-Trois rangées, une par capteur. Chacune écoute un topic Tasmota et envoie la mesure au nœud d'état de ce capteur. Choisissez un appareil différent dans chaque nœud d'état.
+Trois rangées, une par capteur. Chacune écoute un topic Tasmota et envoie la mesure au nœud d'état de ce capteur. Choisissez un appareil différent dans chaque nœud d'état. La première rangée envoie aussi l'humidité quand le capteur la mesure.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Trois rangées, une par capteur. Chacune écoute un topic Tasmota et envoie la m
 | Capteur | État à envoyer |
 |---|---|
 | Température | `{ "temperature": 21.5 }` dans l'unité de l'appareil |
+| Humidité | `{ "humidity": 48 }`, l'humidité relative de 0 à 100 (nécessite les nœuds Node-RED 0.6.0) |
 | Mouvement | `{ "motion": "DETECTED" }` ou `"NOT_DETECTED"` |
 | Contact | `{ "contact": "DETECTED" }` (ouvert) ou `"NOT_DETECTED"` (fermé) |
 

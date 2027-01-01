@@ -2,7 +2,7 @@
 title: "Licht: ein, aus und Helligkeit"
 summary: Schalten Sie ein Licht ein und aus, stellen Sie seine Helligkeit ein und zeigen Sie seinen Status in den Alexa und Google Apps.
 order: 1
-source: 3
+source: 4
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Jede Nachricht enthält außerdem `msg.name` (den Namen des Geräts) und `msg.ac
 
 ## Den Status des Lichts anzeigen {#state}
 
-Der Flow sendet jeden Befehl auch an den Status-Node, damit die Alexa und Google Apps das Licht als ein- oder ausgeschaltet und mit der eingestellten Helligkeit anzeigen. Bei „heller“ und „dimme“ addiert der Status-Node die Änderung zur zuletzt gemeldeten Helligkeit. Nach dem Start von Node-RED kennt er die Helligkeit noch nicht. Melden Sie deshalb, wenn möglich, die tatsächliche Helligkeit des Lichts aus Ihrem Flow (siehe [Status melden](/help/state/report-state)).
+Der Flow sendet jeden Befehl auch an den Status-Node, damit die Alexa und Google Apps das Licht als ein- oder ausgeschaltet und mit der eingestellten Helligkeit anzeigen. Bei „heller“ und „dimme“ addiert der Status-Node die Änderung zur zuletzt gemeldeten Helligkeit. Mit Version 0.6.0 der Node-RED-Nodes behält er diese Helligkeit bei einem Deploy, und nach dem Start von Node-RED verwendet er die letzte Helligkeit, die der Dienst hat, sobald er die Geräteliste hat. Melden Sie, wenn möglich, die tatsächliche Helligkeit des Lichts aus Ihrem Flow (siehe [Status melden](/help/state/report-state)).

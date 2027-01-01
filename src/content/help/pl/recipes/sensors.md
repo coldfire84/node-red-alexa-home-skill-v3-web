@@ -1,12 +1,12 @@
 ---
-title: "Czujniki: temperatura, ruch i otwarcie"
+title: "Czujniki: temperatura, wilgotność, ruch i otwarcie"
 summary: Wysyłaj odczyty czujników do Alexy, aby o nie pytać lub uruchamiać rutyny Alexy.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Typy urządzeń:** Czujnik temperatury, Czujnik ruchu, Czujnik otwarcia, każdy z interfejsem o tej samej nazwie. Dla każdego włącz **Raportuj stan**. Google nie dostaje tych czujników.
+**Typy urządzeń:** Czujnik temperatury / wilgotności, Czujnik ruchu, Czujnik otwarcia, każdy z interfejsem o tej samej nazwie. Do czujnika temperatury, który mierzy też wilgotność, dodaj interfejs **Wilgotność**. Dla każdego włącz **Raportuj stan**. Google nie dostaje tych czujników.
 
 Czujniki nie przyjmują poleceń: Twój przepływ wysyła ich odczyty do węzła stanu.
 
@@ -17,11 +17,13 @@ Czujniki nie przyjmują poleceń: Twój przepływ wysyła ich odczyty do węzła
 „Alexa, is Back Door open?”
 ```
 
+Amazon nie podaje żadnego polecenia głosowego dla wilgotności: Alexa dostaje odczyt, a aplikacja Alexa pokazuje go przy urządzeniu.
+
 Czujnik ruchu lub otwarcia może też uruchamiać rutynę Alexy: w aplikacji Alexa utwórz rutynę i przy wyborze tego, co ją uruchamia, wybierz czujnik w sekcji **Smart Home**.
 
 ## Przepływ {#flow}
 
-Trzy rzędy, po jednym na czujnik. Każdy nasłuchuje na temacie Tasmoty i wysyła odczyt do węzła stanu danego czujnika. W każdym węźle stanu wybierz inne urządzenie.
+Trzy rzędy, po jednym na czujnik. Każdy nasłuchuje na temacie Tasmoty i wysyła odczyt do węzła stanu danego czujnika. W każdym węźle stanu wybierz inne urządzenie. Pierwszy rząd wysyła też wilgotność, gdy czujnik ją mierzy.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Trzy rzędy, po jednym na czujnik. Każdy nasłuchuje na temacie Tasmoty i wysy�
 | Czujnik | Stan do wysłania |
 |---|---|
 | Temperatura | `{ "temperature": 21.5 }` w skali urządzenia |
+| Wilgotność | `{ "humidity": 48 }`, wilgotność względna od 0 do 100 (wymaga węzłów Node-RED 0.6.0) |
 | Ruch | `{ "motion": "DETECTED" }` lub `"NOT_DETECTED"` |
 | Otwarcie | `{ "contact": "DETECTED" }` (otwarte) lub `"NOT_DETECTED"` (zamknięte) |
 

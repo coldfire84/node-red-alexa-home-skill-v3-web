@@ -2,14 +2,16 @@
 title: "Termostatos: temperatura e modo"
 summary: Defina uma temperatura desejada e um modo, e mostre a temperatura do cômodo.
 order: 4
-source: 2
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato (adicione Sensor de temperatura para informar a temperatura do cômodo). Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**. Um termostato tem uma única temperatura desejada: termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos.
+**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato. Em um dispositivo novo, Sensor de temperatura é marcado junto para informar a temperatura do cômodo; desmarque-o se o seu termostato não tiver sensor. Adicione Umidade para informar também a umidade; o Google mostra as duas. Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**. Um termostato tem uma única temperatura desejada: termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos.
+
+O Google só mostra a umidade enquanto o termostato informa o modo, a temperatura desejada e a temperatura do cômodo.
 
 ```warning
-O Google sempre usa graus Celsius, seja qual for a escala definida no dispositivo. Use Celsius em um termostato controlado pelo Google.
+Um termostato em Fahrenheit usado com o Google precisa da versão 0.6.0 dos nós do Node-RED, que identificam os comandos do Google com a escala do dispositivo.
 ```
 
 ## O que você pode falar {#say}
@@ -42,7 +44,7 @@ A função guarda a temperatura desejada e o modo, informa os dois como estado e
 | "aumente a temperatura" (só Alexa) | `AdjustTargetTemperature` | `1` ou `-1` |
 | "coloque no modo aquecer" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` ou `ON` (só Google) |
 
-Os comandos de temperatura também trazem `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google. Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; mudanças relativas não são verificadas, então respeite os limites do seu aquecimento na função.
+As temperaturas chegam na escala do próprio dispositivo, da Alexa e do Google, com `msg.temperatureScale` definido como `CELSIUS` ou `FAHRENHEIT`. O serviço converte um pedido feito na outra escala, para o meio grau Celsius ou o grau Fahrenheit inteiro mais próximo. Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo. Uma mudança também é verificada depois que o serviço sabe a temperatura desejada, então informe-a pelo seu fluxo.
 
 ## O modo Ligado {#on}
 

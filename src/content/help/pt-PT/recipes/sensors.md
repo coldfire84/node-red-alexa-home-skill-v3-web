@@ -1,12 +1,12 @@
 ---
-title: "Sensores: temperatura, movimento e contacto"
+title: "Sensores: temperatura, humidade, movimento e contacto"
 summary: Envie as leituras dos sensores para a Alexa, para as perguntar ou para iniciar rotinas da Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Tipos de dispositivo:** Sensor de temperatura, Sensor de movimento, Sensor de contacto, cada um com a interface do mesmo nome. Ative **Informar estado** em cada um. O Google não recebe estes sensores.
+**Tipos de dispositivo:** Sensor de temperatura/humidade, Sensor de movimento, Sensor de contacto, cada um com a interface do mesmo nome. Adicione a interface **Humidade** a um sensor de temperatura que também leia a humidade. Ative **Informar estado** em cada um. O Google não recebe estes sensores.
 
 Os sensores não recebem comandos: o seu fluxo envia as leituras para um nó de estado.
 
@@ -17,11 +17,13 @@ Os sensores não recebem comandos: o seu fluxo envia as leituras para um nó de 
 "Alexa, a Porta das Traseiras está aberta?"
 ```
 
+A Amazon não indica nenhum pedido de voz para a humidade: a Alexa recebe a leitura, e a aplicação Alexa mostra-a com o dispositivo.
+
 Um sensor de movimento ou de contacto também pode iniciar uma rotina da Alexa: na aplicação Alexa, crie uma rotina e escolha o sensor em **Smart Home** quando definir o que a inicia.
 
 ## O fluxo {#flow}
 
-Três filas, uma por sensor. Cada uma escuta um tópico Tasmota e envia a leitura para o nó de estado desse sensor. Escolha um dispositivo diferente em cada nó de estado.
+Três filas, uma por sensor. Cada uma escuta um tópico Tasmota e envia a leitura para o nó de estado desse sensor. Escolha um dispositivo diferente em cada nó de estado. A primeira fila envia também a humidade quando o sensor a lê.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Três filas, uma por sensor. Cada uma escuta um tópico Tasmota e envia a leitur
 | Sensor | Estado a enviar |
 |---|---|
 | Temperatura | `{ "temperature": 21.5 }` na escala do dispositivo |
+| Humidade | `{ "humidity": 48 }`, a humidade relativa de 0 a 100 (precisa dos nós do Node-RED 0.6.0) |
 | Movimento | `{ "motion": "DETECTED" }` ou `"NOT_DETECTED"` |
 | Contacto | `{ "contact": "DETECTED" }` (aberto) ou `"NOT_DETECTED"` (fechado) |
 

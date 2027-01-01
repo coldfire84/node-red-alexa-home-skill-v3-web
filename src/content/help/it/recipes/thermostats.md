@@ -2,14 +2,16 @@
 title: "Termostati: temperatura e modalità"
 summary: Imposta una temperatura desiderata e una modalità, e mostra la temperatura della stanza.
 order: 4
-source: 2
+source: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato (aggiungi Sensore di temperatura per segnalare la temperatura della stanza). Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**. Un termostato ha una sola temperatura desiderata: i termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati.
+**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato. Su un nuovo dispositivo, Sensore di temperatura viene selezionato insieme per segnalare la temperatura della stanza; deselezionalo se il tuo termostato non ha un sensore. Aggiungi Umidità per segnalare anche l'umidità; Google le mostra entrambe. Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**. Un termostato ha una sola temperatura desiderata: i termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati.
+
+Google mostra l'umidità solo mentre il termostato segnala la sua modalità, la temperatura desiderata e la temperatura della stanza.
 
 ```warning
-Google usa sempre i gradi Celsius, qualunque scala sia impostata sul dispositivo. Usa Celsius per un termostato che controlli con Google.
+Un termostato in Fahrenheit usato con Google richiede la versione 0.6.0 dei nodi Node-RED, che indicano nei comandi di Google la scala del dispositivo.
 ```
 
 ## Cosa puoi dire {#say}
@@ -42,7 +44,7 @@ La function ricorda la temperatura desiderata e la modalità, le segnala come st
 | "alza la temperatura" (solo Alexa) | `AdjustTargetTemperature` | `1` o `-1` |
 | "imposta su riscaldamento" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` o `ON` (solo Google) |
 
-I comandi di temperatura contengono anche `msg.temperatureScale`: `CELSIUS` o `FAHRENHEIT` da Alexa, sempre `CELSIUS` da Google. Una temperatura fuori dall'intervallo impostato per il dispositivo viene rifiutata prima di arrivare al tuo flow; le variazioni relative non vengono controllate, quindi rispetta i limiti del tuo impianto nella function.
+Le temperature arrivano nella scala del dispositivo, sia da Alexa sia da Google, con `msg.temperatureScale` impostato su `CELSIUS` o `FAHRENHEIT`. Il servizio converte una richiesta nell'altra scala, al mezzo grado Celsius o al grado Fahrenheit intero più vicino. Una temperatura fuori dall'intervallo impostato per il dispositivo viene rifiutata prima di arrivare al tuo flow. Anche una variazione viene controllata quando il servizio conosce la temperatura desiderata, quindi segnalala dal tuo flow.
 
 ## La modalità Acceso {#on}
 

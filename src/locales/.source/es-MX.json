@@ -1,6 +1,4 @@
 {
-  "about.cookiesSummary": "d813bc53f926",
-  "about.privacySummary": "23b4a1262ce8",
   "account.activity.kept": "c027f7ae9cab",
   "account.deleteData": "d10fea5021e7",
   "api.accountNotFound": "e9b1e0403a1e",
@@ -34,6 +32,7 @@
   "client.saveFailed": "7991cbe6e797",
   "client.tokensDeleteFailed": "bb3211aafe9a",
   "credits.intro": "7ed3669fa166",
+  "deviceForm.caps.HumiditySensor.tip": "ef061b6a2184",
   "deviceForm.caps.Speaker.label": "a9e0c7058512",
   "deviceForm.caps.Speaker.tip": "75ad2507f0c9",
   "deviceForm.caps.StepSpeaker.label": "b263af021ec9",
@@ -46,6 +45,7 @@
   "devices.empty.text": "9aa487ceb4ee",
   "devices.filters.plugs": "4f351415243f",
   "devices.state.brightness": "448fc8509df1",
+  "devices.state.humidity": "e0a125574bf0",
   "devices.state.percentage": "f67899daf99f",
   "email.changed.heading": "b1f18cfe403d",
   "email.changed.ifYou": "03506cd62715",

@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const Ajv = require('ajv-draft-04');
 const addFormats = require('ajv-formats');
+const { supplement } = require('./alexa-schema-supplement');
 
 const VENDOR = path.join(__dirname, 'vendor', 'alexa-smarthome');
 const SCHEMA_FILE = path.join(VENDOR, 'alexa_smart_home_message_schema.json');
@@ -52,7 +53,8 @@ function load() {
   );
   const bytes = fs.readFileSync(SCHEMA_FILE);
   const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
-  const root = JSON.parse(bytes.toString('utf8'));
+  // Interfaces newer than the pinned schema (alexa-schema-supplement.js)
+  const root = supplement(JSON.parse(bytes.toString('utf8')));
   const ajv = new Ajv({
     allErrors: true,
     strict: false,

@@ -2,14 +2,16 @@
 title: "Thermostats: temperature and mode"
 summary: Set a target temperature and a mode, and show the room temperature.
 order: 4
-revision: 2
+revision: 4
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Device type:** Thermostat / HVAC. **Interface:** Thermostat (add Temperature sensor to report the room temperature). Choose the modes your heating has; Heat or Cool is required. Turn on **Report state**. A thermostat has one target temperature: thermostats with separate heating and cooling targets are not supported.
+**Device type:** Thermostat / HVAC. **Interface:** Thermostat. On a new device, Temperature sensor is ticked with it, to report the room temperature; untick it if your thermostat has no sensor. Add Humidity to report the humidity too; Google shows both. Choose the modes your heating has; Heat or Cool is required. Turn on **Report state**. A thermostat has one target temperature: thermostats with separate heating and cooling targets are not supported.
+
+Google shows humidity only while the thermostat reports its mode, its target temperature and the room temperature.
 
 ```warning
-Google always uses degrees Celsius, whatever scale the device is set to. Use Celsius for a thermostat you control with Google.
+A Fahrenheit thermostat used with Google needs version 0.6.0 of the Node-RED nodes, which label Google's commands with the device's scale.
 ```
 
 ## What you can say {#say}
@@ -42,7 +44,7 @@ The function keeps the target temperature and the mode, reports them as state, a
 | "raise the temperature" (Alexa only) | `AdjustTargetTemperature` | `1` or `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` or `ON` (Google only) |
 
-Temperature commands also carry `msg.temperatureScale`: `CELSIUS` or `FAHRENHEIT` from Alexa, always `CELSIUS` from Google. A temperature outside the range set for the device is refused before it reaches your flow; relative changes are not checked, so keep to your heating's limits in the function.
+Temperatures arrive in the device's own scale, from Alexa and from Google, with `msg.temperatureScale` set to `CELSIUS` or `FAHRENHEIT`. The service converts a request in the other scale, to the nearest half degree Celsius or whole degree Fahrenheit. A temperature outside the range set for the device is refused before it reaches your flow. A change is checked too once the service knows the target temperature, so report it from your flow.
 
 ## The On mode {#on}
 

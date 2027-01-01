@@ -2,7 +2,7 @@
 title: "Typy urządzeń i co obsługuje każdy asystent"
 summary: Wybierz właściwy typ i interfejsy i zobacz, co robią z nimi Alexa i Google.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Głośnik | Tak | Tak | Wzmacniacze i głośniki |
 | Czujnik otwarcia | Tak | Tak | Drzwi i okna |
 | Czujnik ruchu | Tak | Nie | Czujki ruchu |
-| Czujnik temperatury | Tak | Nie | Temperatura w pomieszczeniu lub na zewnątrz |
+| Czujnik temperatury / wilgotności | Tak | Nie | Temperatura i wilgotność w pomieszczeniu lub na zewnątrz |
 | Zaawansowane/ inne | Tak | Nie | Wszystko inne (tylko Alexa) |
 
 ## Interfejsy {#interfaces}
@@ -51,17 +51,19 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Czujnik otwarcia | „Is Kitchen Window open?” | Tak | Tak |
 | Czujnik ruchu | Uruchamia rutynę Alexy | Tak | Nie |
 | Czujnik temperatury | „What is the temperature in the Lounge?” | Tak | Nie |
+| Czujnik wilgotności | Wyświetlany przy urządzeniu; Alexa nie podaje dla niego żadnych poleceń głosowych | Tak | Tylko termostaty |
 
 Wersja 0.5.0 węzłów Node-RED przekazuje do Twojego przepływu każde polecenie z tej tabeli, niezależnie od tego, który asystent je wysyła. Co dociera, zobaczysz w [wiadomościach dla każdego interfejsu](/help/reference/messages). Nazwy wejść są w sekcji [Telewizory i amplitunery](/help/recipes/locks-scenes-media#inputs).
 
 ## Warto wiedzieć {#notes}
 
-- **Termostaty** mają jedną temperaturę docelową. Termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane. Wymagają trybu Grzanie lub Chłodzenie (Alexa wymaga jednego z nich). Google zawsze używa stopni Celsjusza, niezależnie od ustawionej skali, więc dla termostatu sterowanego przez Google używaj stopni Celsjusza.
+- **Termostaty** mają jedną temperaturę docelową. Termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane. Wymagają trybu Grzanie lub Chłodzenie (Alexa wymaga jednego z nich). Temperatury docierają do Twojego flow w skali urządzenia, zarówno z Alexy, jak i z Google. Termostat w stopniach Fahrenheita używany z Google wymaga wersji 0.6.0 węzłów Node-RED.
 - **Zakres** wynosi od 0 (zamknięte) do 100 (otwarte) dla rolet i od 0 do 10 dla innych urządzeń, z poziomami niski (1), średni (5) i wysoki (10).
 - **Pokaż jako zasłonę w Google Home** (typ Roleta wewnętrzna) wysyła roletę do Google jako zasłonę, która przyjmuje te same polecenia. Alexa nadal otrzymuje roletę.
 - **Temperatura barwowa** wymaga zakresu w pełnych kelwinach, od 1000 do 10000. Nazwane odcienie Alexy obejmują od 2200 (ciepła biel) do 7000 (zimna biel).
 - **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa podgłaśnia go lub ścisza krokami.
 - **Czujniki** nie przyjmują poleceń. Włącz Raportuj stan i wysyłaj ich stan ze swojego przepływu.
+- **Wilgotność** można dodać do czujnika temperatury lub termostatu. Wymaga węzłów Node-RED w wersji 0.6.0, które wysyłają `humidity` do usługi.
 - Funkcje Alexy różnią się w zależności od kraju i języka. Amazon wymienia je na [liście interfejsów](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nazwy w dokumentacji Alexy i Google {#names}
@@ -87,3 +89,4 @@ Amazon i Google mają własną nazwę dla każdego interfejsu. Używaj tych nazw
 | Czujnik otwarcia | `Alexa.ContactSensor` | `OpenClose` |
 | Czujnik ruchu | `Alexa.MotionSensor` | brak |
 | Czujnik temperatury | `Alexa.TemperatureSensor` | brak |
+| Czujnik wilgotności | `Alexa.HumiditySensor` | `TemperatureSetting` (wilgotność w pomieszczeniu, termostaty) |

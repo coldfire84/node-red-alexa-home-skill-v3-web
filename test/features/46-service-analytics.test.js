@@ -222,7 +222,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await adminStats.store.saveAsync({ at: value.computedAt, value });
     const expireAt = new Date(Date.now() + DAY_MS);
     await bridges.insertMany([
-      { username: 'fleet-a', bridgeId: 'b1', status: 'online', version: '0.5.0', expireAt },
+      { username: 'fleet-a', bridgeId: 'b1', status: 'online', version: '0.6.0', expireAt },
       { username: 'fleet-b', bridgeId: 'b1', status: 'offline', since: new Date(Date.now() - 2 * DAY_MS), expireAt },
     ]);
     try {

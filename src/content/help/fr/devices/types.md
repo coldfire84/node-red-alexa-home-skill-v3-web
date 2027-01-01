@@ -2,7 +2,7 @@
 title: Types d'appareils et ce que chaque assistant prend en charge
 summary: Choisissez le bon type et les bonnes interfaces, et voyez ce qu'Alexa et Google en font.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa reçoit toutes les interfaces. Google reçoit les interfaces qui ont une f
 | Enceinte | Oui | Oui | Amplificateurs et enceintes |
 | Capteur de contact | Oui | Oui | Portes et fenêtres |
 | Détecteur de mouvement | Oui | Non | Détecteurs de mouvement |
-| Capteur de température | Oui | Non | Température intérieure ou extérieure |
+| Capteur de température/humidité | Oui | Non | Température et humidité intérieures ou extérieures |
 | Avancé / Autre | Oui | Non | Tout le reste (Alexa uniquement) |
 
 ## Interfaces {#interfaces}
@@ -51,17 +51,19 @@ Alexa reçoit toutes les interfaces. Google reçoit les interfaces qui ont une f
 | Capteur de contact | « Est-ce que Fenêtre cuisine est ouverte ? » | Oui | Oui |
 | Détecteur de mouvement | Lance une routine Alexa | Oui | Non |
 | Capteur de température | « Quelle est la température du salon ? » | Oui | Non |
+| Capteur d'humidité | Affiché avec l'appareil ; Alexa n'indique aucune demande vocale pour lui | Oui | Thermostats uniquement |
 
 La version 0.5.0 des nœuds Node-RED transmet à votre flux chaque commande de ce tableau, quel que soit l'assistant qui l'envoie. Consultez les [messages pour chaque interface](/help/reference/messages) pour savoir ce qui arrive. Les noms des entrées se trouvent dans [Téléviseurs et amplificateurs](/help/recipes/locks-scenes-media#inputs).
 
 ## Bon à savoir {#notes}
 
-- Les **thermostats** ont une seule température de consigne. Les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge. Ils ont besoin du mode Chauffage ou Climatisation (Alexa en exige un). Google utilise toujours les degrés Celsius, quelle que soit l'unité choisie : utilisez donc Celsius pour un thermostat piloté avec Google.
+- Les **thermostats** ont une seule température de consigne. Les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge. Ils ont besoin du mode Chauffage ou Climatisation (Alexa en exige un). Les températures arrivent dans votre flux dans l'unité de l'appareil, depuis Alexa comme depuis Google. Un thermostat en Fahrenheit utilisé avec Google a besoin de la version 0.6.0 des nœuds Node-RED.
 - La **plage** va de 0 (fermé) à 100 (ouvert) pour les stores, et de 0 à 10 pour les autres appareils, avec faible (1), moyen (5) et élevé (10).
 - La **température de couleur** a besoin d'une plage en kelvins entiers, de 1000 à 10000. Les nuances nommées d'Alexa vont de 2200 (blanc chaud) à 7000 (blanc froid).
 - **Enceinte (basique)** ne peut pas être réglée sur un volume précis. Alexa monte ou baisse le volume par paliers.
 - Les **capteurs** ne reçoivent pas de commandes. Activez Signaler l'état et envoyez leur état depuis votre flux.
 - **Afficher comme rideau dans Google Home** (pour Store intérieur) envoie le store à Google comme rideau, qui accepte les mêmes commandes. Alexa reçoit toujours un store.
+- **Humidité** peut être ajoutée à un capteur de température ou à un thermostat. Il faut la version 0.6.0 des nœuds Node-RED, qui envoient `humidity` au service.
 - Les fonctions d'Alexa varient selon le pays et la langue. Amazon les présente dans sa [liste des interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Noms dans la documentation d'Alexa et de Google {#names}
@@ -87,3 +89,4 @@ Amazon et Google ont chacun leur propre nom pour chaque interface. Utilisez ces 
 | Capteur de contact | `Alexa.ContactSensor` | `OpenClose` |
 | Détecteur de mouvement | `Alexa.MotionSensor` | aucun |
 | Capteur de température | `Alexa.TemperatureSensor` | aucun |
+| Capteur d'humidité | `Alexa.HumiditySensor` | `TemperatureSetting` (humidité de la pièce, thermostats) |

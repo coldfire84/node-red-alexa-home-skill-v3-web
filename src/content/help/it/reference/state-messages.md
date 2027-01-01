@@ -2,7 +2,7 @@
 title: Messaggi di stato
 summary: I nomi e i valori di stato che il nodo di stato accetta, e quali interfacce mostrano uno stato.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Invia lo stato a un nodo **alexa-smart-home-v3-state** come `msg.payload.state`,
 | `percentage`, `percentageDelta` | un numero intero da 0 a 100, una variazione da -100 a 100 |
 | `rangeValue`, `rangeValueDelta` | un numero |
 | `temperature` | un numero, nella scala del dispositivo |
+| `humidity` | un numero da 0 a 100, l'umidità relativa (dispositivi con l'interfaccia Umidità) |
 | `thermostatSetPoint`, `targetSetpointDelta` | da -100 a 100, un numero |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` o `OFF`, una delle modalità del dispositivo |
 | `lock` | `"LOCKED"` o `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Il nodo di stato controlla ogni valore prima di inviarlo. Un valore fuori da que
 
 I nomi che finiscono con Delta modificano il valore memorizzato, quindi il servizio ha bisogno prima di un valore.
 
+`percentage` è l'interfaccia Percentuale, ad esempio la velocità di un ventilatore. Non è l'umidità: per quella invia `humidity`. Per `humidity` serve la versione 0.6.0 dei nodi Node-RED.
+
 ## Quali interfacce mostrano uno stato {#support}
 
 | Interfaccia | App Alexa | Google Home |
 |---|---|---|
 | Accensione, Luminosità, Colore, Temperatura colore, Serratura, Intervallo, Termostato, Sensore di contatto | Sì | Sì |
 | Percentuale, Sensore di movimento, Sensore di temperatura | Sì | No |
+| Sensore di umidità | Sì | Solo termostati |
 | Ingresso, Altoparlante | No | Sì |
 | Canale, Riproduzione, Scena, Altoparlante (base) | No | No |
 
-Lo stato dell'intervallo arriva a Google solo per tende, ventilatori e termostati. Per un termostato Google mostra anche la temperatura della stanza se invii `temperature`.
+Lo stato dell'intervallo arriva a Google solo per tende, ventilatori e termostati. Per un termostato Google mostra anche la temperatura della stanza se invii `temperature`, e l'umidità se invii anche `humidity`.

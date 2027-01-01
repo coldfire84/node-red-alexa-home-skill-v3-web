@@ -47,6 +47,7 @@ const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
   require('../services/func-alexa').buildCommandResponseAsync;
+const toDeviceScale = require('../services/func-alexa').toDeviceScale;
 const inputKey = require('../services/device-rules').inputKey;
 const { userRef } = require('../services/platform-http');
 const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
@@ -98,8 +99,13 @@ router.get(
         endpoints: devs.length,
       });
       // One account's list: never kept in a shared cache, and checked
-      // again before a private one reuses it (a 304 carries the revision)
-      res.set('Cache-Control', 'private, no-cache');
+      // again before a private one reuses it (a 304 carries the revision).
+      // The add-in's list carries stored state (bridge-details.js), so it
+      // is not stored at all
+      res.set(
+        'Cache-Control',
+        basic ? 'private, no-store' : 'private, no-cache'
+      );
       res.vary('Authorization');
       if (revision !== undefined)
         res.set('X-Devices-Revision', String(revision));
@@ -271,10 +277,15 @@ router.post(
         );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
+        // Lambda answers 418 with INVALID_DIRECTIVE
+        else if (validation.response == 418) return res.status(418).send();
         else {
           return res.status(500).send();
         }
       }
+      // A thermostat temperature in the device's own scale, for the answer
+      // and for Node-RED (services/temperature-scale.js)
+      toDeviceScale(device, req.body.directive);
       // Build capability/ device-specific JSON response
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status

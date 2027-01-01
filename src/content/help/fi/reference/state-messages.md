@@ -2,7 +2,7 @@
 title: Tilaviestit
 summary: Tilasolmun hyväksymät tilojen nimet ja arvot sekä rajapinnat, jotka näyttävät tilan.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Lähetä tila **alexa-smart-home-v3-state**-solmulle muodossa `msg.payload.state
 | `percentage`, `percentageDelta` | kokonaisluku 0–100, muutos -100…100 |
 | `rangeValue`, `rangeValueDelta` | luku |
 | `temperature` | luku laitteen asteikolla |
+| `humidity` | luku 0–100, suhteellinen kosteus (laitteet, joilla on Kosteus-rajapinta) |
 | `thermostatSetPoint`, `targetSetpointDelta` | -100…100, luku |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` tai `OFF`, jokin laitteen tiloista |
 | `lock` | `"LOCKED"` tai `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Tilasolmu tarkistaa jokaisen arvon ennen kuin lähettää sen. Näiden sääntö
 
 Delta-päätteiset nimet muuttavat tallennettua arvoa, joten palvelu tarvitsee ensin arvon.
 
+`percentage` on Prosentti-rajapinta, esimerkiksi tuulettimen nopeus. Se ei ole kosteus: lähetä sitä varten `humidity`. `humidity` vaatii Node-RED-solmujen version 0.6.0.
+
 ## Rajapinnat, jotka näyttävät tilan {#support}
 
 | Rajapinta | Alexa-sovellus | Google Home |
 |---|---|---|
 | Virta, Kirkkaus, Väri, Värilämpötila, Lukko, Asteikko, Termostaatti, Ovi-/ikkuna-anturi | Kyllä | Kyllä |
 | Prosentti, Liiketunnistin, Lämpötila-anturi | Kyllä | Ei |
+| Kosteusanturi | Kyllä | Vain termostaatit |
 | Tulolähde, Kaiutin | Ei | Kyllä |
 | Kanava, Toisto, Tilanne, Kaiutin (perus) | Ei | Ei |
 
-Asteikon tila välittyy Googlelle vain kaihtimille, tuulettimille ja termostaateille. Termostaatille Google näyttää myös huoneen lämpötilan, jos lähetät arvon `temperature`.
+Asteikon tila välittyy Googlelle vain kaihtimille, tuulettimille ja termostaateille. Termostaatille Google näyttää myös huoneen lämpötilan, jos lähetät arvon `temperature`, ja myös kosteuden, jos lähetät lisäksi arvon `humidity`.

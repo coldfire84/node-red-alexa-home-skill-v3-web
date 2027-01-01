@@ -2,7 +2,7 @@
 title: "状態メッセージ"
 summary: 状態ノードが受け付ける状態の名前と値、状態を表示するインターフェース。
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ related: state/report-state, troubleshoot/wrong-state
 | `percentage`、`percentageDelta` | 0〜100 の整数、-100〜100 の変化量 |
 | `rangeValue`、`rangeValueDelta` | 数値 |
 | `temperature` | 数値（デバイスの単位で） |
+| `humidity` | 0〜100 の数値、相対湿度（湿度インターフェースを持つデバイス） |
 | `thermostatSetPoint`、`targetSetpointDelta` | -100〜100 の数値 |
 | `thermostatMode` | `AUTO`、`COOL`、`ECO`、`EM_HEAT`、`HEAT`、`OFF` のうち、デバイスのモードのいずれか |
 | `lock` | `"LOCKED"` または `"UNLOCKED"` |
@@ -34,13 +35,16 @@ related: state/report-state, troubleshoot/wrong-state
 
 Delta で終わる名前は保存されている値を変えるので、先に値が必要です。
 
+`percentage` は、扇風機の風量などのパーセントインターフェースです。湿度ではありません。湿度には `humidity` を送ってください。`humidity` には、バージョン 0.6.0 の Node-RED のノードが必要です。
+
 ## 状態を表示するインターフェース {#support}
 
 | インターフェース | Alexa アプリ | Google Home |
 |---|---|---|
 | 電源、明るさ、色、色温度、ロック、範囲、サーモスタット、開閉センサー | はい | はい |
 | パーセント、人感センサー、温度センサー | はい | いいえ |
+| 湿度センサー | はい | サーモスタットのみ |
 | 入力、スピーカー | いいえ | はい |
 | チャンネル、再生、シーン、スピーカー（ベーシック） | いいえ | いいえ |
 
-範囲の状態が Google に届くのは、ブラインド、扇風機、サーモスタットだけです。サーモスタットでは、`temperature` を送ると Google に室温も表示されます。
+範囲の状態が Google に届くのは、ブラインド、扇風機、サーモスタットだけです。サーモスタットでは、`temperature` を送ると Google に室温も表示され、`humidity` も送ると湿度も表示されます。

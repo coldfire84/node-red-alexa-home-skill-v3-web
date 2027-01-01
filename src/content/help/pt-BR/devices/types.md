@@ -2,7 +2,7 @@
 title: "Tipos de dispositivo e o que cada assistente aceita"
 summary: Escolha o tipo e as interfaces certos e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm um re
 | Alto-falante | Sim | Sim | Amplificadores e caixas de som |
 | Sensor de contato | Sim | Sim | Portas e janelas |
 | Sensor de movimento | Sim | Não | Detectores de movimento |
-| Sensor de temperatura | Sim | Não | Temperatura do cômodo ou externa |
+| Sensor de temperatura/umidade | Sim | Não | Temperatura e umidade do cômodo ou externas |
 | Avançado/outro | Sim | Não | Qualquer outra coisa (só Alexa) |
 
 ## Interfaces {#interfaces}
@@ -51,17 +51,19 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm um re
 | Sensor de contato | "Janela da Cozinha está aberta?" | Sim | Sim |
 | Sensor de movimento | Inicia uma rotina da Alexa | Sim | Não |
 | Sensor de temperatura | "Qual é a temperatura na Sala?" | Sim | Não |
+| Sensor de umidade | Aparece junto com o dispositivo; a Alexa não lista nenhum pedido de voz para ele | Sim | Só termostatos |
 
 A versão 0.5.0 dos nós do Node-RED passa para o seu fluxo todos os comandos desta tabela, venham do assistente que vierem. Veja as [mensagens de cada interface](/help/reference/messages) para saber o que chega. Os nomes das entradas estão em [TVs e receivers](/help/recipes/locks-scenes-media#inputs).
 
 ## Bom saber {#notes}
 
-- **Termostatos** têm uma única temperatura desejada. Termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos. Eles precisam do modo Aquecer ou Resfriar (a Alexa exige um deles). O Google sempre usa graus Celsius, seja qual for a escala definida, então use Celsius em um termostato controlado pelo Google.
+- **Termostatos** têm uma única temperatura desejada. Termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos. Eles precisam do modo Aquecer ou Resfriar (a Alexa exige um deles). As temperaturas chegam ao seu fluxo na escala do próprio dispositivo, tanto da Alexa quanto do Google. Um termostato em Fahrenheit usado com o Google precisa da versão 0.6.0 dos nós do Node-RED.
 - **Intervalo** vai de 0 (fechada) a 100 (aberta) para persianas, e de 0 a 10 para outros dispositivos, com baixo (1), médio (5) e alto (10).
 - **Mostrar como cortina no Google Home** (em Persiana interna) envia a persiana ao Google como cortina, que aceita os mesmos comandos. A Alexa continua recebendo uma persiana.
 - **Temperatura de cor** precisa de um intervalo em kelvin inteiros, de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
 - **Alto-falante (básico)** não pode ser definido para um volume. A Alexa aumenta ou diminui o volume em passos.
 - **Sensores** não recebem comandos. Ative Informar estado e envie o estado deles pelo seu fluxo.
+- **Umidade** pode ser adicionada a um sensor de temperatura ou a um termostato. Precisa da versão 0.6.0 dos nós do Node-RED, que enviam `humidity` ao serviço.
 - Os recursos da Alexa variam por país e idioma. A Amazon mostra quais são na [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nomes na documentação da Alexa e do Google {#names}
@@ -87,3 +89,4 @@ A Amazon e o Google têm cada um o seu próprio nome para cada interface. Use es
 | Sensor de contato | `Alexa.ContactSensor` | `OpenClose` |
 | Sensor de movimento | `Alexa.MotionSensor` | nenhum |
 | Sensor de temperatura | `Alexa.TemperatureSensor` | nenhum |
+| Sensor de umidade | `Alexa.HumiditySensor` | `TemperatureSetting` (umidade do cômodo, termostatos) |

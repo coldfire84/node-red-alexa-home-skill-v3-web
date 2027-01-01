@@ -72,6 +72,7 @@
     "ColorController": "Control de color",
     "ColorTemperatureController": "Control de temperatura de color",
     "ContactSensor": "Sensor de contacto",
+    "HumiditySensor": "Sensor de humedad",
     "InputController": "Control de entrada",
     "LockController": "Control de cerradura",
     "MotionSensor": "Sensor de movimiento",
@@ -87,7 +88,6 @@
   },
   "about": {
     "heading": "Acerca de este servicio",
-    "origins": "Nació a partir de la <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a> de Ben Hardill.",
     "helpHeading": "Obtener ayuda",
     "help": "Empieza por la <a href=\"/help\">ayuda</a>: guías paso a paso, flujos listos para usar y respuestas a problemas habituales.",
     "stuck": "Envía preguntas, errores y propuestas en el <a href=\"{{issues}}\">repositorio de GitHub del proyecto</a>.",
@@ -95,8 +95,7 @@
     "disclaimer": "Los creadores y colaboradores de este servicio y sitio web no son responsables de ningún problema derivado de su uso, incluidas pérdidas o daños relacionados con equipos, bienes, lesiones o la vida. Utilizas este servicio bajo tu propia responsabilidad.",
     "privacyHeading": "Privacidad",
     "privacyLink": "Lee la <a href=\"/privacy\">Política de privacidad</a> completa.",
-    "privacySummary": "Guardamos tu nombre de usuario, tu dirección de correo electrónico, tu país y los dispositivos que añades, para que Alexa y Google Home puedan controlarlos a través de tu Node-RED. Los registros del servidor con direcciones IP se conservan hasta 30 días para mantener seguro el servicio. No usamos analítica ni publicidad, y no vendemos tus datos.",
-    "cookiesSummary": "Las cookies mantienen tu sesión iniciada y recuerdan el idioma que eliges. Cloudflare puede añadir su propia cookie de seguridad.",
+    "privacySummary": "La Política de privacidad explica qué datos tenemos sobre ti, por qué los tenemos, cuánto tiempo los conservamos y cuáles son tus derechos. No usamos analítica ni publicidad, y no vendemos tus datos.",
     "intro": "{{brand}} conecta Amazon Alexa y Google Home con tus flujos de Node-RED.",
     "creditsHeading": "Créditos de las fotos",
     "creditsIntro": "Las fotos de la página de inicio proceden de Unsplash y se usan conforme a la <a href=\"{{license}}\">licencia de Unsplash</a>.",
@@ -341,6 +340,7 @@
       "contactOpen": "Abierto",
       "contactClosed": "Cerrado",
       "brightness": "brillo al {{value}} %",
+      "humidity": "humedad del {{value}} %",
       "position": "posición {{value}}",
       "percentage": "{{value}} %",
       "volume": "volumen {{value}}",
@@ -492,7 +492,7 @@
       "SMARTPLUG": "Enchufe inteligente",
       "SWITCH": "Interruptor inteligente",
       "SPEAKER": "Altavoz",
-      "TEMPERATURE_SENSOR": "Sensor de temperatura",
+      "TEMPERATURE_SENSOR": "Sensor de temperatura/humedad",
       "THERMOSTAT": "Termostato/climatización",
       "OTHER": "Avanzado/otro"
     },
@@ -517,6 +517,10 @@
       "ContactSensor": {
         "label": "Sensor de contacto",
         "tip": "Permite consultar los datos del sensor"
+      },
+      "HumiditySensor": {
+        "label": "Humedad",
+        "tip": "Informa de la humedad relativa de la habitación, de 0 a 100 %"
       },
       "InputController": {
         "label": "Entrada",
@@ -755,6 +759,11 @@
     "operator": {
       "heading": "No disponible para esta cuenta",
       "text": "Las cuentas de administrador y de servicio no pueden tener dispositivos ni vincularse con Alexa o Google."
+    },
+    "adminOnly": {
+      "heading": "Solo para administradores",
+      "text": "Esta página es solo para administradores. Has iniciado sesión como {{username}}.",
+      "short": "Solo los administradores pueden hacer esto."
     }
   },
   "api": {

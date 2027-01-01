@@ -5,6 +5,14 @@ const axios = require('axios');
 var logger = require('../loaders/logger');
 const { INPUTS, inputKey } = require('./device-rules');
 const { removeGoogleIfSameLinkAsync } = require('./func-services');
+const {
+  CELSIUS,
+  setpointForDevice,
+  temperatureScaleOf,
+  toCelsius,
+  withinRange,
+} = require('./temperature-scale');
+const humidity = require('./humidity');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -153,12 +161,10 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
+      // Only complete: Home Graph "overwrites all data for that trait"
+      // with each report, so an incomplete trait is left out
       if (trait == 'action.devices.traits.TemperatureSetting') {
-        dev.thermostatMode = device.state.thermostatMode.toLowerCase();
-        dev.thermostatTemperatureSetpoint = device.state.thermostatSetPoint;
-        if (device.state.hasOwnProperty('temperature')) {
-          dev.thermostatTemperatureAmbient = device.state.temperature;
-        }
+        Object.assign(dev, temperatureSettingStates(device, synced));
       }
       // Volume: currentVolume and isMuted together (isMuted is required as
       // volumeCanMuteAndUnmute is true), and only with a stored volume:
@@ -186,59 +192,83 @@ const queryDeviceStateAsync = async (device) => {
   }
 };
 
+// TemperatureSetting states, in Celsius (services/temperature-scale.js), or
+// undefined while they are incomplete: a stored mode that is one of the
+// SYNC modes and a stored setpoint are needed. The room temperature is
+// added when it is stored. Google lists it in the trait's states too, but
+// thermostats without one have always reported without it, so that stays
+// (a recorded exception); humidity is added only to a trait that also has
+// the room temperature, so it never widens that exception
+function temperatureSettingStates(device, synced) {
+  var state = device.state || {};
+  var modes = getSafe(() => synced.attributes.availableThermostatModes) || [];
+  var mode = THERMOSTAT_MODES[String(state.thermostatMode).toUpperCase()];
+  if (!modes.includes(mode) || !Number.isFinite(state.thermostatSetPoint))
+    return undefined;
+  var states = {
+    thermostatMode: mode,
+    thermostatTemperatureSetpoint: toCelsius(state.thermostatSetPoint, device),
+  };
+  if (Number.isFinite(state.temperature)) {
+    states.thermostatTemperatureAmbient = toCelsius(state.temperature, device);
+    if (humidity.hasHumidity(device) && humidity.isHumidity(state.humidity))
+      states.thermostatHumidityAmbient = state.humidity;
+  }
+  return states;
+}
+
+// QUERY: true for a device whose TemperatureSetting states are incomplete
+// (no valid mode or setpoint stored). Google's answer for it is
+// deviceNotReady ("<device(s)> <is/are>n't ready",
+// developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
+const notReadyAsync = async (device) => {
+  var synced = await buildSyncDeviceAsync(device);
+  return Boolean(
+    synced &&
+    synced.traits.includes('action.devices.traits.TemperatureSetting') &&
+    temperatureSettingStates(device, synced) === undefined
+  );
+};
+
 const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
   try {
     // Get command parameters
     var params = command.execution[0].params;
-    // Handle Thermostat valueOutOfRange
+    // A setpoint must be a finite number, converted from Google's Celsius
+    // to the device's scale and within attributes.temperatureRange, both at
+    // full precision and as Node-RED would be sent it
+    // (services/temperature-scale.js); otherwise valueOutOfRange
     if (
       command.execution[0].command ==
       'action.devices.commands.ThermostatTemperatureSetpoint'
     ) {
-      var hasTemperatureMax = getSafe(
-        () => dbDevice.attributes.temperatureRange.temperatureMax
-      );
-      var hasTemperatureMin = getSafe(
-        () => dbDevice.attributes.temperatureRange.temperatureMin
-      );
-      if (hasTemperatureMin != undefined && hasTemperatureMax != undefined) {
-        var temperatureMin =
-          dbDevice.attributes.temperatureRange.temperatureMin;
-        var temperatureMax =
-          dbDevice.attributes.temperatureRange.temperatureMax;
+      var setpoint =
+        params !== null &&
+        typeof params === 'object' &&
+        Object.hasOwn(params, 'thermostatTemperatureSetpoint') &&
+        Number.isFinite(params.thermostatTemperatureSetpoint)
+          ? setpointForDevice(
+              params.thermostatTemperatureSetpoint,
+              CELSIUS,
+              dbDevice
+            )
+          : undefined;
+      if (
+        setpoint === undefined ||
+        !withinRange([setpoint.exact, setpoint.value], dbDevice)
+      ) {
         logger.log(
-          'debug',
-          '[GHome Validation] Checking requested setpoint: ' +
-            params.thermostatTemperatureSetpoint +
-            ' , against temperatureRange, temperatureMin:' +
-            temperatureMin +
-            ', temperatureMax:' +
-            temperatureMax
+          'warn',
+          '[GHome Validation] Temperature valueOutOfRange error for endpointId:' +
+            commandDevice.id
         );
-        if (
-          params.thermostatTemperatureSetpoint > temperatureMax ||
-          params.thermostatTemperatureSetpoint < temperatureMin
-        ) {
-          // Build valueOutOfRange error response
-          logger.log(
-            'warn',
-            '[GHome Validation] Temperature valueOutOfRange error for endpointId:' +
-              commandDevice.id
-          );
-          // Global error response
-          var errResponse = {
+        return {
+          status: false,
+          response: {
             requestId: req.body.requestId,
-            payload: {
-              errorCode: 'valueOutOfRange',
-            },
-          };
-          logger.log(
-            'debug',
-            '[GHome Validation] valueOutOfRange error response:' +
-              JSON.stringify(errResponse)
-          );
-          return { status: false, response: errResponse };
-        }
+            payload: { errorCode: 'valueOutOfRange' },
+          },
+        };
       }
     }
     // Handle Color Temperature valueOutOfRange
@@ -558,13 +588,41 @@ const buildSyncDeviceAsync = async (device) => {
   return dev;
 };
 
+// EXECUTE: an execution as Node-RED is sent it. A setpoint is in Celsius
+// from Google and goes to Node-RED in the device's own scale, rounded to
+// the device's step, with params.temperatureScale naming that scale; other
+// executions are sent as Google sent them
+const executionForDevice = (execution, device) => {
+  var params = (execution && execution.params) || {};
+  if (
+    !execution ||
+    execution.command !=
+      'action.devices.commands.ThermostatTemperatureSetpoint' ||
+    typeof params.thermostatTemperatureSetpoint != 'number'
+  )
+    return execution;
+  var setpoint = setpointForDevice(
+    params.thermostatTemperatureSetpoint,
+    CELSIUS,
+    device
+  );
+  return Object.assign({}, execution, {
+    params: Object.assign({}, params, {
+      thermostatTemperatureSetpoint: setpoint.value,
+      temperatureScale: temperatureScaleOf(device),
+    }),
+  });
+};
+
 // EXECUTE: the states a command's parameters set, for the response's
 // "states" ("the states after execution, if available"), limited to state
 // fields of the device's traits. Parameters with no state are left out, so
 // a relative command (BrightnessRelative, OpenCloseRelative and the like)
 // gives no state for what it changes: Node-RED carries it out and the
-// result is not known here; it follows in Report State
-const statesAfterCommand = (execution, syncDevice) => {
+// result is not known here; it follows in Report State. execution is as
+// Node-RED was sent it (executionForDevice), so a setpoint is in the
+// device's scale and is answered in Celsius, as QUERY will then give it
+const statesAfterCommand = (execution, syncDevice, device) => {
   var params = (execution && execution.params) || {};
   var states = {};
   if (typeof params.on == 'boolean') states.on = params.on;
@@ -576,7 +634,10 @@ const statesAfterCommand = (execution, syncDevice) => {
   if (typeof params.fanSpeed == 'string')
     states.currentFanSpeedSetting = params.fanSpeed;
   if (typeof params.thermostatTemperatureSetpoint == 'number')
-    states.thermostatTemperatureSetpoint = params.thermostatTemperatureSetpoint;
+    states.thermostatTemperatureSetpoint = toCelsius(
+      params.thermostatTemperatureSetpoint,
+      device
+    );
   // "on" asks to "restore the previous mode of the device", which the
   // service does not know: no mode is given
   if (typeof params.thermostatMode == 'string' && params.thermostatMode != 'on')
@@ -736,9 +797,11 @@ function getSafe(fn) {
 
 module.exports = {
   buildSyncDeviceAsync,
+  executionForDevice,
   statesAfterCommand,
   statesMadeUnknown,
   queryDeviceStateAsync,
+  notReadyAsync,
   sendStateAsync,
   gHomeReplaceCapability,
   gHomeReplaceType,

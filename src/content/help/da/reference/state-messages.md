@@ -2,7 +2,7 @@
 title: Statusbeskeder
 summary: De statusnavne og værdier, som status-noden accepterer, og hvilke grænseflader der viser status.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Send status til en **alexa-smart-home-v3-state**-node som `msg.payload.state` me
 | `percentage`, `percentageDelta` | et helt tal fra 0 til 100, en ændring fra -100 til 100 |
 | `rangeValue`, `rangeValueDelta` | et tal |
 | `temperature` | et tal i enhedens skala |
+| `humidity` | et tal fra 0 til 100, den relative luftfugtighed (enheder med grænsefladen Luftfugtighed) |
 | `thermostatSetPoint`, `targetSetpointDelta` | -100 til 100, et tal |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` eller `OFF`, en af enhedens tilstande |
 | `lock` | `"LOCKED"` eller `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Status-noden tjekker hver værdi, før den sender den. En værdi uden for disse 
 
 Navnene, der ender på Delta, ændrer den gemte værdi, så tjenesten skal have en værdi først.
 
+`percentage` er grænsefladen Procent, for eksempel en ventilators hastighed. Det er ikke luftfugtighed: send `humidity` til det. Version 0.6.0 af Node-RED-noderne kræves til `humidity`.
+
 ## Hvilke grænseflader der viser status {#support}
 
 | Grænseflade | Alexa-appen | Google Home |
 |---|---|---|
 | Tænd/sluk, Lysstyrke, Farve, Farvetemperatur, Lås, Interval, Termostat, Kontaktsensor | Ja | Ja |
 | Procent, Bevægelsessensor, Temperatursensor | Ja | Nej |
+| Fugtighedssensor | Ja | Kun termostater |
 | Indgang, Højttaler | Nej | Ja |
 | Kanal, Afspilning, Scene, Højttaler (simpel) | Nej | Nej |
 
-Status for Interval når kun frem til Google for persienner, ventilatorer og termostater. For en termostat viser Google også rumtemperaturen, hvis du sender `temperature`.
+Status for Interval når kun frem til Google for persienner, ventilatorer og termostater. For en termostat viser Google også rumtemperaturen, hvis du sender `temperature`, og luftfugtigheden, hvis du også sender `humidity`.
