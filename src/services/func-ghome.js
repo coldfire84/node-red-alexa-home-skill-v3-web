@@ -16,6 +16,7 @@ const humidity = require('./humidity');
 const { googleTypeOf, isSensor, SENSOR } = require('./google-types');
 const sensors = require('./google-sensors');
 const features = require('../config/features');
+const bridgeSupport = require('./bridge-support');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -98,10 +99,24 @@ const sendStateAsync = async (token, response, username, googleLink) => {
 // What the account is offered in Google (offersAsync), for SYNC and for
 // the QUERY, EXECUTE and Report State that follow it: sensors, its
 // temperature and motion sensors while the flag allows
-// (config/features.js). Without it, none of these is offered.
-const offersAsync = async (account) => ({
+// (config/features.js); newCommands, the commands that need add-in 0.5.0
+// (services/bridge-support.js), read only when one of devices uses them.
+// Without it, none of these is offered.
+const offersAsync = async (account, devices = []) => ({
   sensors: features.googleSensors(account),
+  newCommands:
+    devices.some(usesNewCommands) &&
+    (await bridgeSupport.supportsNewCommandsAsync(account)),
 });
+
+// A basic speaker: volume up and down and mute, with no volume level
+// (StepSpeaker without Speaker; the form never ticks both)
+const isStepOnly = (device) =>
+  Array.isArray(device.capabilities) &&
+  device.capabilities.includes('StepSpeaker') &&
+  !device.capabilities.includes('Speaker');
+// A device whose commands need add-in 0.5.0
+const usesNewCommands = (device) => isStepOnly(device);
 
 // Call this from QUERY intent or reportstate API endpoint; offers as
 // offersAsync
@@ -175,9 +190,12 @@ const queryDeviceStateAsync = async (device, offers) => {
       }
       // Volume: currentVolume and isMuted together (isMuted is required as
       // volumeCanMuteAndUnmute is true), and only with a stored volume:
-      // Home Graph "overwrites all data for that trait" with each report
+      // Home Graph "overwrites all data for that trait" with each report.
+      // None for a one-way Volume: "States are only relevant if the
+      // attribute commandOnlyVolume is false"
       if (
         trait == 'action.devices.traits.Volume' &&
+        !synced.attributes.commandOnlyVolume &&
         Number.isInteger(device.state.volume)
       ) {
         dev.currentVolume = device.state.volume;
@@ -241,10 +259,23 @@ const notReadyAsync = async (device, offers) => {
 };
 
 // Whether the device cannot take the execution: a sensor takes no
-// commands (its traits are query-only)
-function unsupportedCommand(execution, device) {
-  return isSensor(device);
+// commands (its traits are query-only); a basic speaker has no volume
+// level to set, and takes volume changes and mute only from bridges that
+// support them (offers.newCommands)
+function unsupportedCommand(execution, device, offers) {
+  if (isSensor(device)) return true;
+  var name = execution && execution.command;
+  if (isStepOnly(device)) {
+    if (name == 'action.devices.commands.setVolume') return true;
+    if (STEP_SPEAKER_COMMANDS.includes(name) && !offers.newCommands)
+      return true;
+  }
+  return false;
 }
+const STEP_SPEAKER_COMMANDS = [
+  'action.devices.commands.volumeRelative',
+  'action.devices.commands.mute',
+];
 
 // offers: as offersAsync
 const validateCommandAsync = async (
@@ -346,7 +377,7 @@ const validateCommandAsync = async (
     }
     // A command the device cannot take: "functionNotSupported" ("the
     // device doesn't have the requested capability")
-    if (unsupportedCommand(command.execution[0], dbDevice)) {
+    if (unsupportedCommand(command.execution[0], dbDevice, offers)) {
       return {
         status: false,
         response: {
@@ -456,6 +487,9 @@ const SPEEDS = [
 // traits/transportcontrol): mediaPause PAUSE, mediaResume RESUME, mediaStop
 // STOP, mediaNext NEXT, mediaPrevious PREVIOUS
 const TRANSPORT_COMMANDS = ['NEXT', 'PREVIOUS', 'PAUSE', 'STOP', 'RESUME'];
+const VOLUME_MAX_LEVEL = 100;
+// Google's default step for "volume up", stated
+const VOLUME_STEP_SIZE = 1;
 const THERMOSTAT_MODES = {
   AUTO: 'auto',
   COOL: 'cool',
@@ -485,7 +519,7 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
   }
   var traits = [];
   for (let capability of capabilities) {
-    var trait = await gHomeReplaceCapability(capability, type);
+    var trait = await gHomeReplaceCapability(capability, type, offers);
     if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
       traits.push(trait);
     }
@@ -549,10 +583,17 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
     attributes.availableThermostatModes = modes.length ? modes : ['heat'];
     attributes.thermostatTemperatureUnit = sensors.temperatureUnit(deviceJSON);
   }
-  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required
+  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required. A
+  // basic speaker's is one-way (commandOnlyVolume: "Indicates if the device
+  // operates using one-way (true) or two-way (false) communication"), and
+  // a volume up or down is one step of levelStepSize
   if (traits.indexOf('action.devices.traits.Volume') > -1) {
-    attributes.volumeMaxLevel = 100;
+    attributes.volumeMaxLevel = VOLUME_MAX_LEVEL;
     attributes.volumeCanMuteAndUnmute = true;
+    if (isStepOnly(deviceJSON)) {
+      attributes.commandOnlyVolume = true;
+      attributes.levelStepSize = VOLUME_STEP_SIZE;
+    }
   }
   // InputSelector: availableInputs, keyed by the names Node-RED knows
   if (traits.indexOf('action.devices.traits.InputSelector') > -1) {
@@ -684,7 +725,17 @@ const statesAfterCommand = (execution, syncDevice, device) => {
     'action.devices.traits.InputSelector': ['currentInput'],
     'action.devices.traits.ColorSetting': ['color'],
   };
-  var allowed = [].concat(...traits.map((t) => byTrait[t] || []));
+  // A one-way Volume has no states
+  var oneWay = Boolean(
+    syncDevice &&
+    syncDevice.attributes &&
+    syncDevice.attributes.commandOnlyVolume
+  );
+  var allowed = [].concat(
+    ...traits
+      .filter((t) => !(oneWay && t == 'action.devices.traits.Volume'))
+      .map((t) => byTrait[t] || [])
+  );
   for (let key of Object.keys(states)) {
     if (allowed.indexOf(key) == -1) delete states[key];
   }
@@ -718,7 +769,8 @@ function openPercentOf(value) {
 }
 
 // Convert Alexa Device Capabilities to Google Home-compatible
-const gHomeReplaceCapability = async (capability, type) => {
+// offers: as offersAsync (a basic speaker's Volume needs newCommands)
+const gHomeReplaceCapability = async (capability, type, offers = {}) => {
   // A sensor gets only its sensor traits (google-sensors.js)
   if (type == SENSOR) return sensors.sensorTrait(capability) || 'Not Supported';
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
@@ -742,6 +794,8 @@ const gHomeReplaceCapability = async (capability, type) => {
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
+    return 'action.devices.traits.Volume';
+  } else if (capability == 'StepSpeaker' && offers.newCommands) {
     return 'action.devices.traits.Volume';
   } else if (capability == 'ThermostatController') {
     return 'action.devices.traits.TemperatureSetting';
