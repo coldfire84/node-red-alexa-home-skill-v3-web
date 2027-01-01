@@ -759,6 +759,11 @@
     "operator": {
       "heading": "Indisponível para esta conta",
       "text": "Contas de administrador e de serviço não podem ter dispositivos nem ser vinculadas à Alexa ou ao Google."
+    },
+    "adminOnly": {
+      "heading": "Somente para administradores",
+      "text": "Esta página é somente para administradores. Você entrou como {{username}}.",
+      "short": "Somente administradores podem fazer isso."
     }
   },
   "api": {

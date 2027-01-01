@@ -750,6 +750,11 @@
     "operator": {
       "heading": "Inte tillgängligt för det här kontot",
       "text": "Administratörs- och tjänstekonton kan inte ha enheter eller länkas till Alexa eller Google."
+    },
+    "adminOnly": {
+      "heading": "Endast för administratörer",
+      "text": "Den här sidan är endast för administratörer. Du är inloggad som {{username}}.",
+      "short": "Endast administratörer kan göra detta."
     }
   },
   "api": {

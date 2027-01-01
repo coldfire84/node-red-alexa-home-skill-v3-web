@@ -9,6 +9,9 @@
         <% if (!(typeof locals.isOperator === 'function' && locals.isOperator(user))) { %>
           <a class="btn-pill btn-quiet" href="<%= href('/devices') %>"><%= t('errors.myDevices') %></a>
         <% } %>
+        <% if (locals.signOut) { %>
+          <form class="sign-out-form error-sign-out" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-pill btn-quiet" type="submit"><%= t('nav.logout') %></button></form>
+        <% } %>
       <% } else { %>
         <a class="btn-pill btn-quiet" href="<%= href('/login') %>"><%= t('errors.login') %></a>
       <% } %>

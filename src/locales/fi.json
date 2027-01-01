@@ -750,6 +750,11 @@
     "operator": {
       "heading": "Ei käytettävissä tällä tilillä",
       "text": "Ylläpitäjän ja palvelun tileillä ei voi olla laitteita, eikä niitä voi yhdistää Alexaan tai Googleen."
+    },
+    "adminOnly": {
+      "heading": "Vain ylläpitäjille",
+      "text": "Tämä sivu on vain ylläpitäjille. Olet kirjautunut käyttäjänä {{username}}.",
+      "short": "Vain ylläpitäjät voivat tehdä tämän."
     }
   },
   "api": {

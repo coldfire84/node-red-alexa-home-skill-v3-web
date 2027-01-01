@@ -768,6 +768,11 @@
     "operator": {
       "heading": "Niedostępne dla tego konta",
       "text": "Konta administratora i konta usługi nie mogą mieć urządzeń ani być połączone z Alexą lub Google."
+    },
+    "adminOnly": {
+      "heading": "Tylko dla administratorów",
+      "text": "Ta strona jest tylko dla administratorów. Zalogowano jako {{username}}.",
+      "short": "Tylko administratorzy mogą to zrobić."
     }
   },
   "api": {

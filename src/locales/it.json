@@ -759,6 +759,11 @@
     "operator": {
       "heading": "Non disponibile per questo account",
       "text": "Gli account amministratore e di servizio non possono avere dispositivi né essere collegati ad Alexa o Google."
+    },
+    "adminOnly": {
+      "heading": "Solo per amministratori",
+      "text": "Questa pagina è solo per gli amministratori. Hai effettuato l'accesso come {{username}}.",
+      "short": "Solo gli amministratori possono farlo."
     }
   },
   "api": {

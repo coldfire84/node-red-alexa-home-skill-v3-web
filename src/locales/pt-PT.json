@@ -395,6 +395,11 @@
     },
     "operator": {
       "text": "As contas de administrador e de serviço não podem ter dispositivos nem ser associadas à Alexa ou ao Google."
+    },
+    "adminOnly": {
+      "heading": "Apenas para administradores",
+      "text": "Esta página é apenas para administradores. Tem sessão iniciada como {{username}}.",
+      "short": "Apenas os administradores podem fazer isto."
     }
   },
   "api": {

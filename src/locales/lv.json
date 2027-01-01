@@ -759,6 +759,11 @@
     "operator": {
       "heading": "Šim kontam nav pieejams",
       "text": "Administratora un pakalpojuma kontiem nevar būt ierīču, un tos nevar saistīt ar Alexa vai Google."
+    },
+    "adminOnly": {
+      "heading": "Tikai administratoriem",
+      "text": "Šī lapa ir paredzēta tikai administratoriem. Jūs izmantojat kontu {{username}}.",
+      "short": "To var darīt tikai administratori."
     }
   },
   "api": {

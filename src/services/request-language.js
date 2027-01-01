@@ -338,6 +338,21 @@ function englishOnly() {
   };
 }
 
+/**
+ * The visitor's own language for this response, on a page otherwise kept
+ * in English: the admin pages' refusal for an account without the role is
+ * read by people who are not admins (services/admin-role.js).
+ */
+function visitorLanguage(req, res) {
+  const { locale } = i18n.resolve({
+    saved: req.user && req.user.language,
+    chosen: readCookie(req.headers.cookie, COOKIE),
+    hint: platformHint(req),
+    acceptLanguage: req.headers['accept-language'],
+  });
+  return applyLanguage(req, res, locale);
+}
+
 module.exports = {
   COOKIE,
   PENDING_COOKIE,
@@ -350,4 +365,5 @@ module.exports = {
   explicitChoice,
   pageLanguage,
   englishOnly,
+  visitorLanguage,
 };

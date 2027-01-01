@@ -750,6 +750,11 @@
     "operator": {
       "heading": "Ikke tilgjengelig for denne kontoen",
       "text": "Administrator- og tjenestekontoer kan ikke ha enheter eller kobles til Alexa eller Google."
+    },
+    "adminOnly": {
+      "heading": "Bare for administratorer",
+      "text": "Denne siden er bare for administratorer. Du er logget på som {{username}}.",
+      "short": "Bare administratorer kan gjøre dette."
     }
   },
   "api": {

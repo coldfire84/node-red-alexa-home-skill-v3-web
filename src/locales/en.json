@@ -750,6 +750,11 @@
     "operator": {
       "heading": "Not available for this account",
       "text": "Admin and service accounts cannot have devices or link to Alexa or Google."
+    },
+    "adminOnly": {
+      "heading": "For administrators only",
+      "text": "This page is only for administrators. You are signed in as {{username}}.",
+      "short": "Only administrators can do this."
     }
   },
   "api": {

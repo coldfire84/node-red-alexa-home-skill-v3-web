@@ -25,6 +25,7 @@ const config = require('../config/settings');
 // neither: they are treated as ordinary accounts by the website.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
+const { userRef } = require('./platform-http');
 
 const CUTOVER_ID = 'admin-cutover';
 // As last read: null (not read yet), false (open) or true (ended). Every
@@ -92,19 +93,26 @@ async function cutoverEndedAsync() {
  * 'script'. Resolves true when this call ended it.
  */
 async function endCutoverAsync(by, now = new Date()) {
-  const res = await settingModel().updateOne(
-    { _id: CUTOVER_ID, endedAt: null },
-    { $set: { endedAt: now, endedBy: by } },
-    { upsert: true }
-  ).catch((e) => {
-    // Another writer ended it at the same moment (duplicate _id on upsert)
-    if (e && e.code === 11000) return { upsertedCount: 0, modifiedCount: 0 };
-    throw e;
-  });
+  const res = await settingModel()
+    .updateOne(
+      { _id: CUTOVER_ID, endedAt: null },
+      { $set: { endedAt: now, endedBy: by } },
+      { upsert: true }
+    )
+    .catch((e) => {
+      // Another writer ended it at the same moment (duplicate _id on upsert)
+      if (e && e.code === 11000) return { upsertedCount: 0, modifiedCount: 0 };
+      throw e;
+    });
   cutoverEnded = true;
   const ended = Boolean(res.upsertedCount || res.modifiedCount);
   if (ended)
-    logger.log('info', '[Admin role] The service account no longer signs in to the website (' + by + ')');
+    logger.log(
+      'info',
+      '[Admin role] The service account no longer signs in to the website (' +
+        by +
+        ')'
+    );
   return ended;
 }
 
@@ -116,9 +124,13 @@ async function serviceSignInAllowedAsync() {
   try {
     return !(await cutoverEndedAsync());
   } catch (e) {
-    logger.log('warn', '[Admin role] Cutover state not read, service account refused', {
-      error: e && e.name,
-    });
+    logger.log(
+      'warn',
+      '[Admin role] Cutover state not read, service account refused',
+      {
+        error: e && e.name,
+      }
+    );
     return false;
   }
 }
@@ -168,7 +180,8 @@ async function cleanAdminAccountsAsync(Account = require('../models/account')) {
   if (changed)
     logger.log(
       'warn',
-      '[Admin role] Admin accounts given back an empty broker password and no superuser flag: ' + changed
+      '[Admin role] Admin accounts given back an empty broker password and no superuser flag: ' +
+        changed
     );
   return changed;
 }
@@ -203,6 +216,53 @@ function refuse(req, res, { kind = 'page', linking = false } = {}) {
   });
 }
 
+/**
+ * Answers a signed-in account without the admin role that asks for an admin
+ * page or action: 403 and fixed text, never a redirect (OWASP Error
+ * Handling Cheat Sheet: no error hidden in a redirect; fixed text). A
+ * browser opening a page gets the site's error page, naming the account it
+ * is signed in as, with links to My Devices and Sign out (after signing in
+ * as another account in another tab, say). A page's script gets JSON, a
+ * form without JSON plain text. Each refusal is logged once (OWASP
+ * Authorization Cheat Sheet), with the account's reference, the method and
+ * the path without its query.
+ */
+function refuseNonAdmin(req, res) {
+  logger.log('warn', '[Admin role] Admin request refused: not an admin', {
+    user: userRef(req.user),
+    method: req.method,
+    path: req.baseUrl + req.path,
+  });
+  // Read by people who are not admins: in their own language
+  require('./request-language').visitorLanguage(req, res);
+  const brand = config.get().BRAND;
+  const text = req.t('errors.adminOnly.short');
+  res.status(403);
+  const read = req.method === 'GET' || req.method === 'HEAD';
+  // A browser asks for HTML first; a page's fetch() asks for anything
+  if (read && req.accepts(['json', 'html']) === 'html')
+    return res.render('pages/error', {
+      user: req.user,
+      brand,
+      status: 403,
+      signOut: true,
+      title: req.t('errors.adminOnly.heading') + ' | ' + brand,
+      heading: req.t('errors.adminOnly.heading'),
+      text: req.t('errors.adminOnly.text', { username: req.user.username }),
+    });
+  if (!read && !req.is('application/json'))
+    return res.type('text/plain').send(text);
+  return res.json({ error: text });
+}
+
+/**
+ * Express middleware for every admin route, after sign-in is checked:
+ * refuseNonAdmin() for an account without the admin role.
+ */
+function adminOnly(req, res, next) {
+  return req.user && isAdmin(req.user) ? next() : refuseNonAdmin(req, res);
+}
+
 /** Express middleware: refuse() for an admin or service account. */
 function noOperators(options) {
   return (req, res, next) =>
@@ -228,6 +288,8 @@ module.exports = {
   cleanAdminAccountsAsync,
   notOperatorFilter,
   refuse,
+  refuseNonAdmin,
+  adminOnly,
   noOperators,
   resetForTests,
 };

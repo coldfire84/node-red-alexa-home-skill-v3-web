@@ -33,10 +33,8 @@ function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) return next();
   return res.redirect('/login');
 }
-function adminOnly(req, res, next) {
-  if (req.user && adminRole.isAdmin(req.user)) return next();
-  return res.status(403).send('Forbidden');
-}
+// Others get 403 (services/admin-role.js refuseNonAdmin)
+const adminOnly = adminRole.adminOnly;
 // JSON from a page on this site only (as /admin/resend): a plain HTML form
 // from another site cannot send JSON, and a request naming no origin at
 // all is not from a browser on this site

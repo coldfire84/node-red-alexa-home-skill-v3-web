@@ -768,6 +768,11 @@
     "operator": {
       "heading": "Šiai paskyrai nepasiekiama",
       "text": "Administratoriaus ir paslaugos paskyros negali turėti įrenginių ir negali būti susietos su Alexa ar Google."
+    },
+    "adminOnly": {
+      "heading": "Tik administratoriams",
+      "text": "Šis puslapis skirtas tik administratoriams. Esate prisijungę kaip {{username}}.",
+      "short": "Tai gali atlikti tik administratoriai."
     }
   },
   "api": {
