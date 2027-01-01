@@ -10,7 +10,7 @@
 // address) are replaced the same way.
 ///////////////////////////////////////////////////////////////////////////
 
-const CODE_PATHS = /\/(verify|change-password)\/[^/?#\s"]+/gi;
+const CODE_PATHS = /\/(verify|change-password|new-user\/finish)\/[^/?#\s"]+/gi;
 // The search terms of the Admin pages (an address or username), in the
 // query of an /admin/ address
 const ADMIN_QUERY = /(\/admin\/[^?#\s"]*\?)([^#\s"]*)/gi;

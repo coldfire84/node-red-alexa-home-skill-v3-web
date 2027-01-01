@@ -142,6 +142,38 @@
     "intro": "Potem zweryfikujesz adres e-mail i dodasz swoje urządzenia.",
     "signIn": "Zaloguj się na istniejące konto"
   },
+  "signup": {
+    "start": {
+      "help": "Wyślemy Ci e-mailem link, którym dokończysz zakładanie konta.",
+      "agree": "Kontynuując, akceptujesz <a href=\"{{terms}}\">Warunki korzystania z usługi</a> i <a href=\"{{privacy}}\">Politykę prywatności</a>.",
+      "leaveEmpty": "Zostaw to pole puste",
+      "submit": "Dalej"
+    },
+    "sent": {
+      "heading": "Sprawdź pocztę",
+      "sentTo": "Wysłaliśmy e-mail z linkiem do dokończenia zakładania konta na adres:",
+      "existing": "Jeśli z tym adresem jest już powiązane konto, w e-mailu znajdziesz informację, jak się zalogować.",
+      "validity": "Link działa przez 12 godzin, jeden raz.",
+      "spam": "Nie ma go w skrzynce odbiorczej? Sprawdź folder spamu. Po 15 minutach możesz poprosić o kolejny e-mail.",
+      "again": "Wyślij e-mail ponownie",
+      "different": "Użyj innego adresu e-mail"
+    },
+    "finish": {
+      "heading": "Dokończ zakładanie konta",
+      "usernameHelp": "Służy do logowania i do połączenia Node-RED. Użyj od 5 do 15 małych liter, cyfr i łączników. Nie można jej później zmienić.",
+      "password": "Utwórz hasło",
+      "passwordHelp": "Użyj co najmniej {{min}} znaków. Dobrze sprawdza się kilka słów, które łatwo zapamiętasz. Spacje są dozwolone.",
+      "countryHelp": "Dzięki temu wysyłamy aktualizacje Twoich urządzeń do właściwego regionu Alexa.",
+      "addressTaken": "Z tym adresem e-mail jest już powiązane konto. Zaloguj się lub zresetuj hasło."
+    },
+    "expired": {
+      "heading": "Ten link wygasł lub został już użyty",
+      "validity": "Linki działają przez 12 godzin, jeden raz.",
+      "again": "Zacznij od nowa",
+      "signIn": "Jeśli konto jest już założone, <a href=\"{{url}}\">zaloguj się</a>."
+    },
+    "ready": "Twoje konto jest gotowe. Użyj nazwy użytkownika i hasła w ustawieniach dodatku Node-RED. Aby korzystać z Alexy lub Google Home, połącz konto w aplikacji Alexa lub w aplikacji Google Home."
+  },
   "verify": {
     "heading": "Zweryfikuj konto",
     "intro": "Kod weryfikacyjny z e-maila zostanie wpisany poniżej, gdy otworzysz link. Wybierz „Zweryfikuj konto”, aby zakończyć.",
@@ -921,6 +953,16 @@
       "thenVerifyText": "Następnie poproś o e-mail weryfikacyjny na {{url}}",
       "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Jeśli to nie Ty, możesz zignorować tę wiadomość. Nic się nie zmieniło."
+    },
+    "signup": {
+      "subject": "Dokończ zakładanie konta {{brand}}",
+      "heading": "Dokończ zakładanie konta",
+      "asked": "Ktoś poprosił o założenie konta {{brand}} z tym adresem e-mail.",
+      "finish": "Dokończ zakładanie konta",
+      "finishText": "Aby dokończyć, otwórz ten link: {{url}}",
+      "validity": "Link działa przez 12 godzin, jeden raz.",
+      "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość. Konto nie zostało założone."
     },
     "resetHelp": {
       "subject": "Resetowanie hasła {{brand}}",

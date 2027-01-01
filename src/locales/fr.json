@@ -142,6 +142,38 @@
     "intro": "Vous vérifierez ensuite votre adresse e-mail, puis ajouterez vos appareils.",
     "signIn": "Se connecter à un compte existant"
   },
+  "signup": {
+    "start": {
+      "help": "Nous vous enverrons par e-mail un lien pour finir de créer votre compte.",
+      "agree": "En continuant, vous acceptez les <a href=\"{{terms}}\">Conditions d'utilisation</a> et la <a href=\"{{privacy}}\">Politique de confidentialité</a>.",
+      "leaveEmpty": "Laissez ce champ vide",
+      "submit": "Continuer"
+    },
+    "sent": {
+      "heading": "Consultez vos e-mails",
+      "sentTo": "Nous avons envoyé un e-mail avec un lien pour finir de créer votre compte à :",
+      "existing": "Si cette adresse a déjà un compte, l'e-mail vous explique plutôt comment vous connecter.",
+      "validity": "Le lien fonctionne pendant 12 heures, une seule fois.",
+      "spam": "Pas dans votre boîte de réception ? Regardez dans le dossier des spams. Vous pouvez demander un autre e-mail au bout de 15 minutes.",
+      "again": "Renvoyer l'e-mail",
+      "different": "Utiliser une autre adresse e-mail"
+    },
+    "finish": {
+      "heading": "Finissez de créer votre compte",
+      "usernameHelp": "Il vous sert à vous connecter et à relier Node-RED. Utilisez de 5 à 15 lettres minuscules, chiffres et tirets. Vous ne pourrez pas le changer plus tard.",
+      "password": "Choisissez un mot de passe",
+      "passwordHelp": "Utilisez au moins {{min}} caractères. Quelques mots faciles à retenir conviennent bien. Les espaces sont autorisées.",
+      "countryHelp": "Il nous sert à envoyer les mises à jour de vos appareils à la bonne région Alexa.",
+      "addressTaken": "Cette adresse e-mail a déjà un compte. Connectez-vous ou réinitialisez votre mot de passe."
+    },
+    "expired": {
+      "heading": "Ce lien a expiré ou a déjà été utilisé",
+      "validity": "Les liens fonctionnent pendant 12 heures, une seule fois.",
+      "again": "Recommencer",
+      "signIn": "Si vous avez fini de créer votre compte, <a href=\"{{url}}\">connectez-vous</a>."
+    },
+    "ready": "Votre compte est prêt. Utilisez votre nom d'utilisateur et votre mot de passe dans les réglages de l'extension Node-RED. Pour utiliser Alexa ou Google Home, associez votre compte dans l'app Alexa ou l'app Google Home."
+  },
   "verify": {
     "heading": "Vérifier votre compte",
     "intro": "Lorsque vous suivez le lien, le code de vérification de votre e-mail est rempli ci-dessous. Sélectionnez « Vérifier le compte » pour terminer.",
@@ -912,6 +944,16 @@
       "thenVerifyText": "Demandez ensuite un e-mail de vérification sur {{url}}",
       "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Si ce n'était pas vous, vous pouvez ignorer cet e-mail. Rien n'a été modifié."
+    },
+    "signup": {
+      "subject": "Finissez de créer votre compte {{brand}}",
+      "heading": "Finissez de créer votre compte",
+      "asked": "Quelqu'un a demandé à créer un compte {{brand}} avec cette adresse e-mail.",
+      "finish": "Finir de créer le compte",
+      "finishText": "Pour finir, ouvrez ce lien : {{url}}",
+      "validity": "Le lien fonctionne pendant 12 heures, une seule fois.",
+      "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Si ce n'était pas vous, ignorez cet e-mail. Aucun compte n'a été créé."
     },
     "resetHelp": {
       "subject": "Réinitialisation de votre mot de passe {{brand}}",

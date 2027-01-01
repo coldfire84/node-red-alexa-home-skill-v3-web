@@ -37,6 +37,7 @@ const { CASE_INSENSITIVE } = require('./account-indexes');
 const MailAdmission = require('../models/mail-admission');
 const MailMessage = require('../models/mail-message');
 const MailSuppression = require('../models/mail-suppression');
+const Signup = require('../models/signup');
 const DeletionNotice = require('../models/deletion-notice');
 const PinAttempt = require('../models/pin-attempt');
 
@@ -395,6 +396,19 @@ const STORES = [
     },
     count: (account) =>
       MailMessage.countDocuments(queuedOf(account)).collation(CASE_INSENSITIVE),
+  },
+  {
+    name: 'pendingSignups',
+    label: 'Sign-ups not finished',
+    collections: ['signups'],
+    holds:
+      'An address and language asked for at sign-up, with the hashes of the links sent, until the account is created',
+    notExported: 'It is removed when the account is created, or after 12 hours.',
+    stage: 'records',
+    remove: async (account) =>
+      Signup.deleteMany({ addressKey: { $in: await ownKeysAsync(account) } }),
+    count: async (account) =>
+      Signup.countDocuments({ addressKey: { $in: await ownKeysAsync(account) } }),
   },
   {
     name: 'mailSuppressions',

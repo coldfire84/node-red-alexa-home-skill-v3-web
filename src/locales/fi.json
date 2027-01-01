@@ -142,6 +142,38 @@
     "intro": "Sen jälkeen vahvistat sähköpostiosoitteesi ja lisäät laitteesi.",
     "signIn": "Kirjaudu olemassa olevalle tilille"
   },
+  "signup": {
+    "start": {
+      "help": "Lähetämme sinulle sähköpostilla linkin, jolla viimeistelet tilisi luomisen.",
+      "agree": "Jatkamalla hyväksyt <a href=\"{{terms}}\">käyttöehdot</a> ja <a href=\"{{privacy}}\">tietosuojakäytännön</a>.",
+      "leaveEmpty": "Jätä tämä kenttä tyhjäksi",
+      "submit": "Jatka"
+    },
+    "sent": {
+      "heading": "Katso sähköpostisi",
+      "sentTo": "Lähetimme sähköpostin, jossa on linkki tilisi luomisen viimeistelyyn, osoitteeseen:",
+      "existing": "Jos tällä osoitteella on jo tili, sähköpostissa kerrotaan, miten kirjaudut sen sijaan sisään.",
+      "validity": "Linkki toimii 12 tuntia, kerran.",
+      "spam": "Eikö viesti ole saapuneissa? Katso roskapostikansio. Voit pyytää uuden viestin 15 minuutin kuluttua.",
+      "again": "Lähetä sähköposti uudelleen",
+      "different": "Käytä toista sähköpostiosoitetta"
+    },
+    "finish": {
+      "heading": "Viimeistele tilisi luominen",
+      "usernameHelp": "Käytät sitä kirjautumiseen ja Node-REDin yhdistämiseen. Käytä 5–15 pientä kirjainta, numeroa ja yhdysmerkkiä. Et voi muuttaa sitä myöhemmin.",
+      "password": "Luo salasana",
+      "passwordHelp": "Käytä vähintään {{min}} merkkiä. Muutama sana, jotka muistat, toimii hyvin. Välilyönnit ovat sallittuja.",
+      "countryHelp": "Sen avulla lähetämme laitteidesi päivitykset oikealle Alexa-alueelle.",
+      "addressTaken": "Tällä sähköpostiosoitteella on jo tili. Kirjaudu sisään tai vaihda salasanasi."
+    },
+    "expired": {
+      "heading": "Tämä linkki on vanhentunut tai jo käytetty",
+      "validity": "Linkit toimivat 12 tuntia, kerran.",
+      "again": "Aloita alusta",
+      "signIn": "Jos olet jo luonut tilisi, <a href=\"{{url}}\">kirjaudu sisään</a>."
+    },
+    "ready": "Tilisi on valmis. Käytä käyttäjätunnustasi ja salasanaasi Node-RED-lisäosan asetuksissa. Jos haluat käyttää Alexaa tai Google Homea, yhdistä tilisi Alexa-sovelluksessa tai Google Home -sovelluksessa."
+  },
   "verify": {
     "heading": "Vahvista tilisi",
     "intro": "Sähköpostin vahvistuskoodi täytetään alle, kun avaat linkin. Viimeistele valitsemalla Vahvista tili.",
@@ -903,6 +935,16 @@
       "thenVerifyText": "Pyydä sitten vahvistusviesti osoitteessa {{url}}",
       "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Jos et itse tehnyt tätä, voit jättää tämän viestin huomiotta. Mitään ei ole muutettu."
+    },
+    "signup": {
+      "subject": "Viimeistele {{brand}}-tilisi luominen",
+      "heading": "Viimeistele tilisi luominen",
+      "asked": "Joku pyysi luomaan {{brand}}-tilin tällä sähköpostiosoitteella.",
+      "finish": "Viimeistele tilin luominen",
+      "finishText": "Viimeistele avaamalla tämä linkki: {{url}}",
+      "validity": "Linkki toimii 12 tuntia, kerran.",
+      "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jos et itse tehnyt tätä, jätä tämä viesti huomiotta. Tiliä ei ole luotu."
     },
     "resetHelp": {
       "subject": "{{brand}}-salasanasi nollaaminen",

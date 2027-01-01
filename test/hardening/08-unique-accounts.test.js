@@ -8,6 +8,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { Account, SITE_ORIGIN, PASSWORD } = fixtures;
   // Both added by this change: loaded inside each test, so each test fails
   // on revisions without them
@@ -365,4 +369,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   logger.log = realLog;
+  legacyForm.reset();
 };

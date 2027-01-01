@@ -79,6 +79,33 @@
     "signIn": "Iniciar sessão numa conta existente",
     "busy": "A criar a sua conta…"
   },
+  "signup": {
+    "start": {
+      "help": "Vamos enviar-lhe por e-mail uma ligação para terminar de criar a sua conta.",
+      "agree": "Ao continuar, aceita os <a href=\"{{terms}}\">Termos de Serviço</a> e a <a href=\"{{privacy}}\">Política de Privacidade</a>."
+    },
+    "sent": {
+      "heading": "Veja o seu e-mail",
+      "sentTo": "Enviámos um e-mail com uma ligação para terminar de criar a sua conta para:",
+      "existing": "Se este endereço já tem uma conta, o e-mail explica como iniciar sessão.",
+      "validity": "A ligação funciona durante 12 horas, uma única vez.",
+      "spam": "Não está na caixa de entrada? Veja a pasta de spam. Pode pedir outro e-mail ao fim de 15 minutos."
+    },
+    "finish": {
+      "heading": "Termine de criar a sua conta",
+      "usernameHelp": "Utiliza-o para iniciar sessão e para ligar o Node-RED. Use de 5 a 15 letras minúsculas, números e hífenes. Não é possível alterá-lo mais tarde.",
+      "passwordHelp": "Use pelo menos {{min}} carateres. Algumas palavras fáceis de lembrar funcionam bem. São permitidos espaços.",
+      "countryHelp": "Utilizamos isto para enviar as atualizações dos seus dispositivos para a região certa da Alexa.",
+      "addressTaken": "Este endereço de e-mail já tem uma conta. Inicie sessão ou reponha a sua palavra-passe.",
+      "password": "Crie uma palavra-passe"
+    },
+    "expired": {
+      "heading": "Esta ligação expirou ou já foi utilizada",
+      "validity": "As ligações funcionam durante 12 horas, uma única vez.",
+      "signIn": "Se já terminou de criar a sua conta, <a href=\"{{url}}\">inicie sessão</a>."
+    },
+    "ready": "A sua conta está pronta. Use o seu nome de utilizador e a sua palavra-passe nas definições do complemento do Node-RED. Para usar a Alexa ou o Google Home, associe a sua conta na app Alexa ou na app Google Home."
+  },
   "verify": {
     "heading": "Verifique a sua conta",
     "intro": "Quando abre a ligação, o código de verificação do seu e-mail é preenchido abaixo. Selecione Verificar conta para concluir.",
@@ -522,6 +549,14 @@
       "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "tried": "Alguém, provavelmente o próprio, tentou criar uma conta {{brand}} com este endereço de e-mail. Este endereço já tem uma conta.",
       "ignore": "Se não fez este pedido, pode ignorar este e-mail. Nada foi alterado."
+    },
+    "signup": {
+      "subject": "Termine de criar a sua conta {{brand}}",
+      "heading": "Termine de criar a sua conta",
+      "finishText": "Para terminar, abra esta ligação: {{url}}",
+      "validity": "A ligação funciona durante 12 horas, uma única vez.",
+      "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Se não fez este pedido, ignore este e-mail. Não foi criada nenhuma conta."
     },
     "resetHelp": {
       "subject": "Repor a sua palavra-passe do {{brand}}",

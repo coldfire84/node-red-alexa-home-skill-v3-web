@@ -143,7 +143,7 @@ const AUTH_HEADER_VALUE = /\b(Bearer|Basic) [A-Za-z0-9._~+/=-]{16,}/g;
 // Credentials in URLs: scheme://user:password@host
 const URL_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^:/\s@]+:)[^@\s/]+@/gi;
 // One-time tokens in request paths (email verification, password reset)
-const PATH_TOKEN = /(\/(?:verify|change-password)\/)[^\s"?/]+/g;
+const PATH_TOKEN = /(\/(?:verify|change-password|new-user\/finish)\/)[^\s"?/]+/g;
 // Google OAuth access tokens, wherever they appear
 const GOOGLE_TOKEN = /\bya29\.[A-Za-z0-9._-]+/g;
 // Login with Amazon access and refresh tokens, wherever they appear

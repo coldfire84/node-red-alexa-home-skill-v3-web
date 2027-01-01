@@ -8,6 +8,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const Account = require(path.join(SRC, 'models', 'account'));
   let n = 0;
@@ -99,4 +103,5 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const taken = await withCheckPassing(() => save(agent, other, email));
     assert.equal(taken.status, 400);
   });
+  legacyForm.reset();
 };

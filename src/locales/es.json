@@ -142,6 +142,38 @@
     "intro": "Después verificarás tu dirección de correo electrónico y añadirás tus dispositivos.",
     "signIn": "Iniciar sesión con una cuenta existente"
   },
+  "signup": {
+    "start": {
+      "help": "Te enviaremos por correo un enlace para terminar de crear tu cuenta.",
+      "agree": "Al continuar, aceptas las <a href=\"{{terms}}\">Condiciones del servicio</a> y la <a href=\"{{privacy}}\">Política de privacidad</a>.",
+      "leaveEmpty": "Deja este campo vacío",
+      "submit": "Continuar"
+    },
+    "sent": {
+      "heading": "Revisa tu correo",
+      "sentTo": "Hemos enviado un correo con un enlace para terminar de crear tu cuenta a:",
+      "existing": "Si esta dirección ya tiene una cuenta, el correo te explica cómo iniciar sesión.",
+      "validity": "El enlace funciona durante 12 horas, una sola vez.",
+      "spam": "¿No está en tu bandeja de entrada? Revisa la carpeta de spam. Puedes pedir otro correo pasados 15 minutos.",
+      "again": "Enviar el correo de nuevo",
+      "different": "Usar otra dirección de correo"
+    },
+    "finish": {
+      "heading": "Termina de crear tu cuenta",
+      "usernameHelp": "Lo usarás para iniciar sesión y para conectar Node-RED. Usa de 5 a 15 letras minúsculas, números y guiones. No podrás cambiarlo más adelante.",
+      "password": "Crea una contraseña",
+      "passwordHelp": "Usa al menos {{min}} caracteres. Unas cuantas palabras que puedas recordar funcionan bien. Se permiten espacios.",
+      "countryHelp": "Lo usamos para enviar las actualizaciones de tus dispositivos a la región de Alexa correcta.",
+      "addressTaken": "Esta dirección de correo ya tiene una cuenta. Inicia sesión o restablece tu contraseña."
+    },
+    "expired": {
+      "heading": "Este enlace ha caducado o ya se ha usado",
+      "validity": "Los enlaces funcionan durante 12 horas, una sola vez.",
+      "again": "Empezar de nuevo",
+      "signIn": "Si ya terminaste de crear tu cuenta, <a href=\"{{url}}\">inicia sesión</a>."
+    },
+    "ready": "Tu cuenta está lista. Usa tu nombre de usuario y tu contraseña en los ajustes del complemento de Node-RED. Para usar Alexa o Google Home, vincula tu cuenta en la app de Alexa o en la app Google Home."
+  },
   "verify": {
     "heading": "Verifica tu cuenta",
     "intro": "Al abrir el enlace, el código de verificación de tu correo se rellena abajo. Selecciona Verificar cuenta para terminar.",
@@ -912,6 +944,16 @@
       "thenVerifyText": "Después, pide un correo de verificación en {{url}}",
       "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Si no has sido tú, puedes ignorar este correo. No ha cambiado nada."
+    },
+    "signup": {
+      "subject": "Termina de crear tu cuenta de {{brand}}",
+      "heading": "Termina de crear tu cuenta",
+      "asked": "Alguien ha pedido crear una cuenta de {{brand}} con esta dirección de correo.",
+      "finish": "Terminar de crear la cuenta",
+      "finishText": "Para terminar, abre este enlace: {{url}}",
+      "validity": "El enlace funciona durante 12 horas, una sola vez.",
+      "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Si no has sido tú, ignora este correo. No se ha creado ninguna cuenta."
     },
     "resetHelp": {
       "subject": "Restablecer tu contraseña de {{brand}}",

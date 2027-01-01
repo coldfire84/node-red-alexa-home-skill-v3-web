@@ -1,21 +1,19 @@
 ---
-title: Opret og bekræft din konto
-summary: Opret en konto på dette websted, og bekræft din e-mailadresse.
+title: Opret din konto
+summary: Indtast din e-mailadresse, og gør derefter kontoen færdig fra det link, vi sender.
 order: 2
 step: 1
-source: 2
+source: 3
 contexts: register
 ---
 
 1. Vælg **Opret konto** øverst på siden.
-2. Vælg et brugernavn på 5 til 15 tegn. Brug små bogstaver, tal og bindestreger, aldrig to bindestreger i træk, og start og slut med et bogstav eller tal. Du bruger det til at logge ind her, i Node-RED og når du kobler Alexa eller Google til.
-3. Indtast din e-mailadresse og dit land samt en adgangskode på mindst 12 tegn med store og små bogstaver og et tal eller symbol.
-4. Åbn den e-mail, vi sender dig, og følg linket for at bekræfte din konto.
-
-```warning
-Bekræft din konto, før du sætter Node-RED op. Node-RED-noderne kan ikke oprette forbindelse, før din e-mailadresse er bekræftet.
-```
+2. Indtast din e-mailadresse, og vælg **Fortsæt**.
+3. Åbn den e-mail, vi sender dig, og følg linket i den. Linket virker i 12 timer, én gang. Hvis adressen allerede har en konto, fortæller e-mailen i stedet, hvordan du logger ind.
+4. Vælg et brugernavn på 5 til 15 tegn. Brug små bogstaver, tal og bindestreger, aldrig to bindestreger i træk, og start og slut med et bogstav eller tal. Du bruger det til at logge ind her, i Node-RED og når du forbinder Alexa eller Google. Du kan ikke ændre det senere.
+5. Vælg en adgangskode på mindst 15 tegn. Et par ord, du kan huske, fungerer godt. Mellemrum er tilladt.
+6. Vælg dit land, og vælg derefter **Opret konto**.
 
 ## Tjek, at det virkede {#check}
 
-Log ind, og åbn **Mine enheder** fra menuen **Konto**. Hvis du stadig ser en advarsel om at bekræfte din konto, så vælg linket i advarslen for at få e-mailen sendt igen.
+Du er logget ind, og **Mine enheder** åbner med en besked om, at din konto er klar. Hvis e-mailen ikke er kommet efter et par minutter, så tjek din spam-mappe. Du kan bede om en ny e-mail efter 15 minutter.

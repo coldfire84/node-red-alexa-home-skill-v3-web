@@ -142,6 +142,38 @@
     "intro": "Efter det verifierar du din e-postadress och lägger sedan till dina enheter.",
     "signIn": "Logga in på ett befintligt konto"
   },
+  "signup": {
+    "start": {
+      "help": "Vi mejlar dig en länk så att du kan skapa klart ditt konto.",
+      "agree": "Genom att fortsätta godkänner du <a href=\"{{terms}}\">Användarvillkor</a> och <a href=\"{{privacy}}\">Integritetspolicy</a>.",
+      "leaveEmpty": "Lämna det här fältet tomt",
+      "submit": "Fortsätt"
+    },
+    "sent": {
+      "heading": "Titta i din e-post",
+      "sentTo": "Vi har skickat ett mejl med en länk för att skapa klart ditt konto till:",
+      "existing": "Om adressen redan har ett konto står det i mejlet hur du loggar in i stället.",
+      "validity": "Länken fungerar i 12 timmar, en gång.",
+      "spam": "Inte i inkorgen? Titta i skräppostmappen. Du kan be om ett nytt mejl efter 15 minuter.",
+      "again": "Skicka mejlet igen",
+      "different": "Använd en annan e-postadress"
+    },
+    "finish": {
+      "heading": "Skapa klart ditt konto",
+      "usernameHelp": "Du använder det för att logga in och för att ansluta Node-RED. Använd 5 till 15 gemener, siffror och bindestreck. Du kan inte ändra det senare.",
+      "password": "Skapa ett lösenord",
+      "passwordHelp": "Använd minst {{min}} tecken. Några ord som du kommer ihåg fungerar bra. Mellanslag är tillåtna.",
+      "countryHelp": "Vi använder det för att skicka dina enhetsuppdateringar till rätt Alexa-region.",
+      "addressTaken": "Den här e-postadressen har redan ett konto. Logga in eller återställ ditt lösenord."
+    },
+    "expired": {
+      "heading": "Länken har gått ut eller har redan använts",
+      "validity": "Länkar fungerar i 12 timmar, en gång.",
+      "again": "Börja om",
+      "signIn": "Om du har skapat klart ditt konto kan du <a href=\"{{url}}\">logga in</a>."
+    },
+    "ready": "Ditt konto är klart. Använd ditt användarnamn och lösenord i inställningarna för Node-RED-tillägget. Om du vill använda Alexa eller Google Home länkar du kontot i Alexa-appen eller Google Home-appen."
+  },
   "verify": {
     "heading": "Verifiera ditt konto",
     "intro": "Verifieringskoden från mejlet fylls i nedan när du följer länken. Välj Verifiera konto för att slutföra.",
@@ -903,6 +935,16 @@
       "thenVerifyText": "Be sedan om ett verifieringsmejl på {{url}}",
       "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Om det inte var du kan du bortse från det här mejlet. Inget har ändrats."
+    },
+    "signup": {
+      "subject": "Skapa klart ditt {{brand}}-konto",
+      "heading": "Skapa klart ditt konto",
+      "asked": "Någon bad om att skapa ett {{brand}}-konto med den här e-postadressen.",
+      "finish": "Skapa klart kontot",
+      "finishText": "Öppna den här länken för att skapa klart det: {{url}}",
+      "validity": "Länken fungerar i 12 timmar, en gång.",
+      "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Om det inte var du kan du bortse från det här mejlet. Inget konto har skapats."
     },
     "resetHelp": {
       "subject": "Återställning av ditt {{brand}}-lösenord",

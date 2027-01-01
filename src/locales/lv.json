@@ -142,6 +142,38 @@
     "intro": "Pēc tam jūs verificēsiet savu e-pasta adresi un pievienosiet ierīces.",
     "signIn": "Pierakstīties esošā kontā"
   },
+  "signup": {
+    "start": {
+      "help": "Mēs jums nosūtīsim e-pastā saiti, lai pabeigtu konta izveidi.",
+      "agree": "Turpinot jūs piekrītat <a href=\"{{terms}}\">Pakalpojuma noteikumiem</a> un <a href=\"{{privacy}}\">Privātuma politikai</a>.",
+      "leaveEmpty": "Atstājiet šo lauku tukšu",
+      "submit": "Turpināt"
+    },
+    "sent": {
+      "heading": "Pārbaudiet e-pastu",
+      "sentTo": "Mēs nosūtījām e-pastu ar saiti konta izveides pabeigšanai uz adresi:",
+      "existing": "Ja šai adresei jau ir konts, e-pastā ir norādīts, kā pierakstīties.",
+      "validity": "Saite darbojas 12 stundas, vienu reizi.",
+      "spam": "Nav iesūtnē? Pārbaudiet surogātpasta mapi. Jaunu e-pastu varat pieprasīt pēc 15 minūtēm.",
+      "again": "Sūtīt e-pastu vēlreiz",
+      "different": "Izmantot citu e-pasta adresi"
+    },
+    "finish": {
+      "heading": "Pabeidziet konta izveidi",
+      "usernameHelp": "Ar to pierakstīsieties un savienosiet Node-RED. Izmantojiet no 5 līdz 15 mazajiem burtiem, cipariem un defisēm. Vēlāk to mainīt nevarēs.",
+      "password": "Izveidojiet paroli",
+      "passwordHelp": "Izmantojiet vismaz {{min}} rakstzīmes. Labi der daži vārdi, ko varat atcerēties. Atstarpes ir atļautas.",
+      "countryHelp": "Pēc tās jūsu ierīču atjauninājumus sūtām uz pareizo Alexa reģionu.",
+      "addressTaken": "Šai e-pasta adresei jau ir konts. Pierakstieties vai atiestatiet paroli."
+    },
+    "expired": {
+      "heading": "Šai saitei ir beidzies derīgums, vai tā jau ir izmantota",
+      "validity": "Saites darbojas 12 stundas, vienu reizi.",
+      "again": "Sākt no jauna",
+      "signIn": "Ja konta izveidi jau pabeidzāt, <a href=\"{{url}}\">pierakstieties</a>."
+    },
+    "ready": "Jūsu konts ir gatavs. Izmantojiet savu lietotājvārdu un paroli Node-RED papildinājuma iestatījumos. Lai izmantotu Alexa vai Google Home, sasaistiet kontu lietotnē Alexa vai lietotnē Google Home."
+  },
   "verify": {
     "heading": "Verificējiet savu kontu",
     "intro": "Kad atverat saiti, verifikācijas kods no e-pasta tiek ievadīts zemāk. Lai pabeigtu, izvēlieties „Verificēt kontu”.",
@@ -912,6 +944,16 @@
       "thenVerifyText": "Pēc tam pieprasiet verifikācijas e-pastu vietnē {{url}}",
       "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Ja tas nebijāt jūs, šo e-pastu varat ignorēt. Nekas nav mainīts."
+    },
+    "signup": {
+      "subject": "Pabeidziet sava {{brand}} konta izveidi",
+      "heading": "Pabeidziet konta izveidi",
+      "asked": "Kāds pieprasīja izveidot {{brand}} kontu ar šo e-pasta adresi.",
+      "finish": "Pabeigt konta izveidi",
+      "finishText": "Lai pabeigtu, atveriet šo saiti: {{url}}",
+      "validity": "Saite darbojas 12 stundas, vienu reizi.",
+      "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Ja tas nebijāt jūs, šo e-pastu ignorējiet. Konts nav izveidots."
     },
     "resetHelp": {
       "subject": "Jūsu {{brand}} paroles atiestatīšana",

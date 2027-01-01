@@ -21,6 +21,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN } = fixtures;
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
   const emailChange = require(path.join(SRC, 'services', 'email-change'));
@@ -337,4 +341,5 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.match(page.text, /Service emails sent<\/th><td class="num">\d+</);
   });
 
+  legacyForm.reset();
 };

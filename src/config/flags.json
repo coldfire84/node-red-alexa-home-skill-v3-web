@@ -91,6 +91,22 @@
         "replaces": "EMAIL_DUPLICATE_INSTALLS"
       }
     },
+    "email-first-sign-up": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "on",
+      "metadata": {
+        "kind": "release",
+        "owner": "service owner",
+        "description": "Sign-up asks for the email address first and creates the account from the emailed link. Off puts back the sign-up form of earlier releases; links already sent still work.",
+        "created": "2027-01-01",
+        "removeBy": "2027-04-30",
+        "replaces": "the sign-up form with username, password and country"
+      }
+    },
     "fast-answers": {
       "state": "ENABLED",
       "variants": {

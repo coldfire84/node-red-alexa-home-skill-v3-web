@@ -13,6 +13,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const tag = Date.now().toString(36).slice(-4);
   let n = 0;
@@ -192,4 +196,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(script, /getElementById\('password'\)\.value = ''/);
     assert.doesNotMatch(script, /checkValidity|innerHTML/);
   });
+  legacyForm.reset();
 };

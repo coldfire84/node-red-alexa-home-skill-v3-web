@@ -1,0 +1,14 @@
+<%- include('../fragments/header'); -%>
+<%# Email-first sign-up, screen 4: the same page for a link that is unknown,
+    expired, used or replaced -%>
+  <main id="main" class="auth-page">
+    <div class="auth" id="signup-expired">
+      <h1><%= t('signup.expired.heading') %></h1>
+      <p class="auth-lead"><%= t('signup.expired.validity') %></p>
+      <div class="auth-actions">
+        <a class="btn-pill btn-ink" href="<%= href('/new-user') %>"><%= t('signup.expired.again') %></a>
+      </div>
+      <p><%- tHtml('signup.expired.signIn', { url: href('/login') }) %></p>
+    </div>
+  </main>
+<%- include('../fragments/footer'); -%>

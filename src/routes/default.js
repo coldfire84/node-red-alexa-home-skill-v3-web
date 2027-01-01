@@ -16,8 +16,6 @@ const UsernameHold = require('../models/username-hold');
 var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
-var Topics = require('../models/topics');
-const { userTopics } = require('../services/mqtt-topics');
 const csrf = require('../services/csrf');
 var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
@@ -136,15 +134,11 @@ var mqtt_user = config.get().MQTT_USER;
 // values its messages name
 const passwordPolicy = require('../services/password-policy');
 const linkTokens = require('../services/link-tokens');
+const accountSetup = require('../services/account-setup');
 const PASSWORD_VALUES = {
   min: passwordPolicy.PASSWORD_MIN_CHARS,
   max: passwordPolicy.PASSWORD_MAX_CHARS,
 };
-// 5 to 15 lower-case letters, numbers and hyphens, starting and ending
-// with a letter or number, with no two hyphens in a row. Checked here only
-// (the sign-up page shows what this route answers). A username is one MQTT
-// topic level (services/mqtt-topics.js), and a hyphen keeps it one.
-let usernameRegExp = /^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 ///////////////////////////////////////////////////////////////////////////
 // Home
 ///////////////////////////////////////////////////////////////////////////
@@ -683,15 +677,9 @@ async function changeAddress(req, res, account, newAddress, set) {
   await emailChange.sendVerification(saved, options);
   return res.status(201).send(publicAccount(saved));
 }
-// Which part of the username rule a username breaks, as the message key
-// for it, or null when it keeps to the rule
-function usernameProblem(username) {
-  if (usernameRegExp.test(username)) return null;
-  if (username.length === 0) return 'api.usernameMissing';
-  if (username.length < 5 || username.length > 15) return 'api.usernameLength';
-  if (/[^a-z0-9-]/.test(username)) return 'api.usernameCharacters';
-  return 'api.usernameHyphens';
-}
+// Which part of the username rule a username breaks (services/
+// username-rule.js)
+const usernameProblem = require('../services/username-rule').problemOf;
 // An account has this username, ignoring case, or a sign-up with an
 // address that has an account holds it (models/username-hold.js). A hold
 // is read here only, so it never affects an account that exists
@@ -807,22 +795,11 @@ router.post('/verify', credentialLimiter, async (req, res) => {
       } else {
         // First verification (sign-up): the account's MQTT topics and
         // password are set up here, and only here
-        // Check for existing ACL
-        aclUser = await Topics.findOne({
-          topics: userTopics(account.username),
-        });
-        // If does not exist, create user-specific ACL
-        if (!aclUser) {
-          aclUser = new Topics({ topics: userTopics(account.username) });
-          // Save new user-specific MQTT topics
-          await aclUser.save();
-        }
-        // Create MQTT password based upon returned salt and hash; an admin
-        // account gets none (services/admin-role.js)
-        var mqttPass =
-          account.admin === true
-            ? ''
-            : 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // The account's topics document, found or made
+        aclUser = await accountSetup.ensureTopicsAsync(account.username);
+        // The MQTT password, made from its salt and hash; an admin account
+        // gets none (services/admin-role.js)
+        var mqttPass = accountSetup.mqttPasswordOf(account);
         // Update the user account with MQTT password and MQTT topics, set
         // isVerified to true, while it still has the link's address, no
         // address change of a verified account, and the password the MQTT
@@ -1378,6 +1355,8 @@ router.get(
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
+        // Just after email-first sign-up (routes/signup.js)
+        accountReady: req.flash('accountReady').length > 0,
         fqdn: config.get().WEB_HOSTNAME,
         devs: true,
         brand: config.get().BRAND,

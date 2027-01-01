@@ -52,6 +52,9 @@
   var today = new Date(); today = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 %>
 <main id="main" class="wrap devices-page">
+  <% if (locals.accountReady) { %>
+  <div class="app-alert" role="status"><%- icon('check-circle') %><p><%= t('signup.ready') %></p></div>
+  <% } %>
   <% if (isVerified == false) { %>
   <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + href('/verify-resend') }) %></p></div>
   <% } %>

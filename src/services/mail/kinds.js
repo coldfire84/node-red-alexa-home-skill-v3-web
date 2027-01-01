@@ -43,6 +43,16 @@ const held = (lane, maxAgeMs, extra = {}) =>
   );
 
 const KINDS = {
+  // Email-first sign-up: the link to finish creating an account, or "you
+  // already have an account" (sent as signup-existing), decided when sent
+  'signup-link': {
+    lane: 'account',
+    attempts: 5,
+    maxAgeMs: defaults.SIGNUP_LINK_LIFETIME_MS,
+    honoursSuppression: true,
+    admission: 'signup-link',
+    prepare: (m) => require('../signup').prepareAsync(m),
+  },
   // "You already have an account", for a sign-up with an address that has
   // one
   'signup-existing': {

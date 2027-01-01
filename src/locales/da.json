@@ -142,6 +142,38 @@
     "intro": "Derefter bekræfter du din e-mailadresse og tilføjer dine enheder.",
     "signIn": "Log ind på en eksisterende konto"
   },
+  "signup": {
+    "start": {
+      "help": "Vi sender dig et link på e-mail, så du kan gøre oprettelsen af din konto færdig.",
+      "agree": "Når du fortsætter, accepterer du <a href=\"{{terms}}\">Servicevilkår</a> og <a href=\"{{privacy}}\">Privatlivspolitik</a>.",
+      "leaveEmpty": "Lad dette felt være tomt",
+      "submit": "Fortsæt"
+    },
+    "sent": {
+      "heading": "Tjek din e-mail",
+      "sentTo": "Vi har sendt en e-mail med et link til at gøre din konto færdig til:",
+      "existing": "Hvis adressen allerede har en konto, fortæller e-mailen i stedet, hvordan du logger ind.",
+      "validity": "Linket virker i 12 timer, én gang.",
+      "spam": "Er den ikke i din indbakke? Tjek din spam-mappe. Du kan bede om en ny e-mail efter 15 minutter.",
+      "again": "Send e-mailen igen",
+      "different": "Brug en anden e-mailadresse"
+    },
+    "finish": {
+      "heading": "Gør din konto færdig",
+      "usernameHelp": "Du bruger det til at logge ind og til at forbinde Node-RED. Brug 5 til 15 små bogstaver, tal og bindestreger. Du kan ikke ændre det senere.",
+      "password": "Vælg en adgangskode",
+      "passwordHelp": "Brug mindst {{min}} tegn. Et par ord, du kan huske, fungerer godt. Mellemrum er tilladt.",
+      "countryHelp": "Vi bruger det til at sende dine enhedsopdateringer til den rigtige Alexa-region.",
+      "addressTaken": "Denne e-mailadresse har allerede en konto. Log ind, eller nulstil din adgangskode."
+    },
+    "expired": {
+      "heading": "Linket er udløbet eller allerede brugt",
+      "validity": "Links virker i 12 timer, én gang.",
+      "again": "Start forfra",
+      "signIn": "Hvis du har gjort din konto færdig, så <a href=\"{{url}}\">log ind</a>."
+    },
+    "ready": "Din konto er klar. Brug dit brugernavn og din adgangskode i indstillingerne for Node-RED-tilføjelsen. Hvis du vil bruge Alexa eller Google Home, så forbind din konto i Alexa-appen eller Google Home-appen."
+  },
   "verify": {
     "heading": "Bekræft din konto",
     "intro": "Bekræftelseskoden fra din e-mail bliver udfyldt nedenfor, når du følger linket. Vælg Bekræft konto for at afslutte.",
@@ -903,6 +935,16 @@
       "thenVerifyText": "Bed derefter om en bekræftelsesmail på {{url}}",
       "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Hvis det ikke var dig, kan du se bort fra denne e-mail. Intet er ændret."
+    },
+    "signup": {
+      "subject": "Gør din {{brand}}-konto færdig",
+      "heading": "Gør din konto færdig",
+      "asked": "Nogen har bedt om at oprette en {{brand}}-konto med denne e-mailadresse.",
+      "finish": "Gør din konto færdig",
+      "finishText": "Åbn dette link for at gøre det færdigt: {{url}}",
+      "validity": "Linket virker i 12 timer, én gang.",
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Hvis det ikke var dig, kan du se bort fra denne e-mail. Der er ikke oprettet nogen konto."
     },
     "resetHelp": {
       "subject": "Nulstilling af din {{brand}}-adgangskode",

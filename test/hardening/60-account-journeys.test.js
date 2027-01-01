@@ -21,6 +21,10 @@ const field = (html, name) =>
     .replace(/&amp;/g, '&');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up checks the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN } = fixtures;
 
   await t.test(
@@ -413,4 +417,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.doesNotMatch(linking.text, /trademark|Google Home|OpenJS/);
     }
   );
+  legacyForm.reset();
 };

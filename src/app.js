@@ -157,6 +157,12 @@ const createServer = async () => {
       require('./services/platform-unlink').start();
     // The mail queue's sender (services/mail); nothing in preview mode
     require('./services/mail').start();
+    // An account a stop left without its topics gets them (email-first
+    // sign-up writes them just after the account)
+    if (!require('./services/preview').enabled())
+      require('./services/account-setup')
+        .repairAsync()
+        .catch((e) => logger.log('error', '[App] Account repair failed: ' + e.name));
   } catch (e) {
     logger.log(
       'error',

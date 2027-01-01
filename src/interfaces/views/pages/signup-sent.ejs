@@ -1,0 +1,21 @@
+<%- include('../fragments/header'); -%>
+<%# Email-first sign-up, screen 2: the same page for every address -%>
+  <main id="main" class="auth-page">
+    <div class="auth" id="signup-sent">
+      <h1><%= t('signup.sent.heading') %></h1>
+      <p class="auth-lead"><%= t('signup.sent.sentTo') %><br><strong class="signup-sent-email" translate="no"><%= email %></strong></p>
+      <p><%= t('signup.sent.existing') %></p>
+      <ul class="register-done-steps">
+        <li><%= t('signup.sent.validity') %></li>
+        <li><%= t('signup.sent.spam') %></li>
+      </ul>
+      <% if (locals.preview) { %><p class="preview-note"><%= t('preview.noEmail') %></p><% } %>
+      <form method="post" action="<%= href('/new-user') %>" class="auth-actions">
+        <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
+        <input type="hidden" name="email" value="<%= email %>">
+        <button class="btn-pill btn-ink" type="submit"><%= t('signup.sent.again') %></button>
+        <a class="btn-pill btn-quiet" href="<%= href('/new-user') %>"><%= t('signup.sent.different') %></a>
+      </form>
+    </div>
+  </main>
+<%- include('../fragments/footer'); -%>

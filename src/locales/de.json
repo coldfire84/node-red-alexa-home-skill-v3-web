@@ -142,6 +142,38 @@
     "intro": "Danach bestätigen Sie Ihre E-Mail-Adresse und fügen Ihre Geräte hinzu.",
     "signIn": "Mit einem bestehenden Konto anmelden"
   },
+  "signup": {
+    "start": {
+      "help": "Wir senden Ihnen einen Link per E-Mail, mit dem Sie Ihr Konto fertig erstellen.",
+      "agree": "Wenn Sie fortfahren, stimmen Sie den <a href=\"{{terms}}\">Nutzungsbedingungen</a> und der <a href=\"{{privacy}}\">Datenschutzerklärung</a> zu.",
+      "leaveEmpty": "Dieses Feld leer lassen",
+      "submit": "Weiter"
+    },
+    "sent": {
+      "heading": "Sehen Sie in Ihre E-Mails",
+      "sentTo": "Wir haben eine E-Mail mit einem Link zum Fertigstellen Ihres Kontos gesendet an:",
+      "existing": "Wenn es zu dieser Adresse schon ein Konto gibt, steht in der E-Mail, wie Sie sich stattdessen anmelden.",
+      "validity": "Der Link funktioniert 12 Stunden lang, einmal.",
+      "spam": "Nicht im Posteingang? Sehen Sie im Spam-Ordner nach. Nach 15 Minuten können Sie eine neue E-Mail anfordern.",
+      "again": "E-Mail erneut senden",
+      "different": "Andere E-Mail-Adresse verwenden"
+    },
+    "finish": {
+      "heading": "Konto fertig erstellen",
+      "usernameHelp": "Damit melden Sie sich an und verbinden Node-RED. Verwenden Sie 5 bis 15 Kleinbuchstaben, Ziffern und Bindestriche. Sie können ihn später nicht ändern.",
+      "password": "Passwort festlegen",
+      "passwordHelp": "Verwenden Sie mindestens {{min}} Zeichen. Ein paar Wörter, die Sie sich merken können, eignen sich gut. Leerzeichen sind erlaubt.",
+      "countryHelp": "Damit senden wir die Aktualisierungen Ihrer Geräte an die richtige Alexa-Region.",
+      "addressTaken": "Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Melden Sie sich an oder setzen Sie Ihr Passwort zurück."
+    },
+    "expired": {
+      "heading": "Dieser Link ist abgelaufen oder wurde schon verwendet",
+      "validity": "Links funktionieren 12 Stunden lang, einmal.",
+      "again": "Neu beginnen",
+      "signIn": "Wenn Sie Ihr Konto schon fertig erstellt haben, <a href=\"{{url}}\">melden Sie sich an</a>."
+    },
+    "ready": "Ihr Konto ist bereit. Verwenden Sie Ihren Benutzernamen und Ihr Passwort in den Einstellungen des Node-RED-Add-ins. Für Alexa oder Google Home verknüpfen Sie Ihr Konto in der Alexa-App oder der Google Home-App."
+  },
   "verify": {
     "heading": "Konto bestätigen",
     "intro": "Wenn Sie dem Link folgen, wird der Bestätigungscode aus Ihrer E-Mail unten eingetragen. Wählen Sie „Konto bestätigen“, um abzuschließen.",
@@ -903,6 +935,16 @@
       "thenVerifyText": "Fordern Sie dann unter {{url}} eine Bestätigungs-E-Mail an.",
       "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren. Es wurde nichts geändert."
+    },
+    "signup": {
+      "subject": "Stellen Sie Ihr {{brand}}-Konto fertig",
+      "heading": "Konto fertig erstellen",
+      "asked": "Jemand hat mit dieser E-Mail-Adresse ein {{brand}}-Konto angefordert.",
+      "finish": "Konto fertig erstellen",
+      "finishText": "Öffnen Sie diesen Link, um es fertig zu erstellen: {{url}}",
+      "validity": "Der Link funktioniert 12 Stunden lang, einmal.",
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Wenn Sie das nicht waren, ignorieren Sie diese E-Mail. Es wurde kein Konto erstellt."
     },
     "resetHelp": {
       "subject": "Zurücksetzen Ihres {{brand}}-Passworts",

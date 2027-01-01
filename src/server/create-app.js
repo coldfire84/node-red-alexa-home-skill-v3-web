@@ -429,6 +429,8 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use('/help', require('../routes/help')); // Help articles
   app.use('/api/ghome', require('../routes/ghome')); // Google Home API
   app.use('/api/v1', require('../routes/alexa')); // Alexa API
+  // Email-first sign-up, before the older sign-up form it replaces
+  app.use('/', require('../routes/signup'));
   app.use('/', require('../routes/default'));
   ///////////////////////////////////////////////////////////////////////////
   // Error Handler

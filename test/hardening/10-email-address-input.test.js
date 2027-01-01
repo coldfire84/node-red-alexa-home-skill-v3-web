@@ -4,6 +4,10 @@ const assert = require('assert/strict');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN } = fixtures;
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
   const lostPasswords = () => mongoose.connection.db.collection('lostpasswords').countDocuments();
@@ -39,4 +43,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(res.text, /The email address is not in the right format/);
     }
   });
+  legacyForm.reset();
 };

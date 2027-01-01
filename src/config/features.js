@@ -128,6 +128,13 @@ const duplicateBridgeEmails = feature('duplicate-bridge-emails');
 /** Temperature and motion sensors in Google: on all, or for a test account. */
 const googleSensors = feature('google-sensors');
 
+/**
+ * Sign-up asks for the email address first (routes/signup.js). On unless
+ * FLAG_OVERRIDES turns it off, which puts back the form of earlier
+ * releases.
+ */
+const emailFirstSignUp = (f = flags()) => f.getBooleanValue('email-first-sign-up', true) === true;
+
 const MODES = {
   off: { offline: 'off', silent: 'off' },
   log: { offline: 'log', silent: 'log' },
@@ -157,6 +164,7 @@ function decisionsWith(f) {
     record: valueOf('notice-recording', f),
     unused: valueOf('unused-account-emails', f),
     duplicate: valueOf('duplicate-bridge-emails', f),
+    emailFirstSignUp: emailFirstSignUp(f),
     fastAnswers: Object.assign({}, modes),
   };
 }
@@ -184,6 +192,7 @@ module.exports = {
   unusedAccountEmails,
   duplicateBridgeEmails,
   googleSensors,
+  emailFirstSignUp,
   fastAnswersModes,
   decisionsWith,
 };

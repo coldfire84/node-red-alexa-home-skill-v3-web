@@ -82,11 +82,12 @@ the service runs and can be changed at any time by a release or by
 | `notice-recording` | release | Off until 5 January 2027 00:00 UTC, then on | Records each Node-RED bridge's status, account history and the add-in version group, which Privacy Policy revision 3 describes. | `RECORD_BRIDGES`, `RECORD_TRAFFIC`, `RECORD_ADDIN_VERSIONS` |
 | `unused-account-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Lets the Delete unused accounts task send warning emails and start new deletions. While off, a run only finishes deletions already started. The task must also be switched on in Admin. | `NOTICE_LIVE` in code |
 | `duplicate-bridge-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. While off, these cases are only counted. | `EMAIL_DUPLICATE_INSTALLS` |
+| `email-first-sign-up` | release | On | Sign-up asks for the email address first and creates the account from the emailed link. Off puts back the sign-up form of earlier releases; links already sent still work. | The sign-up form with username, password and country |
 | `fast-answers` | ops | `log` | Early answers for commands that cannot succeed: `off`, `log` (count what would be answered), `silent` (answer for accounts whose Node-RED has stopped answering, count the rest) or `on` (answer both). | `FAST_ANSWERS`, `FAST_ANSWERS_SILENT` |
 | `google-sensors` | ops | `off` | Temperature and motion sensors in Google Home: `off` or `all`. See Google sensors below. | None |
 
-The three release flags turn on by themselves at the Privacy Policy
-effective date. No restart or change is needed on the day. The app refuses
+The three release flags tied to the Privacy Policy turn on by themselves
+at its effective date. No restart or change is needed on the day. The app refuses
 to start if a release flag would be on before that date, and always treats
 them as off in a preview copy.
 

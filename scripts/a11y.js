@@ -12,6 +12,8 @@
 //                    My account (default samk)
 //   A11Y_ADMIN       a superuser test account for the admin pages (default opsadmin)
 //   A11Y_PASSWORD    the password of both (synthetic accounts only)
+//   A11Y_FINISH_PATH the path of a sign-up link (/new-user/finish/...), for
+//                    the finish page's states (skipped when not set)
 //   A11Y_LANGS       languages (default en,de,ja)
 //   A11Y_THEMES      themes (default light,dark)
 //   A11Y_WIDTHS      viewport widths (default 1440,390)
@@ -42,6 +44,7 @@ const BASE = (process.env.A11Y_BASE || 'http://localhost:3000').replace(
 const USER = process.env.A11Y_USER || 'samk';
 const ADMIN = process.env.A11Y_ADMIN || 'opsadmin';
 const PASSWORD = process.env.A11Y_PASSWORD || 'Correct-Horse-42';
+const FINISH_PATH = process.env.A11Y_FINISH_PATH || '';
 const LANGS = (process.env.A11Y_LANGS || 'en,de,ja').split(',');
 const THEMES = (process.env.A11Y_THEMES || 'light,dark').split(',');
 const WIDTHS = (process.env.A11Y_WIDTHS || '1440,390').split(',').map(Number);
@@ -82,6 +85,13 @@ const COUNTRY_NAME = (code) =>
   ').text';
 const HOLD_SUBMIT =
   "window.__sent = null; XMLHttpRequest.prototype.send = function (body) { window.__sent = String(body || ''); }; const s = document.getElementById('submit'); s.disabled = false; s.click(); await wait(300);";
+// A plain form's answer, drawn in the page: the check stays on one page,
+// where a real send would navigate away
+const DRAW_ANSWER =
+  "const form = document.getElementById('submit').form; const r = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); const html = await r.text(); document.open(); document.write(html); document.close(); await wait(1000);";
+// What a plain form would send, without sending it
+const FORM_VALUES =
+  "window.__sent = new URLSearchParams(new FormData(document.getElementById('country').form)).toString(); await wait(100);";
 const COUNTRY_AGREES = (want) =>
   "{ const f = document.getElementById('country'); const flag = document.querySelector('.country-field .country-flag'); const want = " +
   want +
@@ -109,82 +119,64 @@ const STATES = [
     url: '/login',
     run: "window.siteBusy.start(document.querySelector('[data-busy-label]')); await wait(300);",
   },
-  { name: 'register', url: '/new-user' },
+  // Sign-up (routes/signup.js): the email address, its problem, the
+  // "Check your email" page (it sends an email: a local stack only) and an
+  // unknown link
+  { name: 'sign-up', url: '/new-user' },
   {
-    // The form sent empty: the summary of problems and one above each field
-    name: 'register-problems',
+    name: 'sign-up-problem',
     url: '/new-user',
-    run: "document.getElementById('submit').click(); await wait(1500);",
+    run: "document.getElementById('email').value = 'not an address'; " + DRAW_ANSWER,
   },
   {
-    // A password typed and shown with the field's Show button
-    name: 'register-password-shown',
+    name: 'sign-up-sent',
     url: '/new-user',
-    run: "document.getElementById('password').value = 'Typed-Password-1'; document.getElementById('password-toggle').click(); await wait(300);",
+    run: "document.getElementById('email').value = 'a11y-check@example.test'; " + DRAW_ANSWER,
   },
-  {
-    // A taken username (the admin test account's), so no account is
-    // created
-    name: 'register-username-taken',
-    url: '/new-user',
-    run:
-      "const v = (id, x) => { document.getElementById(id).value = x; }; v('username', " +
-      JSON.stringify(ADMIN) +
-      "); v('email', 'a11y-check@example.test'); v('country', 'GB'); v('password', " +
-      JSON.stringify(PASSWORD) +
-      "); document.getElementById('submit').click(); await wait(1500);",
-  },
-  // The country field from the keyboard: Tab reaches the select (the flag
-  // is not a stop), the arrow keys change it, and the form sends what it
-  // shows
-  {
-    name: 'register-country-keyboard',
-    url: '/new-user',
-    keys: [{ focus: '#email' }, { key: 'Tab' }, { key: 'ArrowDown' }, { key: 'ArrowDown' }],
-    run:
-      "window.__focus = document.activeElement.id; window.__index = document.getElementById('country').selectedIndex; " +
-      HOLD_SUBMIT,
-    expect:
-      "if (window.__focus !== 'country') return 'Tab did not reach the country field'; if (window.__index !== 2) return 'the arrow keys did not change the country'; " +
-      COUNTRY_AGREES("document.getElementById('country').options[2].value") +
-      " return '';",
-  },
-  // Typing the start of a country's name chooses it, and the form sends
-  // that country (in 0.62, typing after the default left the code empty)
-  {
-    name: 'register-country-typed',
-    url: '/new-user',
-    keys: [{ focus: '#country' }, { typeFrom: COUNTRY_NAME('DE') + '.slice(0, 4)' }, { key: 'Tab' }],
-    run: HOLD_SUBMIT,
-    expect: COUNTRY_AGREES("'DE'") + " return '';",
-  },
-  // A browser filling the field in without focus (input and change, as
-  // Chromium's autofill sends them): the flag and the code follow
-  {
-    name: 'register-country-autofill',
-    url: '/new-user',
-    run:
-      "const f = document.getElementById('country'); f.value = 'DE'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); await wait(100); " +
-      HOLD_SUBMIT,
-    expect: COUNTRY_AGREES("'DE'") + " return '';",
-  },
-  // A filled-in country the list does not have leaves none chosen, and the
-  // server's problem shows under the field
-  {
-    name: 'register-country-unknown',
-    url: '/new-user',
-    run: "const f = document.getElementById('country'); f.value = 'XX'; f.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('submit').click(); await wait(1500);",
-    expect:
-      COUNTRY_AGREES("''") +
-      " const p = document.getElementById('country-problem'); if (p.hidden || !p.textContent.trim()) return 'no problem under the country field'; if (document.getElementById('country').getAttribute('aria-invalid') !== 'true') return 'the field is not marked invalid'; return '';",
-  },
-  {
-    // The "Check your email" state the page shows once the account is made
-    // (as register.js shows it; no account is created by this check)
-    name: 'register-done',
-    url: '/new-user',
-    run: "window.siteRegister.showDone('a11y-check@example.test'); await wait(300);",
-  },
+  { name: 'sign-up-link-expired', url: '/new-user/finish/a11y-synthetic-token' },
+  // The finish page needs a link from a sign-up email: A11Y_FINISH_PATH,
+  // the link's path (/new-user/finish/...). Opening it changes nothing, so
+  // every run can use it within its 12 hours. Skipped when not set. The
+  // form is never sent (FORM_VALUES): each refused finish counts against
+  // the link, which ends after a few
+  ...(FINISH_PATH
+    ? [
+        { name: 'sign-up-finish', url: FINISH_PATH },
+        // The country field from the keyboard: from the password, Tab
+        // reaches its Show button, then the select (the flag is not a
+        // stop); the arrow keys change it, and the form sends what it shows
+        {
+          name: 'sign-up-finish-country-keyboard',
+          url: FINISH_PATH,
+          keys: [{ focus: '#password' }, { key: 'Tab' }, { key: 'Tab' }, { key: 'ArrowDown' }, { key: 'ArrowDown' }],
+          run:
+            "window.__focus = document.activeElement.id; window.__index = document.getElementById('country').selectedIndex; " +
+            FORM_VALUES,
+          expect:
+            "if (window.__focus !== 'country') return 'Tab did not reach the country field (' + window.__focus + ')'; if (window.__index < 1) return 'the arrow keys did not change the country'; " +
+            COUNTRY_AGREES("document.getElementById('country').value") +
+            " return '';",
+        },
+        // Typing the start of a country's name chooses it
+        {
+          name: 'sign-up-finish-country-typed',
+          url: FINISH_PATH,
+          keys: [{ focus: '#country' }, { typeFrom: COUNTRY_NAME('DE') + '.slice(0, 4)' }, { key: 'Tab' }],
+          run: FORM_VALUES,
+          expect: COUNTRY_AGREES("'DE'") + " return '';",
+        },
+        // A browser filling the field in without focus: the flag and the
+        // code follow
+        {
+          name: 'sign-up-finish-country-autofill',
+          url: FINISH_PATH,
+          run:
+            "const f = document.getElementById('country'); f.value = 'DE'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); await wait(100); " +
+            FORM_VALUES,
+          expect: COUNTRY_AGREES("'DE'") + " return '';",
+        },
+      ]
+    : []),
   { name: 'verify', url: '/verify/a11y-synthetic-token' },
   { name: 'verify-no-token', url: '/verify' },
   { name: 'verify-resend', url: '/verify-resend' },
