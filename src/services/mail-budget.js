@@ -126,6 +126,14 @@ function create({
           times.operational.length >= budget.operationalPerHour)
       );
     },
+    /** The places used in the hour to now, by lane. */
+    used(now = Date.now()) {
+      budget.room(now);
+      return {
+        account: times.account.length,
+        operational: times.operational.length,
+      };
+    },
     /** Counts one send made at the time at, such as one made before a restart. */
     seed(at, { lane = 'account' } = {}) {
       if (!LANES.includes(lane))

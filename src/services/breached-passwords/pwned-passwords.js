@@ -55,6 +55,27 @@ function hashParts(password) {
   };
 }
 
+// One line of a range answer: the 35 hex characters after the prefix, a
+// colon, and a count
+const ANSWER_LINE = /^[0-9A-F]{35}:\d+$/i;
+/** Whether a range answer has the expected form: at least one line, each well formed. */
+function wellFormed(answer) {
+  const lines = String(answer)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.length > 0 && lines.every((line) => ANSWER_LINE.test(line));
+}
+
+/** Resolves what promise resolves, or rejects once ms have passed. */
+function within(promise, ms) {
+  let timer;
+  const late = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('deadline')), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 /** Whether a range answer lists the suffix with a count above 0. */
 function listed(answer, suffix) {
   for (const line of String(answer).split(/\r?\n/)) {
@@ -66,8 +87,10 @@ function listed(answer, suffix) {
 
 /**
  * A checker: checkPassword(password) resolves 'breached', 'ok' or
- * 'unavailable' (a timeout or any failure). get(path, headers, timeoutMs)
- * is the HTTP call (replaced in tests).
+ * 'unavailable' (no whole answer within timeoutMs, an answer not in the
+ * range form, or any failure). get(path, headers, timeoutMs) is the HTTP
+ * call (replaced in tests); timeoutMs is also the deadline for the whole
+ * answer, not only for a quiet socket.
  */
 function create({
   get = httpsGet,
@@ -78,11 +101,15 @@ function create({
     async checkPassword(password) {
       const { prefix, suffix } = hashParts(password);
       try {
-        const answer = await get(
-          '/range/' + prefix,
-          { 'Add-Padding': 'true', 'User-Agent': 'web-app-password-check' },
+        const answer = await within(
+          get(
+            '/range/' + prefix,
+            { 'Add-Padding': 'true', 'User-Agent': 'web-app-password-check' },
+            timeoutMs
+          ),
           timeoutMs
         );
+        if (!wellFormed(answer)) return 'unavailable';
         return listed(answer, suffix) ? 'breached' : 'ok';
       } catch (e) {
         return 'unavailable';
@@ -91,4 +118,4 @@ function create({
   };
 }
 
-module.exports = { create, hashParts, listed, HOST, PREFIX_LENGTH };
+module.exports = { create, hashParts, listed, wellFormed, HOST, PREFIX_LENGTH };

@@ -20,6 +20,7 @@ const config = require('../config/settings');
 // are in its account lane (services/mail-budget.js).
 ///////////////////////////////////////////////////////////////////////////
 const linkTokens = require('./link-tokens');
+const preview = require('./preview');
 const logger = require('../loaders/logger');
 const templates = require('./email-templates');
 const { translator } = require('./i18n');
@@ -72,6 +73,12 @@ function resetSiteCount() {
  * bound was reached (nothing queued; the answer is the same).
  */
 async function queueAsync(kind, address, input) {
+  // A preview copy admits nothing (the live app's quotas) and queues
+  // nothing (counted by the queue)
+  if (preview.enabled()) {
+    await mail.send(kind, input);
+    return true;
+  }
   const limit = require('./mail/kinds').get(kind).admission;
   const reservation = limit ? await admission.admitAsync(address, limit) : null;
   if (limit && !reservation) {

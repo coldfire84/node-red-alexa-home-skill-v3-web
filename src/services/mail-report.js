@@ -33,27 +33,20 @@ async function countsSince(since) {
   return counts;
 }
 
-/** Places left this hour per lane, from the sends the queue records. */
-async function roomAsync(now, settings = mailBudget.settingsFrom()) {
-  const rows = await MailMessage.aggregate([
-    {
-      $match: {
-        finishedAt: { $gt: new Date(now.getTime() - HOUR_MS) },
-        outcome: 'sent',
-      },
-    },
-    { $group: { _id: '$lane', count: { $sum: 1 } } },
-  ]);
-  const used = { account: 0, operational: 0 };
-  for (const r of rows) used[r._id] = r.count;
+/**
+ * Places left this hour per lane, as the sender counts them (every SMTP
+ * attempt, from its hourly limits in this process: services/mail-budget.js).
+ */
+async function roomAsync(now, budget = mailBudget.shared()) {
+  const used = budget.used(now.getTime());
   const total = used.account + used.operational;
-  const left = Math.max(0, settings.perHour - total);
+  const left = Math.max(0, budget.perHour - total);
   return {
-    perHour: settings.perHour,
+    perHour: budget.perHour,
     account: left,
     operational: Math.min(
       left,
-      Math.max(0, settings.operationalPerHour - used.operational)
+      Math.max(0, budget.operationalPerHour - used.operational)
     ),
   };
 }
@@ -166,4 +159,4 @@ async function reportAsync(
   };
 }
 
-module.exports = { reportAsync, STUCK_SHOWN, DAILY_DAYS };
+module.exports = { reportAsync, roomAsync, STUCK_SHOWN, DAILY_DAYS };

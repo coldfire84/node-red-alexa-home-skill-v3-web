@@ -59,6 +59,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.ok(
         r.room.account <= r.room.perHour && r.room.operational <= r.room.account
       );
+      // The room is the sender's own count: every attempt, failed or not
+      const mailBudget = require(path.join(SRC, 'services', 'mail-budget'));
+      const budget = mailBudget.create({ perHour: 5, operationalPerHour: 2, warn() {} });
+      budget.take(now.getTime(), { lane: 'account' });
+      budget.take(now.getTime(), { lane: 'operational' });
+      assert.deepEqual(await report.roomAsync(now, budget), { perHour: 5, account: 3, operational: 1 });
     }
   );
 
