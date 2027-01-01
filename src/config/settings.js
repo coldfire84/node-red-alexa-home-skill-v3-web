@@ -80,7 +80,7 @@ const TABLE = [
   { name: 'MAIL_FROM', type: 'email', show: 'value', about: 'From address of email. Unset: MAIL_USER.' },
   { name: 'MAIL_PORT', type: 'port', default: 465, show: 'value', about: 'SMTP port. Unset: 465.' },
   { name: 'MAIL_SECURE', type: 'bool', default: true, show: 'value', about: 'true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent.' },
-  { name: 'MAIL_PLAINTEXT_LOCAL', type: 'bool', default: false, show: 'value', about: 'Local tests only (Mailpit): SMTP without TLS. Never set on a server.' },
+  { name: 'MAIL_PLAINTEXT_LOCAL', type: 'bool', default: false, show: 'value', about: 'Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start.' },
   { name: 'MAIL_PER_SECOND', type: 'whole', min: 1, show: 'value', about: 'Emails a second, at most. Unset: 1.' },
   { name: 'MAIL_SIGNUP_PER_HOUR', type: 'whole', min: 1, show: 'value', about: 'Sign-up link emails in any hour, site-wide, at most. Unset: 20.' },
   { name: 'MAIL_HOURLY_LIMIT', type: 'whole', min: 1, show: 'value', about: 'Emails in any hour, at most. Unset: 45.' },

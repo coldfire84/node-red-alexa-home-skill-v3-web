@@ -467,9 +467,37 @@ module.exports = async (t, { mail, fixtures, SRC }) => {
         }
         assert.equal(smtp.optionsFrom({ MAIL_SECURE: false }).requireTLS, true);
         assert.equal(smtp.optionsFrom({}).requireTLS, true);
+        for (const host of ['localhost', '127.0.0.2', '::1', 'mailpit'])
+          assert.equal(
+            smtp.optionsFrom({
+              MAIL_SERVER: host,
+              MAIL_SECURE: false,
+              MAIL_PLAINTEXT_LOCAL: true,
+            }).requireTLS,
+            false,
+            host
+          );
+        // Plain SMTP to any other host: TLS still required, and mail does
+        // not start
+        const plaintext = require(
+          path.join(SRC, 'services', 'mail', 'plaintext')
+        );
+        for (const host of [
+          'smtp.example.com',
+          '10.0.0.5',
+          '127.example.com',
+          undefined,
+        ]) {
+          const env = {
+            MAIL_SERVER: host,
+            MAIL_SECURE: false,
+            MAIL_PLAINTEXT_LOCAL: true,
+          };
+          assert.equal(smtp.optionsFrom(env).requireTLS, true, String(host));
+          assert.equal(plaintext.refused(env), true, String(host));
+        }
         assert.equal(
-          smtp.optionsFrom({ MAIL_SECURE: false, MAIL_PLAINTEXT_LOCAL: true })
-            .requireTLS,
+          plaintext.refused({ MAIL_SERVER: 'smtp.example.com' }),
           false
         );
       }

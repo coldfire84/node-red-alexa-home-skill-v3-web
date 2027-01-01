@@ -85,7 +85,8 @@
   `MAIL_PER_SECOND` (1) and `MAIL_SIGNUP_PER_HOUR` (20). With
   `MAIL_SECURE=false` the connection must upgrade with STARTTLS, or
   nothing is sent; `MAIL_PLAINTEXT_LOCAL` (false) allows plain SMTP for
-  a local test server only.
+  a local test server only (localhost, a loopback address, or the mail
+  test's Mailpit). Set with any other `MAIL_SERVER`, mail does not start.
 - The flag `email-first-sign-up` (on) puts back the older sign-up form
   when set off in `FLAG_OVERRIDES`.
 - New collections: `mailmessages`, `mailadmissions`, `mailsuppressions`,

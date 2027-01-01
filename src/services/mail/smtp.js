@@ -21,6 +21,7 @@ const config = require('../../config/settings');
 const defaults = require('../../config/mail-defaults');
 const logger = require('../../loaders/logger');
 const { outcomeOf, recipientGone } = require('../mail-outcome');
+const plaintext = require('./plaintext');
 
 const DEFAULT_PORT = 465;
 
@@ -31,8 +32,9 @@ function optionsFrom(env = config.get()) {
     secure: env.MAIL_SECURE !== false,
     // Plain SMTP (MAIL_SECURE false) must upgrade with STARTTLS before
     // the login or any message, or nothing is sent; only a local test
-    // server (MAIL_PLAINTEXT_LOCAL) may be used without TLS
-    requireTLS: env.MAIL_PLAINTEXT_LOCAL !== true,
+    // server (MAIL_PLAINTEXT_LOCAL, services/mail/plaintext.js) may be
+    // used without TLS
+    requireTLS: !plaintext.allowed(env),
     auth: { user: env.MAIL_USER, pass: env.MAIL_PASSWORD },
     // One connection, so the deadline can close it (close() below)
     pool: true,

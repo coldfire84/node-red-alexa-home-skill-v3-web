@@ -65,7 +65,11 @@ function settingWarnings(values) {
   const warnings = [];
   // SMTP without TLS is for a local test server only
   if (values.MAIL_PLAINTEXT_LOCAL === true)
-    warnings.push('MAIL_PLAINTEXT_LOCAL is set: email is sent without TLS');
+    warnings.push(
+      require('../services/mail/plaintext').refused(values)
+        ? 'MAIL_PLAINTEXT_LOCAL is set for a mail server that is not local: mail does not start'
+        : 'MAIL_PLAINTEXT_LOCAL is set: email is sent without TLS'
+    );
   // Test accounts (config/features.js): how many, never who
   const testers = require('./features').parseTestAccounts(
     values.FEATURE_TEST_ACCOUNTS

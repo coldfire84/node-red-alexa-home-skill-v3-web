@@ -26,6 +26,8 @@
 const logger = require('../../loaders/logger');
 const defaults = require('../../config/mail-defaults');
 const preview = require('../preview');
+const config = require('../../config/settings');
+const plaintext = require('./plaintext');
 const kinds = require('./kinds');
 const queue = require('./queue');
 const MailMessage = require('../../models/mail-message');
@@ -154,13 +156,29 @@ function mailerClass(kind) {
   };
 }
 
+/**
+ * Starts the sender; nothing in preview mode, and nothing when plain SMTP
+ * is set for a mail server that is not local (services/mail/plaintext.js).
+ */
+function start() {
+  if (preview.enabled()) return Promise.resolve();
+  if (plaintext.refused(config.get())) {
+    logger.log(
+      'error',
+      '[Mail] Not started: MAIL_PLAINTEXT_LOCAL is set, but MAIL_SERVER is not a local test server. Remove MAIL_PLAINTEXT_LOCAL to send with TLS.'
+    );
+    return Promise.resolve();
+  }
+  return sender.startAsync();
+}
+
 module.exports = {
   send,
   sendAndWait,
   mailerClass,
   useNotifications,
   stats,
-  start: () => (preview.enabled() ? Promise.resolve() : sender.startAsync()),
+  start,
   stopAsync: () => sender.stopAsync(),
   whenIdle: () => sender.whenIdle(),
   status: () => sender.status(),

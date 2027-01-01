@@ -56,7 +56,7 @@ spaces included.
 | `MAIL_FROM` | None | No | No | From address of email. Unset: MAIL_USER. |
 | `MAIL_PORT` | `465` | No | No | SMTP port. Unset: 465. |
 | `MAIL_SECURE` | `true` | No | No | true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent. |
-| `MAIL_PLAINTEXT_LOCAL` | `false` | No | No | Local tests only (Mailpit): SMTP without TLS. Never set on a server. |
+| `MAIL_PLAINTEXT_LOCAL` | `false` | No | No | Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start. |
 | `MAIL_PER_SECOND` | None | No | No | Emails a second, at most. Unset: 1. |
 | `MAIL_SIGNUP_PER_HOUR` | None | No | No | Sign-up link emails in any hour, site-wide, at most. Unset: 20. |
 | `MAIL_HOURLY_LIMIT` | None | No | No | Emails in any hour, at most. Unset: 45. |
