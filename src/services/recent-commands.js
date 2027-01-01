@@ -28,7 +28,8 @@ const FENCE_MS = 60 * 60 * 1000;
 // enabled(): whether recording runs; enabled(username): whether this
 // account's data is recorded (a test account's always, from the notice
 // date; config/features.js)
-const enabledFromEnv = (...who) => require('../config/features').recording.gate(...who);
+const enabledFromEnv = (...who) =>
+  require('../config/features').recording.gate(...who);
 
 function createRecentCommands(options = {}) {
   const settings = Object.assign(
@@ -57,8 +58,15 @@ function createRecentCommands(options = {}) {
   function add(account, { platform, endpointId, name, outcome }) {
     try {
       // An id (text or ObjectId) or an account
-      const who = account && typeof account === 'object' && !account._bsontype ? account : undefined;
-      const accountId = who ? (who.id !== undefined ? who.id : who._id) : account;
+      const who =
+        account && typeof account === 'object' && !account._bsontype
+          ? account
+          : undefined;
+      const accountId = who
+        ? who.id !== undefined
+          ? who.id
+          : who._id
+        : account;
       if (!accountId || !settings.enabled(who)) return null;
       const key = String(accountId);
       const at = settings.now();

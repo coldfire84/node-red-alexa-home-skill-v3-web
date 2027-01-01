@@ -499,13 +499,11 @@ async function main() {
         let queued;
         try {
           queued = await waitFor('a retry', () =>
-            users
-              .collection('mailmessages')
-              .findOne({
-                kind: 'signup-link',
-                state: 'queued',
-                attempts: { $gte: 1 },
-              })
+            users.collection('mailmessages').findOne({
+              kind: 'signup-link',
+              state: 'queued',
+              attempts: { $gte: 1 },
+            })
           );
         } finally {
           podman(['unpause', NAME + '-mailpit']);

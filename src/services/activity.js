@@ -99,7 +99,8 @@ const PARTS = ['total', 'service', 'node_red', 'relay'];
 // enabled(): whether recording runs; enabled(username): whether this
 // account's data is recorded (a test account's always, from the notice
 // date; config/features.js)
-const enabledFromEnv = (...who) => require('../config/features').recording.gate(...who);
+const enabledFromEnv = (...who) =>
+  require('../config/features').recording.gate(...who);
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 const dayDate = (day) => new Date(day + 'T00:00:00Z');
 /** The _id range of one account's documents. */

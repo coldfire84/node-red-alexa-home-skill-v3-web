@@ -137,7 +137,10 @@ async function totalsAsync(now) {
 }
 
 /** Everything the page shows. status: the sender's status(). */
-async function reportAsync(status = require('./mail').status(), now = new Date()) {
+async function reportAsync(
+  status = require('./mail').status(),
+  now = new Date()
+) {
   const [hour, day, room, oldest, stuck, totals] = await Promise.all([
     countsSince(new Date(now.getTime() - HOUR_MS)),
     countsSince(new Date(now.getTime() - DAY_MS)),

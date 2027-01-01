@@ -14,12 +14,7 @@ const {
   withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
-const {
-  googleTypeOf,
-  isSensor,
-  SENSOR,
-  CURTAIN,
-} = require('./google-types');
+const { googleTypeOf, isSensor, SENSOR, CURTAIN } = require('./google-types');
 const sensors = require('./google-sensors');
 const features = require('../config/features');
 const bridgeSupport = require('./bridge-support');

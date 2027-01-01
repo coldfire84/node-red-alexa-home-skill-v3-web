@@ -222,7 +222,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         'no deletion email queued'
       );
       assert.equal(
-        await MailAdmission.countDocuments({ _id: new RegExp('^' + accountMail.keyOf(u.email) + '\\|') }),
+        await MailAdmission.countDocuments({
+          _id: new RegExp('^' + accountMail.keyOf(u.email) + '\\|'),
+        }),
         0,
         'no limit records'
       );

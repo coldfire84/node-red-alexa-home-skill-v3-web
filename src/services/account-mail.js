@@ -76,17 +76,24 @@ async function queueAsync(kind, address, input) {
   const reservation = limit ? await admission.admitAsync(address, limit) : null;
   if (limit && !reservation) {
     stats.limited += 1;
-    logger.log('info', '[Account Mail] Not queued: a limit was reached', { kind });
+    logger.log('info', '[Account Mail] Not queued: a limit was reached', {
+      kind,
+    });
     return false;
   }
   try {
-    await mail.send(kind, Object.assign({}, input, { admission: reservation || undefined }));
+    await mail.send(
+      kind,
+      Object.assign({}, input, { admission: reservation || undefined })
+    );
     return true;
   } catch (e) {
     await admission.releaseAsync(reservation).catch(() => {});
     if (e instanceof mail.QueueFull) {
       stats.limited += 1;
-      logger.log('warn', '[Account Mail] Not queued: the mail queue is full', { kind });
+      logger.log('warn', '[Account Mail] Not queued: the mail queue is full', {
+        kind,
+      });
       return false;
     }
     throw e;
@@ -177,7 +184,8 @@ async function answerAsync(res, started, status, text, job) {
 const brand = () => config.get().BRAND;
 const host = () => config.get().WEB_HOSTNAME;
 const Account = () => require('../models/account');
-const beingDeleted = (account) => Boolean(account.deleting && account.deleting.at);
+const beingDeleted = (account) =>
+  Boolean(account.deleting && account.deleting.at);
 
 /**
  * The verification email for an account not yet verified, with a new link
@@ -197,7 +205,11 @@ function verificationAsync(account, locale) {
  * has the address typed, if it still needs verifying: decided when sent.
  */
 function verificationForAddressAsync(address, locale) {
-  return queueAsync('verify', address, { to: address, locale, key: 'address:' + keyOf(address) });
+  return queueAsync('verify', address, {
+    to: address,
+    locale,
+    key: 'address:' + keyOf(address),
+  });
 }
 
 /** The verify kind's email (services/mail/kinds.js). */
@@ -206,7 +218,8 @@ async function prepareVerificationAsync(message) {
     ? await Account().findById(message.account)
     : await Account().findOne({ email: message.to });
   // Only an account that still needs verifying, in its language
-  if (!account || account.isVerified === true || beingDeleted(account)) return NOT_NEEDED;
+  if (!account || account.isVerified === true || beingDeleted(account))
+    return NOT_NEEDED;
   const { token, hash } = linkTokens.create();
   await VerifyEmail.create({
     user: account._id,
@@ -215,8 +228,25 @@ async function prepareVerificationAsync(message) {
     token: hash,
   });
   const text = translator(account.language || message.locale);
-  const body = templates.render('verifyEmail', { token, username: account.username, fqdn: host(), brand: brand(), change: false }, text);
-  return Object.assign({ to: account.email, account: account._id, subject: text.t('email.verify.subject', { brand: brand() }) }, body);
+  const body = templates.render(
+    'verifyEmail',
+    {
+      token,
+      username: account.username,
+      fqdn: host(),
+      brand: brand(),
+      change: false,
+    },
+    text
+  );
+  return Object.assign(
+    {
+      to: account.email,
+      account: account._id,
+      subject: text.t('email.verify.subject', { brand: brand() }),
+    },
+    body
+  );
 }
 
 // The account's address that matches the one typed (ignoring case): its
@@ -271,7 +301,10 @@ async function prepareExistingAsync(message) {
   if (!account || beingDeleted(account)) return NOT_NEEDED;
   if (!takeSitePlace(Date.now())) {
     stats.limited += 1;
-    logger.log('info', '[Account Mail] Not sent: the hourly cap for this email was reached');
+    logger.log(
+      'info',
+      '[Account Mail] Not sent: the hourly cap for this email was reached'
+    );
     return NOT_NEEDED;
   }
   let uuid = null;
@@ -287,13 +320,27 @@ async function prepareExistingAsync(message) {
     uuid = await newResetLinkAsync(account);
   }
   const text = translator(account.language || message.locale);
-  const body = templates.render('existingAccount', { username: account.username, fqdn: host(), brand: brand(), uuid }, text);
-  return Object.assign({ to: message.to, subject: text.t('email.existing.subject', { brand: brand() }) }, body);
+  const body = templates.render(
+    'existingAccount',
+    { username: account.username, fqdn: host(), brand: brand(), uuid },
+    text
+  );
+  return Object.assign(
+    {
+      to: message.to,
+      subject: text.t('email.existing.subject', { brand: brand() }),
+    },
+    body
+  );
 }
 
 /** Lost password (POST /lost-password): whether to send, decided when sent. */
 function resetAsync(address, locale) {
-  return queueAsync('reset', address, { to: address, locale, key: 'address:' + keyOf(address) });
+  return queueAsync('reset', address, {
+    to: address,
+    locale,
+    key: 'address:' + keyOf(address),
+  });
 }
 
 /**
@@ -327,16 +374,38 @@ async function prepareResetAsync(message) {
       accounts: users.map((u) => String(u._id)),
     });
     const text = translator(message.locale);
-    const body = templates.render('resetHelp', { fqdn: host(), brand: brand(), contact: emailChange.supportEmail() }, text);
-    return Object.assign({ to: email, kind: 'reset-help', subject: text.t('email.resetHelp.subject', { brand: brand() }) }, body);
+    const body = templates.render(
+      'resetHelp',
+      { fqdn: host(), brand: brand(), contact: emailChange.supportEmail() },
+      text
+    );
+    return Object.assign(
+      {
+        to: email,
+        kind: 'reset-help',
+        subject: text.t('email.resetHelp.subject', { brand: brand() }),
+      },
+      body
+    );
   }
   // Bound to the account's emailRevision: once a new address is verified
   // the link resets nothing (a change only started leaves it working)
   const account = users[0];
   const uuid = await newResetLinkAsync(account);
   const text = translator(account.language || message.locale);
-  const body = templates.render('resetPassword', { uuid, username: account.username, fqdn: host(), brand: brand() }, text);
-  return Object.assign({ to: email, account: account._id, subject: text.t('email.reset.subject', { brand: brand() }) }, body);
+  const body = templates.render(
+    'resetPassword',
+    { uuid, username: account.username, fqdn: host(), brand: brand() },
+    text
+  );
+  return Object.assign(
+    {
+      to: email,
+      account: account._id,
+      subject: text.t('email.reset.subject', { brand: brand() }),
+    },
+    body
+  );
 }
 
 /** The deleted kind's email. */

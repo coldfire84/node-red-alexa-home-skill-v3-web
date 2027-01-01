@@ -122,7 +122,9 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       let tries = 0;
       mail.respond = (m) => {
         if (m.to === u.email) tries += 1;
-        return m.to === u.email ? { outcome: 'unavailable' } : { outcome: 'sent' };
+        return m.to === u.email
+          ? { outcome: 'unavailable' }
+          : { outcome: 'sent' };
       };
       let res;
       try {
@@ -133,7 +135,11 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       }
       assert.equal(res.status, 200);
       assert.equal(res.body.confirmation, 'not sent');
-      assert.equal(tries, 1, 'tried, then cancelled: it is not tried again later');
+      assert.equal(
+        tries,
+        1,
+        'tried, then cancelled: it is not tried again later'
+      );
       assert.equal(await Account.exists({ _id: u._id }), null);
       await nothingHolds(u.email);
     }

@@ -41,7 +41,8 @@ const MAX_THROTTLED = 100000;
 // enabled(): whether recording runs; enabled(username): whether this
 // account's data is recorded (a test account's always, from the notice
 // date; config/features.js)
-const enabledFromEnv = (...who) => require('../config/features').recording.gate(...who);
+const enabledFromEnv = (...who) =>
+  require('../config/features').recording.gate(...who);
 
 /**
  * Account(): the account model; enabled(): whether to record; now(): the
