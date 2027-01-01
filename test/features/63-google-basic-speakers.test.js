@@ -74,6 +74,16 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(await support.supportsNewCommandsAsync(user), true, 'one 0.5.0 bridge online');
     testFlags.set('notice-recording', 'off');
     assert.equal(await support.supportsNewCommandsAsync(user), false, 'recording off');
+    // Recording on for a test account only: this account's records are
+    // not kept up to date, so they do not count
+    process.env.FEATURE_TEST_ACCOUNTS = 'someone-else';
+    try {
+      assert.equal(await support.supportsNewCommandsAsync(user), false, 'recording on for another account only');
+      process.env.FEATURE_TEST_ACCOUNTS = 'someone-else, ' + user.username;
+      assert.equal(await support.supportsNewCommandsAsync(user), true, 'recording on for this test account');
+    } finally {
+      delete process.env.FEATURE_TEST_ACCOUNTS;
+    }
     testFlags.set('notice-recording', 'on');
   });
 

@@ -9,8 +9,14 @@
 // scene, the volume change reaches the flow without its steps, and mute is
 // not supported. So those commands are offered (in SYNC and Alexa
 // discovery) and sent only while supportsNewCommandsAsync says so, and it
-// fails closed: with no bridge record, or while bridges are not recorded
-// (services/bridges.js), they are not offered.
+// fails closed: with no bridge record, or while the account's bridges are
+// not recorded (services/bridges.js, the flag notice-recording for that
+// account), they are not offered.
+//
+// Known gap: the check reads the records, not the bridges subscribed now.
+// An older bridge not seen for BRIDGE_WINDOW_MS that comes back shares the
+// account's command topic, so it can get a new command before its first
+// message records it; from then on the account is not offered them.
 const logger = require('../loaders/logger');
 const { compare } = require('../config/add-in-releases');
 
@@ -32,7 +38,7 @@ const timeOf = (value) => (value ? new Date(value).getTime() : NaN);
 async function supportsNewCommandsAsync(account, now = Date.now()) {
   const bridges = require('./bridges');
   try {
-    if (!account || !bridges.settings.enabled()) return false;
+    if (!account || !bridges.settings.enabled(account)) return false;
     const since = now - BRIDGE_WINDOW_MS;
     const records = await bridges.forAccountAsync(account);
     const legacy = records.some(
