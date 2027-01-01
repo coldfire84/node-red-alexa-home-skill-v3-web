@@ -105,7 +105,7 @@ const sendStateAsync = async (token, response, username, googleLink) => {
 // (services/bridge-support.js), read only when one of devices uses them.
 // Without it, none of these is offered.
 const offersAsync = async (account, devices = []) => ({
-  sensors: features.googleSensors(account),
+  sensors: features.googleSensors.gate(account),
   newCommands:
     devices.some(usesNewCommands) &&
     (await bridgeSupport.supportsNewCommandsAsync(account)),

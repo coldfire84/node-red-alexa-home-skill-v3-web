@@ -122,6 +122,10 @@ function run(env = settings.environment()) {
   for (const key of overdue) warnings.push('flag ' + key + ' is past its removal date');
   for (const [key, variant] of overrides)
     warnings.push('FLAG_OVERRIDES sets ' + key + ' to ' + variant);
+  // Test accounts (config/features.js): how many, never who
+  const testers = require('./features').parseTestAccounts(values.FEATURE_TEST_ACCOUNTS).length;
+  if (testers)
+    warnings.push('FEATURE_TEST_ACCOUNTS names ' + testers + (testers === 1 ? ' account' : ' accounts') + ', which get every account feature at its fullest');
 
   // 5. Add-in releases
   try {

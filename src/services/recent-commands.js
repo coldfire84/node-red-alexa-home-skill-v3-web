@@ -24,13 +24,16 @@ const IDLE_MS = 24 * 60 * 60 * 1000;
 const SWEEP_MS = 10 * 60 * 1000;
 const FENCE_MS = 60 * 60 * 1000;
 
-// The flag notice-recording (config/features.js); never in preview mode
-const enabledFromEnv = () => require('../config/features').recordNoticeData();
+// The flag notice-recording (config/features.js); never in preview mode.
+// enabled(): whether recording runs; enabled(username): whether this
+// account's data is recorded (a test account's always, from the notice
+// date; config/features.js)
+const enabledFromEnv = (...who) => require('../config/features').recording.gate(...who);
 
 function createRecentCommands(options = {}) {
   const settings = Object.assign(
     {
-      enabled: () => enabledFromEnv(),
+      enabled: (...who) => enabledFromEnv(...who),
       now: () => Date.now(),
       perAccount: PER_ACCOUNT,
       maxAccounts: MAX_ACCOUNTS,
@@ -46,13 +49,17 @@ function createRecentCommands(options = {}) {
   let timer = null;
 
   /**
-   * One command of account (its id): { platform, endpointId, name,
-   * outcome }. Returns the entry (the caller may add ms once timed), or
-   * null when not recorded. Never throws.
+   * One command of account (the account, { id, username }; an id alone
+   * is never taken for a test account): { platform,
+   * endpointId, name, outcome }. Returns the entry (the caller may add ms
+   * once timed), or null when not recorded. Never throws.
    */
-  function add(accountId, { platform, endpointId, name, outcome }) {
+  function add(account, { platform, endpointId, name, outcome }) {
     try {
-      if (!settings.enabled() || !accountId) return null;
+      // An id (text or ObjectId) or an account
+      const who = account && typeof account === 'object' && !account._bsontype ? account : undefined;
+      const accountId = who ? (who.id !== undefined ? who.id : who._id) : account;
+      if (!accountId || !settings.enabled(who)) return null;
       const key = String(accountId);
       const at = settings.now();
       const until = fences.get(key);

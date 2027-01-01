@@ -51,6 +51,11 @@ function flagRows() {
           reason = preview ? 'off in the preview' : 'off until the privacy notice date';
         }
       }
+      // Test accounts: how many are named, never who
+      const fullest = features.fullestOf(f.key);
+      const named = features.testAccounts().length;
+      if (fullest !== undefined && named)
+        reason += '; ' + named + ' test ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest);
       return Object.assign({}, f, { shown: value, reasonText: reason });
     });
 }

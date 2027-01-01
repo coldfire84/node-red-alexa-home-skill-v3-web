@@ -59,8 +59,10 @@ const MAX_ENTRIES = 50000;
 const MAX_PER_ACCOUNT = 20;
 const MAX_RUNS = 8;
 
-// The flag duplicate-bridge-emails (config/features.js)
-const enabledFromEnv = () => require('../config/features').duplicateBridgeEmails();
+// The flag duplicate-bridge-emails (config/features.js): emailEnabled()
+// whether it emails at all, emailEnabled(username) whether it emails this
+// account (a test account always, from the notice date)
+const enabledFromEnv = (...who) => require('../config/features').duplicateBridgeEmails.gate(...who);
 
 /**
  * Whether runs (oldest first, no two the same in a row) has A, B, A one
@@ -290,7 +292,7 @@ function createDuplicateInstalls({
   /** Emails the account owner about entry's incident, at most once. */
   async function notifyAsync(entry) {
     const time = now();
-    if (!emailEnabled()) {
+    if (!emailEnabled(entry.username)) {
       stats.notEmailed += 1;
       return 'off';
     }
@@ -342,6 +344,12 @@ function createDuplicateInstalls({
           { _id: claim._id, 'duplicateInstallNotice.reservedAt': time },
           { $unset: { 'duplicateInstallNotice.reservedAt': 1 } }
         );
+      // The account found is the one emailed: checked again by its name
+      if (!emailEnabled(claim.username)) {
+        await release();
+        stats.notEmailed += 1;
+        return 'off';
+      }
       let email;
       try {
         email = buildEmail(claim);

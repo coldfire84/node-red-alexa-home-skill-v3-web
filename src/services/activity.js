@@ -95,8 +95,11 @@ const OUTCOME = {
 };
 const PARTS = ['total', 'service', 'node_red', 'relay'];
 
-// The flag notice-recording (config/features.js); never in preview mode
-const enabledFromEnv = () => require('../config/features').recordNoticeData();
+// The flag notice-recording (config/features.js); never in preview mode.
+// enabled(): whether recording runs; enabled(username): whether this
+// account's data is recorded (a test account's always, from the notice
+// date; config/features.js)
+const enabledFromEnv = (...who) => require('../config/features').recording.gate(...who);
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 const dayDate = (day) => new Date(day + 'T00:00:00Z');
 /** The _id range of one account's documents. */
@@ -156,7 +159,7 @@ function failedIndexes(error, count) {
 function createActivity(options = {}) {
   const settings = Object.assign(
     {
-      enabled: () => enabledFromEnv(),
+      enabled: (...who) => enabledFromEnv(...who),
       now: () => new Date(),
       collection: () => mongoose.connection.collection('accountdays'),
       stateCollection: () => mongoose.connection.collection('activitystate'),
@@ -210,7 +213,8 @@ function createActivity(options = {}) {
    */
   function add(who, field, n = 1) {
     try {
-      if (!settings.enabled() || !who || !(n > 0)) return;
+      // Per account: a test account is known by its username only
+      if (!who || !(n > 0) || !settings.enabled(who)) return;
       const id = who.id !== undefined ? who.id : who._id;
       const username = who.username;
       let map;

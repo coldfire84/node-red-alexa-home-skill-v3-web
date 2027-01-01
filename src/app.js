@@ -214,7 +214,7 @@ notifications.addChannel(notifications.emailChannel());
 if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
   bridgeNotifications.attach(mqtt.mqttClient);
-  // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
+  // The add-in version group per account (the flag notice-recording)
   addInVersions.attach(mqtt.mqttClient);
   // Two copies of one install replacing each other (email off unless
   // EMAIL_DUPLICATE_INSTALLS=1)

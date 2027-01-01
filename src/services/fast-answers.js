@@ -172,10 +172,13 @@ const NO_RECORDS = {
 /**
  * The modes of the two rule sets from the flag fast-answers
  * (config/features.js): offline (rules 1 to 5) and silent (rule 6), each
- * off, log or on.
+ * off, log or on. modesFromFlag(username): that account's (a test account
+ * gets on; no username, the flag's);
+ * modesFromFlag(): the widest, for the work the accounts share (reading
+ * the broker and the bridges' device lists).
  */
-function modesFromFlag() {
-  return require('../config/features').fastAnswersModes();
+function modesFromFlag(...who) {
+  return require('../config/features').fastAnswersModes(...who);
 }
 
 /** A device id as the lists and commands are compared: canonical text. */
@@ -188,8 +191,8 @@ function createFastAnswers(options = {}) {
   const settings = Object.assign(
     {
       now: Date.now,
-      fastMode: () => modesFromFlag().offline,
-      silentMode: () => modesFromFlag().silent,
+      fastMode: (...who) => modesFromFlag(...who).offline,
+      silentMode: (...who) => modesFromFlag(...who).silent,
       bridgeRecords: NO_RECORDS,
       // Whether a bridge had a duplicate-bridge incident in the last
       // 30 minutes (duplicate-installs.js)
@@ -667,7 +670,7 @@ function createFastAnswers(options = {}) {
   /** A command to the account got no answer at all in time (rule 7). */
   function timedOut(username) {
     try {
-      if (settings.silentMode() === 'off') return;
+      if (settings.silentMode(username) === 'off') return;
       const time = now();
       let circuit = circuits.get(username);
       if (!circuit) {
@@ -728,8 +731,8 @@ function createFastAnswers(options = {}) {
    */
   function decide({ username, endpointId, messageIds = [], connected: up }) {
     try {
-      const fast = settings.fastMode();
-      const silent = settings.silentMode();
+      const fast = settings.fastMode(username);
+      const silent = settings.silentMode(username);
       if (fast === 'off' && silent === 'off') return null;
       const time = now();
       sweepRecords(time);

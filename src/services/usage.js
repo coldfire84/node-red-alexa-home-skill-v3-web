@@ -403,7 +403,7 @@ function createUsage(options = {}) {
       const account = context.account;
       if (account) activity.command(account, platform, outcome);
       const entry = account
-        ? recentCommands.add(account.id, {
+        ? recentCommands.add(account, {
             platform,
             endpointId: context.endpointId,
             name: displayName(counted),

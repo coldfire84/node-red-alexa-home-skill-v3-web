@@ -132,12 +132,14 @@ const read = (query) =>
 const retryDelay = (attempt) =>
   draining ? 0 : options.retryBaseMs * Math.pow(2, attempt - 1);
 
-function entryFor(id) {
+function entryFor(id, username) {
   const key = String(id);
   let entry = accounts.get(key);
   if (!entry) {
     entry = {
       id,
+      // For the account's history (services/activity.js)
+      username: undefined,
       timer: null,
       // The wait after a link (linked()), before the inventory is due
       linkTimer: null,
@@ -155,6 +157,7 @@ function entryFor(id) {
     };
     accounts.set(key, entry);
   }
+  if (typeof username === 'string' && username !== '') entry.username = username;
   return entry;
 }
 
@@ -187,7 +190,7 @@ function record(user, endpointIds, isDelete, opts) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
+  const entry = entryFor(user._id, user.username);
   const ids = (Array.isArray(endpointIds) ? endpointIds : [endpointIds])
     .filter((id) => id !== undefined && id !== null)
     .map(Number);
@@ -254,7 +257,7 @@ function staleAlexa(user, endpointIds) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
+  const entry = entryFor(user._id, user.username);
   for (const id of [].concat(endpointIds).map(Number)) {
     if (!Number.isFinite(id)) continue;
     entry.alexa.deleted.add(id);
@@ -273,7 +276,7 @@ function resyncGoogle(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
+  const entry = entryFor(user._id, user.username);
   entry.google.pending = true;
   schedule(entry);
 }
@@ -288,7 +291,7 @@ function verified(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  announce(entryFor(user._id));
+  announce(entryFor(user._id, user.username));
 }
 
 /**
@@ -302,7 +305,7 @@ function revised(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  announce(entryFor(user._id));
+  announce(entryFor(user._id, user.username));
 }
 
 /**
@@ -387,7 +390,7 @@ function linked(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  const entry = entryFor(user._id);
+  const entry = entryFor(user._id, user.username);
   stats.links += 1;
   if (entry.linkTimer) clearTimeout(entry.linkTimer);
   entry.linkTimer = setTimeout(
@@ -470,7 +473,7 @@ function run(entry, platform, send, keep, size) {
       stats[platform][outcome] += 1;
       usage.notification(platform, outcome);
       // A device change notification sent, for the account's history
-      if (outcome === 'sent') activity.deviceChange({ id: entry.id }, platform);
+      if (outcome === 'sent') activity.deviceChange({ id: entry.id, username: entry.username }, platform);
     })
     .catch((e) => {
       if (e instanceof DatabaseError) {

@@ -5,8 +5,8 @@
 // use that trait with the queryOnly* attribute for that trait set to true".
 // A reading goes to Google only once a flow has reported it; until every
 // trait has one, QUERY answers deviceNotReady. Temperature and motion
-// sensors are behind the google-sensors flag (off, test, all); test shows
-// them only to the accounts named in GOOGLE_SENSORS_TEST_ACCOUNTS.
+// sensors are behind the google-sensors flag (off, all); while it is off,
+// the accounts named in FEATURE_TEST_ACCOUNTS get them.
 const assert = require('assert/strict');
 const path = require('path');
 const request = require('supertest');
@@ -78,18 +78,17 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(await state.reportable.google(await stored(celsius), await ghome.offersAsync(user, [celsius])), undefined);
     });
 
-    await t.test('the flag on test shows them to the named accounts only', async () => {
-      testFlags.set('google-sensors', 'test');
+    await t.test('the flag off still shows them to test accounts, and to them only', async () => {
       const tester = await fixtures.createUser({ activeServices: ['Google'] });
       const testerSensor = await create(tester, 'Office Sensor', ['TemperatureSensor'], ['TEMPERATURE_SENSOR']);
-      process.env.GOOGLE_SENSORS_TEST_ACCOUNTS = 'someone-else, ' + tester.username.toUpperCase();
+      process.env.FEATURE_TEST_ACCOUNTS = 'someone-else, ' + tester.username.toUpperCase();
       try {
         const testerDevices = await sync(await fixtures.bearerToken(tester));
         assert.ok(testerDevices[String(testerSensor.endpointId)], 'a named account gets it');
         const devices = await sync();
         assert.equal(devices[String(celsius.endpointId)], undefined, 'others do not');
       } finally {
-        delete process.env.GOOGLE_SENSORS_TEST_ACCOUNTS;
+        delete process.env.FEATURE_TEST_ACCOUNTS;
       }
       assert.equal((await sync(await fixtures.bearerToken(tester)))[String(testerSensor.endpointId)], undefined, 'none named: none');
     });
