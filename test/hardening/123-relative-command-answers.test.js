@@ -339,4 +339,201 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       );
     }
   });
+
+  const gLight = device(
+    ['PowerController', 'BrightnessController'],
+    'LIGHT',
+    {},
+    { power: 'ON', brightness: 40 }
+  );
+  const gBlind = device(
+    ['RangeController'],
+    'INTERIOR_BLIND',
+    {},
+    { rangeValue: 40 }
+  );
+  const gSpeaker = device(
+    ['Speaker'],
+    'SPEAKER',
+    {},
+    { volume: 20, mute: false }
+  );
+  const gThermostat = device(
+    ['ThermostatController'],
+    'THERMOSTAT',
+    { temperatureScale: 'CELSIUS', thermostatModes: ['HEAT', 'OFF'] },
+    { thermostatSetPoint: 20, thermostatMode: 'HEAT' }
+  );
+  const gFan = device(
+    ['PowerController', 'RangeController'],
+    'FAN',
+    {},
+    { rangeValue: 3 }
+  );
+  const states = async (d, command, params) =>
+    ghome.statesAfterCommand(
+      { command: 'action.devices.commands.' + command, params },
+      await ghome.buildSyncDeviceAsync(d),
+      d
+    );
+
+  await t.test(
+    'Google: a relative command gives no state for what changed',
+    async () => {
+      const cases = [
+        [gLight, 'BrightnessRelative', { brightnessRelativePercent: 10 }],
+        [gLight, 'BrightnessRelative', { brightnessRelativeWeight: -2 }],
+        [gBlind, 'OpenCloseRelative', { openRelativePercent: 5 }],
+        [gBlind, 'OpenCloseRelative', { openRelativePercent: -100 }],
+        [gSpeaker, 'volumeRelative', { relativeSteps: 2 }],
+        [gSpeaker, 'volumeRelative', { volumeRelativeLevel: -3 }],
+        [
+          gThermostat,
+          'TemperatureRelative',
+          { thermostatTemperatureRelativeDegree: 2 },
+        ],
+        [
+          gThermostat,
+          'TemperatureRelative',
+          { thermostatTemperatureRelativeWeight: -1 },
+        ],
+        [gFan, 'SetFanSpeedRelativeSpeed', { fanSpeedRelativeWeight: 1 }],
+      ];
+      const wrong = [];
+      for (const [d, command, params] of cases) {
+        const given = await states(d, command, params);
+        if (Object.keys(given).length)
+          wrong.push(
+            command +
+              ' ' +
+              JSON.stringify(params) +
+              ': ' +
+              JSON.stringify(given)
+          );
+      }
+      assert.deepEqual(wrong, []);
+    }
+  );
+
+  await t.test('Google: absolute commands answer as before', async () => {
+    assert.deepEqual(await states(gLight, 'OnOff', { on: false }), {
+      on: false,
+    });
+    assert.deepEqual(
+      await states(gLight, 'BrightnessAbsolute', { brightness: 70 }),
+      { brightness: 70 }
+    );
+    assert.deepEqual(await states(gBlind, 'OpenClose', { openPercent: 60 }), {
+      openPercent: 60,
+    });
+    assert.deepEqual(await states(gSpeaker, 'setVolume', { volumeLevel: 35 }), {
+      currentVolume: 35,
+    });
+    assert.deepEqual(await states(gSpeaker, 'mute', { mute: true }), {
+      isMuted: true,
+    });
+    assert.deepEqual(
+      await states(gThermostat, 'ThermostatTemperatureSetpoint', {
+        thermostatTemperatureSetpoint: 21,
+      }),
+      { thermostatTemperatureSetpoint: 21 }
+    );
+  });
+
+  await t.test(
+    'Google EXECUTE: a relative change with an absolute one keeps online and the absolute value',
+    async () => {
+      const user = await fixtures.createUser();
+      const token = await fixtures.bearerToken(user);
+      const blindStored = await fixtures.createDevice(user, {
+        friendlyName: 'Lounge Blind',
+        capabilities: ['RangeController'],
+        displayCategories: ['INTERIOR_BLIND'],
+        reportState: true,
+        state: { rangeValue: 40, time: new Date().toISOString() },
+      });
+      const lightStored = await fixtures.createDevice(user, {
+        friendlyName: 'Lounge Lamp',
+        capabilities: ['PowerController', 'BrightnessController'],
+        displayCategories: ['LIGHT'],
+        reportState: true,
+        state: { power: 'OFF', brightness: 40, time: new Date().toISOString() },
+      });
+      // Sends one EXECUTE and acknowledges every message Node-RED gets for it
+      // (one per execution)
+      const run = async (stored, requestId, execution) => {
+        const topic = 'command/' + user.username + '/' + stored.endpointId;
+        const from = broker.published.length;
+        const pending = request(app)
+          .post('/api/ghome/action')
+          .set('Authorization', 'Bearer ' + token)
+          .send({
+            requestId,
+            inputs: [
+              {
+                intent: 'action.devices.EXECUTE',
+                payload: {
+                  commands: [
+                    { devices: [{ id: String(stored.endpointId) }], execution },
+                  ],
+                },
+              },
+            ],
+          })
+          .then((r) => r);
+        let published = [];
+        for (let i = 0; i < 100 && published.length < execution.length; i++) {
+          published = broker.published
+            .slice(from)
+            .filter((p) => p.topic === topic);
+          if (published.length < execution.length)
+            await new Promise((r) => setTimeout(r, 20));
+        }
+        assert.equal(published.length, execution.length, 'sent to Node-RED');
+        for (const p of published) {
+          broker.emit(
+            'message',
+            'response/' + user.username + '/' + stored.endpointId,
+            Buffer.from(
+              JSON.stringify({
+                messageId: JSON.parse(p.message).requestId,
+                success: true,
+              })
+            )
+          );
+        }
+        const res = await pending;
+        assert.equal(res.status, 200);
+        return res.body.payload.commands;
+      };
+      const relative = {
+        command: 'action.devices.commands.OpenCloseRelative',
+        params: { openRelativePercent: 5 },
+      };
+      assert.deepEqual(await run(blindStored, 'relative-only', [relative]), [
+        {
+          ids: [String(blindStored.endpointId)],
+          status: 'SUCCESS',
+          states: { online: true },
+        },
+      ]);
+      const onAndBrighter = [
+        { command: 'action.devices.commands.OnOff', params: { on: true } },
+        {
+          command: 'action.devices.commands.BrightnessRelative',
+          params: { brightnessRelativePercent: 20 },
+        },
+      ];
+      assert.deepEqual(
+        await run(lightStored, 'on-and-brighter', onAndBrighter),
+        [
+          {
+            ids: [String(lightStored.endpointId)],
+            status: 'SUCCESS',
+            states: { online: true, on: true },
+          },
+        ]
+      );
+    }
+  );
 };

@@ -150,7 +150,7 @@ async function planAsync({
     entry.states = Object.assign(
       { online: true },
       ...entry.sends.map((send) =>
-        statesAfterCommand(send.execution, syncDevice, entry.dbDevice)
+        statesAfterCommand(send.execution, syncDevice)
       )
     );
   }
