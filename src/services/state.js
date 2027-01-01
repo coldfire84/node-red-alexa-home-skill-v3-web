@@ -791,6 +791,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       var motionWrite = motionFields(dev, storedState);
       var write = stateWrite(
         deviceJSON.capabilities,
+        Object.keys(payload.state),
         storedState,
         plainState(dev.state),
         dt
@@ -1219,22 +1220,29 @@ function withState(device, state) {
   return copy;
 }
 
-// The update pipeline for a state report: only the properties the report
-// changed (and the time) are written. A property of an interface the device
+// The update pipeline for a state report: the properties the report
+// carries or changed (and the time) are written, so a value it states is
+// stored even when it matches what was read (an OFF after an ON stored
+// meanwhile). A property of an interface the device
 // had when it was read (default-state.js) is written only while one that
 // owns it is still ticked. So a report read before an edit cannot undo it:
 // a default the edit added stays, and a value of an interface it unticked
 // is not stored again. Properties the report removed (a colour when a
 // colour temperature is set) are removed. capabilities: the device's as
-// read; before: its stored state as read, without its time; after: the
-// state the report gives; now: ISO text
-function stateWrite(capabilities, before, after, now) {
+// read; carried: the property names the report gives; before: its stored
+// state as read, without its time; after: the state the report gives; now:
+// ISO text
+function stateWrite(capabilities, carried, before, after, now) {
   const had = new Set(Array.isArray(capabilities) ? capabilities : []);
   const ticked = { $ifNull: ['$capabilities', []] };
   const set = { 'state.time': { $literal: now } };
   for (const property of Object.keys(after)) {
     if (property === 'time') continue;
-    if (util.isDeepStrictEqual(after[property], before[property])) continue;
+    if (
+      !carried.includes(property) &&
+      util.isDeepStrictEqual(after[property], before[property])
+    )
+      continue;
     const value = { $literal: after[property] };
     const owners = propertyOwners(property);
     set['state.' + property] = !owners.some((c) => had.has(c))

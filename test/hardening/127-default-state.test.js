@@ -295,13 +295,37 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  // Runs fn once, just after the next Devices.findOne (the report's read)
+  const afterRead = async (between, fn) => {
+    const findOne = Devices.findOne;
+    Devices.findOne = function (...args) {
+      Devices.findOne = findOne;
+      return findOne.apply(this, args).then(async (doc) => {
+        await between();
+        return doc;
+      });
+    };
+    try {
+      return await fn();
+    } finally {
+      Devices.findOne = findOne;
+    }
+  };
+
   await t.test(
-    'a state report read before an edit cannot undo it',
+    'a state report read before an edit cannot undo it, nor report what it undid',
     async () => {
       const state = require(path.join(SRC, 'services', 'state'));
-      const device = await fixtures.createDevice(user, {
+      const linked = await fixtures.createUser();
+      await fixtures.Account.updateOne(
+        { _id: linked._id },
+        { $set: { activeServices: ['Amazon', 'Google'] } }
+      );
+      const linkedAgent = await fixtures.login(app, linked);
+      const device = await fixtures.createDevice(linked, {
         capabilities: ['PowerController', 'Speaker'],
-        displayCategories: ['OTHER'],
+        displayCategories: ['LIGHT'],
+        reportState: true,
         state: {
           power: 'OFF',
           volume: 10,
@@ -309,34 +333,87 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           time: '2026-12-31T10:00:00.000Z',
         },
       });
-      // The edit (Brightness ticked, Speaker unticked) lands after the
-      // report read the device and before it writes
-      const findOne = Devices.findOne;
-      Devices.findOne = function (...args) {
-        Devices.findOne = findOne;
-        return findOne.apply(this, args).then(async (doc) => {
-          const res = await save(device, {
-            capabilities: ['PowerController', 'BrightnessController'],
-          });
-          assert.equal(res.status, 201);
-          return doc;
-        });
+      const saved = Object.assign({}, state.reporters);
+      const reported = {};
+      state.reporters.alexa = async (u, d) => {
+        reported.alexa = await state.reportable.alexa(d);
+        return true;
+      };
+      state.reporters.google = async (u, d) => {
+        reported.google = await state.reportable.google(d);
+        return true;
       };
       try {
-        const outcome = await state.updateDeviceState(
-          user.username,
-          device.endpointId,
-          { state: { power: 'ON', volume: 20 } }
+        // The edit (Brightness ticked, Speaker unticked) lands after the
+        // report read the device and before it writes
+        const outcome = await afterRead(
+          async () => {
+            const res = await linkedAgent
+              .post('/device/' + device._id)
+              .set('Origin', SITE_ORIGIN)
+              .send(
+                Object.assign((await Devices.findById(device._id)).toJSON(), {
+                  capabilities: ['PowerController', 'BrightnessController'],
+                })
+              );
+            assert.equal(res.status, 201);
+          },
+          () =>
+            state.updateDeviceState(linked.username, device.endpointId, {
+              state: { power: 'ON', volume: 20 },
+            })
         );
         assert.equal(outcome.outcome, 'updated');
+        for (let i = 0; i < 50 && !(reported.alexa && reported.google); i++)
+          await new Promise((r) => setTimeout(r, 20));
       } finally {
-        Devices.findOne = findOne;
+        Object.assign(state.reporters, saved);
       }
       const after = await stateOf(device);
       assert.equal(after.power, 'ON', 'the report is stored');
       assert.equal(after.brightness, 75, 'the default the edit added stays');
       assert.equal(after.volume, undefined, 'an unticked value is not stored');
       assert.equal(after.mute, undefined);
+      // Reported: only what was accepted
+      const alexa = Object.fromEntries(
+        reported.alexa
+          .filter((p) => p.namespace !== 'Alexa.EndpointHealth')
+          .map((p) => [p.name, p.value])
+      );
+      assert.deepEqual(alexa, { powerState: 'ON', brightness: 75 });
+      assert.deepEqual(reported.google, { on: true, brightness: 75 });
+    }
+  );
+
+  await t.test(
+    'a value a report carries is written even when it matches what was read',
+    async () => {
+      const state = require(path.join(SRC, 'services', 'state'));
+      const device = await fixtures.createDevice(user, {
+        capabilities: ['PowerController', 'BrightnessController'],
+        displayCategories: ['LIGHT'],
+        state: {
+          power: 'OFF',
+          brightness: 40,
+          time: '2026-12-31T10:00:00.000Z',
+        },
+      });
+      // ON is stored (by another writer) after this OFF report was read
+      const outcome = await afterRead(
+        () =>
+          Devices.updateOne(
+            { _id: device._id },
+            { $set: { 'state.power': 'ON' } }
+          ),
+        () =>
+          state.updateDeviceState(user.username, device.endpointId, {
+            state: { power: 'OFF', brightness: 50 },
+          })
+      );
+      assert.equal(outcome.outcome, 'updated');
+      const after = await stateOf(device);
+      assert.equal(after.power, 'OFF', 'the explicit OFF is not lost');
+      assert.equal(after.brightness, 50);
     }
   );
 
