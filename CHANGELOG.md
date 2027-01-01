@@ -1,6 +1,6 @@
 # Changes
 
-## 0.66.0 (Unreleased)
+## 0.66.0
 
 ### Users
 
