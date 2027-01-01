@@ -74,8 +74,6 @@ const openModal = (button) =>
 // flag is decoration. These snippets run in the page, in every language:
 // a country's name is read from the select, not written here.
 //   COUNTRY_NAME(code)   the option's text, for the keyboard steps to type
-//   HOLD_SUBMIT          sends the form, keeping what it would send
-//                        (window.__sent) without sending it
 //   COUNTRY_AGREES(want) returns the problem when the select, the flag and
 //                        what the form sends do not all agree on the code
 //                        that the expression want gives ('' for none)
@@ -83,8 +81,6 @@ const COUNTRY_NAME = (code) =>
   "[...document.getElementById('country').options].find((o) => o.value === " +
   JSON.stringify(code) +
   ').text';
-const HOLD_SUBMIT =
-  "window.__sent = null; XMLHttpRequest.prototype.send = function (body) { window.__sent = String(body || ''); }; const s = document.getElementById('submit'); s.disabled = false; s.click(); await wait(300);";
 // A plain form's answer, drawn in the page: the check stays on one page,
 // where a real send would navigate away
 const DRAW_ANSWER =

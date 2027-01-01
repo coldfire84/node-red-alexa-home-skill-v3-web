@@ -36,7 +36,7 @@ function keyOf(address) {
 }
 
 const dayOf = (now) => now.toISOString().slice(0, 10);
-const isDuplicate = (e) => e && e.code === 11000;
+const { isDuplicateKeyError: isDuplicate } = require('../account-indexes');
 
 /**
  * Admits one email of kind to address at now: resolves the reservation

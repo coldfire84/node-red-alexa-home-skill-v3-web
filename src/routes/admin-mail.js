@@ -11,16 +11,12 @@ const config = require('../config/settings');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const adminRole = require('../services/admin-role');
-const notifications = require('../services/notifications');
+const { dayText, timeText } = require('../services/notifications');
 const report = require('../services/mail-report');
-const { dayText, timeText } = notifications;
+// The Admin pages' sign-in check
+const { ensureAuthenticated } = require('./admin-settings');
 
 const router = express.Router();
-
-function ensureAuthenticated(req, res, next) {
-  if (req.isAuthenticated()) return next();
-  return res.redirect('/login');
-}
 
 router.get(
   '/mail',

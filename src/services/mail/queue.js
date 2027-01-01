@@ -20,7 +20,7 @@ class QueueFull extends Error {
   }
 }
 
-const isDuplicate = (e) => e && e.code === 11000;
+const { isDuplicateKeyError: isDuplicate } = require('../account-indexes');
 const newClaim = () => crypto.randomBytes(12).toString('hex');
 const SCRUB = {
   to: 1,

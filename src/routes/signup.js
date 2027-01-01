@@ -21,7 +21,10 @@ const {
 } = require('../loaders/limiter');
 const { isEmailAddress } = require('../services/web-utils');
 const { readCookie } = require('../services/request-language');
-const { CASE_INSENSITIVE } = require('../services/account-indexes');
+const {
+  CASE_INSENSITIVE,
+  isDuplicateKeyError,
+} = require('../services/account-indexes');
 const accountMail = require('../services/account-mail');
 const accountSetup = require('../services/account-setup');
 const passwordPolicy = require('../services/password-policy');
@@ -49,7 +52,6 @@ const reservedNames = () => [
 
 const brand = () => config.get().BRAND;
 const page = (req, key) => req.t(key) + ' | ' + brand();
-const isDuplicateKeyError = (e) => Boolean(e && e.code === 11000);
 
 // Pages with a link's code, or an address: not kept by caches, and the
 // code is not sent on to other sites. same-origin, not no-referrer: with

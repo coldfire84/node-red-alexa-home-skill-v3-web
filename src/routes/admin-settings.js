@@ -91,3 +91,4 @@ router.get('/settings', defaultLimiter, ensureAuthenticated, adminOnly, async (r
 
 module.exports = router;
 module.exports.flagRows = flagRows;
+module.exports.ensureAuthenticated = ensureAuthenticated;

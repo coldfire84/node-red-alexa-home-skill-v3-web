@@ -184,13 +184,21 @@ function schedule(entry, delayMs) {
   if (entry.timer.unref) entry.timer.unref();
 }
 
-function record(user, endpointIds, isDelete, opts) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
+// The account's entry, or null when nothing is to be sent: no account,
+// fenced (unless fence is false) or a preview copy (counted as skipped)
+function entryToTell(user, { fence }) {
+  if (!user || user._id === undefined) return null;
+  if (fence && fenced(user._id)) return null;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
-    return;
+    return null;
   }
-  const entry = entryFor(user._id, user.username);
+  return entryFor(user._id, user.username);
+}
+
+function record(user, endpointIds, isDelete, opts) {
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   const ids = (Array.isArray(endpointIds) ? endpointIds : [endpointIds])
     .filter((id) => id !== undefined && id !== null)
     .map(Number);
@@ -252,12 +260,8 @@ const deleted = (user, endpointIds, opts) =>
  * a DeleteReport for them, and nothing for Google or Node-RED.
  */
 function staleAlexa(user, endpointIds) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id, user.username);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   for (const id of [].concat(endpointIds).map(Number)) {
     if (!Number.isFinite(id)) continue;
     entry.alexa.deleted.add(id);
@@ -271,12 +275,8 @@ function staleAlexa(user, endpointIds) {
  * one Request Sync, not counted as the owner's use.
  */
 function resyncGoogle(user) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id, user.username);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   entry.google.pending = true;
   schedule(entry);
 }
@@ -286,12 +286,13 @@ function resyncGoogle(user) {
  * Node-RED at once, replacing any message left for the name before.
  */
 function verified(user) {
-  if (!user || user._id === undefined) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  announce(entryFor(user._id, user.username));
+  announceNow(user);
+}
+
+// The account's revision to Node-RED at once, fenced or not
+function announceNow(user) {
+  const entry = entryToTell(user, { fence: false });
+  if (entry) announce(entry);
 }
 
 /**
@@ -300,12 +301,7 @@ function verified(user) {
  * the revision, at once.
  */
 function revised(user) {
-  if (!user || user._id === undefined) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  announce(entryFor(user._id, user.username));
+  announceNow(user);
 }
 
 /**
@@ -385,12 +381,8 @@ async function forgetAccountAsync(account, ms = 2000) {
  * wait starts it again (one send, with the newest link's token).
  */
 function linked(user) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id, user.username);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   stats.links += 1;
   if (entry.linkTimer) clearTimeout(entry.linkTimer);
   entry.linkTimer = setTimeout(
