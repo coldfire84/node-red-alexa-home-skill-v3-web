@@ -36,11 +36,17 @@ const config = require('../config/settings');
 //                        in a row over at least 30 s with no message of any
 //                        kind from the account's Node-RED in the last 10
 //                        minutes open a circuit for 5 minutes (renewed by
-//                        each further timeout). While open, commands are
-//                        answered ENDPOINT_UNREACHABLE (Google
+//                        each further timeout). When the account's Node-RED
+//                        was last seen (lastSeen.nodeRed) before UTC
+//                        midnight STALE_BRIDGE_DAYS days ago, or never, the
+//                        first such timeout opens it. A timeout for a
+//                        command sent before the last message from the
+//                        account's Node-RED is not counted. While open,
+//                        commands are answered ENDPOINT_UNREACHABLE (Google
 //                        deviceOffline), outcome notAnswering, except one a
-//                        minute that goes the normal way (the probe). Any
-//                        message from the account's Node-RED closes it.
+//                        minute that goes the normal way (the probe), and
+//                        Google QUERY says online: false. Any message from
+//                        the account's Node-RED closes it.
 // The flag fast-answers (config/flags.json) sets both: off, log (decide
 // and count, change nothing; rule 1 included), silent (rule 7 answers,
 // rules 1 to 5 count) or on.
@@ -123,6 +129,10 @@ const SILENT = {
   openMs: 5 * MINUTE_MS,
   probeMs: MINUTE_MS,
 };
+// lastSeen.nodeRed is a UTC day written at most once a day: one before
+// UTC midnight this many days ago means at least a day with no message
+// even if a write failed
+const STALE_BRIDGE_DAYS = 2;
 // Early-answer records
 const RECORD_MS = 5 * SECOND_MS;
 const MAX_RECORDS = 10000;
@@ -602,22 +612,24 @@ function createFastAnswers(options = {}) {
     }
   }
 
+  const hasBridges = (account) =>
+    Boolean(account) && (account.bridges.size > 0 || account.overflow);
+  // Bridge records not loaded yet: which bridges an account has is not
+  // known
+  const membershipKnown = () =>
+    recordsLoaded || !settings.bridgeRecords.enabled();
+
   // Rules 2 to 7 for one command (rule 1 is decide()'s)
   function ruleFor(username, endpointId, time, fast, silent) {
     if (!isSettled(time)) return null;
     const account = accounts.get(username);
-    const hasBridges =
-      Boolean(account) && (account.bridges.size > 0 || account.overflow);
-    // Bridge records not loaded yet: which bridges an account has is not
-    // known
-    const membershipKnown = recordsLoaded || !settings.bridgeRecords.enabled();
-    if (!hasBridges) {
-      if (silent === 'off' || full || !membershipKnown) return null;
+    if (!hasBridges(account)) {
+      if (silent === 'off' || full || !membershipKnown()) return null;
       return circuitAnswers(username, time) ? 'not_answering' : null;
     }
     if (
       fast === 'off' ||
-      !membershipKnown ||
+      !membershipKnown() ||
       !settings.bridgeRecords.enabled()
     )
       return null;
@@ -667,11 +679,53 @@ function createFastAnswers(options = {}) {
     return time - since;
   }
 
-  /** A command to the account got no answer at all in time (rule 7). */
-  function timedOut(username) {
+  /**
+   * Whether lastSeen.nodeRed (a Date, or null when never seen) is before
+   * UTC midnight STALE_BRIDGE_DAYS days ago.
+   */
+  function staleBridge(nodeRedSeen) {
+    const today = new Date(now());
+    const since =
+      Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate()
+      ) -
+      STALE_BRIDGE_DAYS * DAY_MS;
+    const seen =
+      nodeRedSeen instanceof Date ? nodeRedSeen.getTime() : Number(nodeRedSeen);
+    return !(seen >= since);
+  }
+
+  /**
+   * Whether rule 7 answers the account's commands now (on mode), so Google
+   * QUERY says it is offline. Never throws.
+   */
+  function notAnswering(username) {
     try {
-      if (settings.silentMode(username) === 'off') return;
+      if (settings.silentMode(username) !== 'on') return false;
       const time = now();
+      if (!isSettled(time) || full || !membershipKnown()) return false;
+      if (hasBridges(accounts.get(username))) return false;
+      const circuit = circuits.get(username);
+      return Boolean(circuit && circuit.openUntil > time);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * A command to the account got no answer at all in time (rule 7).
+   * nodeRedSeen: the account's lastSeen.nodeRed (null: never seen; not
+   * given: not known, so 3 timeouts are needed); sentAt: when the command
+   * was sent (ms). Returns notAnswering(username) afterwards.
+   */
+  function timedOut(username, { nodeRedSeen, sentAt } = {}) {
+    try {
+      if (settings.silentMode() === 'off') return false;
+      const time = now();
+      // Sent before the account's Node-RED was last heard: not evidence
+      if (sentAt !== undefined && heard.get(username) >= sentAt) return false;
       let circuit = circuits.get(username);
       if (!circuit) {
         if (circuits.size >= settings.maxAccounts) {
@@ -686,18 +740,20 @@ function createFastAnswers(options = {}) {
       circuit.timeouts += 1;
       if (circuit.openUntil > time) {
         circuit.openUntil = time + SILENT.openMs;
-        return;
+        return notAnswering(username);
       }
-      if (
-        circuit.timeouts >= SILENT.timeouts &&
-        time - circuit.firstAt >= SILENT.spanMs &&
-        quietFor(username, time) >= SILENT.quietMs
-      ) {
+      const enough =
+        (nodeRedSeen !== undefined && staleBridge(nodeRedSeen)) ||
+        (circuit.timeouts >= SILENT.timeouts &&
+          time - circuit.firstAt >= SILENT.spanMs);
+      if (enough && quietFor(username, time) >= SILENT.quietMs) {
         circuit.openUntil = time + SILENT.openMs;
         circuit.probeAt = time;
       }
+      return notAnswering(username);
     } catch (e) {
       // Never in the way of the time limit
+      return false;
     }
   }
 
@@ -917,6 +973,8 @@ function createFastAnswers(options = {}) {
     disconnected,
     decide,
     timedOut,
+    notAnswering,
+    staleBridge,
     forgetAccount,
     summary,
     loadRecordsAsync,
@@ -935,6 +993,7 @@ module.exports = Object.assign(createFastAnswers(), {
   SETTLE_MIN_MS,
   SETTLE_QUIET_MS,
   SILENT,
+  STALE_BRIDGE_DAYS,
   RECORD_MS,
   MAX_BRIDGES,
 });
