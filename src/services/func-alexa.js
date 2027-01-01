@@ -22,6 +22,8 @@ const {
   withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
+const scenes = require('./scenes');
+const bridgeSupport = require('./bridge-support');
 const { bridgeDetails } = require('./bridge-details');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
@@ -400,9 +402,16 @@ const queryDeviceStateAsync = async (device) => {
 // each with its `bridge` details (bridge-details.js) when it has any.
 const buildEndpointsAsync = async (devices, options = {}) => {
   var endpoints = [];
+  // Whether the account's bridges take Deactivate, read only when a scene
+  // could be turned off (options.user is then the account)
+  var offers = {
+    newCommands:
+      devices.some(scenes.canTurnOff) &&
+      (await bridgeSupport.supportsNewCommandsAsync(options.user)),
+  };
   if (options.all) {
     for (let device of devices) {
-      var endpoint = await buildEndpointAsync(device);
+      var endpoint = await buildEndpointAsync(device, undefined, offers);
       var bridge = bridgeDetails(device);
       if (bridge) endpoint.bridge = bridge;
       endpoints.push(endpoint);
@@ -413,7 +422,7 @@ const buildEndpointsAsync = async (devices, options = {}) => {
   var repaired = 0;
   for (let entry of sent) {
     if (entry.fixes.repaired.length > 0) repaired += 1;
-    endpoints.push(await buildEndpointAsync(entry.device, entry.fixes));
+    endpoints.push(await buildEndpointAsync(entry.device, entry.fixes, offers));
   }
   if (invalid.length > 0 || overLimit.length > 0 || repaired > 0) {
     var leftOut = invalid.length > 0 || overLimit.length > 0;
@@ -434,8 +443,9 @@ const buildEndpointsAsync = async (devices, options = {}) => {
   return endpoints;
 };
 
-// fixes: alexaDefaults(device), or undefined to build the device as stored
-const buildEndpointAsync = async (device, fixes) => {
+// fixes: alexaDefaults(device), or undefined to build the device as stored;
+// offers: { newCommands }, whether the account's bridges take Deactivate
+const buildEndpointAsync = async (device, fixes, offers = {}) => {
   var reportState = device.reportState === true;
   var stored = fixes ? fixes.displayCategories : device.displayCategories;
   var categories = Array.isArray(stored) ? [...stored] : [];
@@ -449,7 +459,8 @@ const buildEndpointAsync = async (device, fixes) => {
       capability,
       reportState,
       attributes,
-      categories
+      categories,
+      offers
     );
     if (alexaInterface) capabilities.push(alexaInterface);
   }
@@ -678,6 +689,25 @@ const validateCommandAsync = async (device, req) => {
         return { status: false, response: 416 };
       }
       return { status: true };
+    }
+    // A Deactivate for a scene that cannot be turned off, or that the
+    // account's bridges would mishandle, is refused with 418
+    // (INVALID_DIRECTIVE)
+    else if (
+      namespace == 'Alexa.SceneController' &&
+      name == scenes.DEACTIVATE
+    ) {
+      if (
+        scenes.canTurnOff(deviceJSON) &&
+        (await bridgeSupport.supportsNewCommandsAsync(req.user))
+      )
+        return { status: true };
+      logger.log(
+        'warn',
+        '[Alexa Command] Deactivate refused for a scene that cannot be turned off, user: ' +
+          userRef(req.user)
+      );
+      return { status: false, response: 418 };
     }
     // Generate 418 error, INVALID_DIRECTIVE on ModeController AdjustMode
     // if (req.body.directive.header.namespace == "Alexa.ModeController" && req.body.directive.header.name == "AdjustMode" && (deviceJSON.displayCategories.indexOf('INTERIOR_BLIND') > -1 || deviceJSON.displayCategories.indexOf('EXTERIOR_BLIND') > -1)) {
@@ -1000,7 +1030,8 @@ const buildCommandResponseAsync = async (device, req) => {
     // Build Scene Controller Activation Started Event
     else if (namespace == 'Alexa.SceneController') {
       header.namespace = 'Alexa.SceneController';
-      header.name = 'ActivationStarted';
+      // DeactivationStarted for Deactivate
+      header.name = scenes.alexaEventName(name);
       var contextResult = {};
       var payload = {
         cause: {
@@ -1146,7 +1177,8 @@ const replaceCapabilityAsync = async (
   capability,
   reportState,
   attributes,
-  type
+  type,
+  offers = {}
 ) => {
   const reported = reportState === true;
   const categories = Array.isArray(type) ? type : [];
@@ -1234,7 +1266,12 @@ const replaceCapabilityAsync = async (
         type: 'AlexaInterface',
         interface: 'Alexa.SceneController',
         version: '3',
-        supportsDeactivation: false,
+        // A scene set to "Can be turned off", while the bridges take
+        // Deactivate
+        supportsDeactivation: Boolean(
+          scenes.canTurnOff({ capabilities: [capability], attributes }) &&
+          offers.newCommands
+        ),
       };
     case 'StepSpeaker':
       // "The Alexa.StepSpeaker interface doesn't define any reportable

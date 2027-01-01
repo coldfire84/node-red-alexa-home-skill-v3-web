@@ -18,6 +18,7 @@ const { googleTypeOf, isSensor, SENSOR } = require('./google-types');
 const sensors = require('./google-sensors');
 const features = require('../config/features');
 const bridgeSupport = require('./bridge-support');
+const scenes = require('./scenes');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -117,7 +118,8 @@ const isStepOnly = (device) =>
   device.capabilities.includes('StepSpeaker') &&
   !device.capabilities.includes('Speaker');
 // A device whose commands need add-in 0.5.0
-const usesNewCommands = (device) => isStepOnly(device);
+const usesNewCommands = (device) =>
+  isStepOnly(device) || scenes.canTurnOff(device);
 
 // Call this from QUERY intent or reportstate API endpoint; offers as
 // offersAsync
@@ -262,10 +264,17 @@ const notReadyAsync = async (device, offers) => {
 // Whether the device cannot take the execution: a sensor takes no
 // commands (its traits are query-only); a basic speaker has no volume
 // level to set, and takes volume changes and mute only from bridges that
-// support them (offers.newCommands)
+// support them (offers.newCommands); a scene is turned off only when it
+// can be and the bridges support it
 function unsupportedCommand(execution, device, offers) {
   if (isSensor(device)) return true;
   var name = execution && execution.command;
+  if (
+    name == 'action.devices.commands.ActivateScene' &&
+    execution.params &&
+    execution.params.deactivate === true
+  )
+    return !(scenes.canTurnOff(device) && offers.newCommands);
   if (isStepOnly(device)) {
     if (name == 'action.devices.commands.setVolume') return true;
     if (STEP_SPEAKER_COMMANDS.includes(name) && !offers.newCommands)
@@ -613,8 +622,11 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
   if (traits.indexOf('action.devices.traits.Channel') > -1) {
     attributes.availableChannels = [];
   }
+  // sceneReversible: "Indicates that this scene can be cancelled"
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
-    attributes.sceneReversible = false;
+    attributes.sceneReversible = Boolean(
+      scenes.canTurnOff(deviceJSON) && offers.newCommands
+    );
   }
   // TransportControl: transportControlSupportedCommands is required. The
   // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
