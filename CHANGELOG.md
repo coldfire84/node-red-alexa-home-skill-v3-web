@@ -33,6 +33,10 @@
   by Report State.
 - My Devices knows Node-RED nodes 0.6.0 as the latest release, and
   shows an update line for bridges on 0.5.
+- A saved device reaches the Node-RED bridge at once: the service tells
+  the bridge the device list changed straight after the save, instead of
+  about 3 seconds later. Alexa and Google are still told together after a
+  short wait.
 - The Node-RED device list carries each device's last valid state and
   temperature scale, so Node-RED nodes 0.6.0 can keep state across a
   restart. The list is never stored by a cache.
