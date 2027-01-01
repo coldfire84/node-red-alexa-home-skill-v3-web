@@ -411,12 +411,7 @@ function acknowledge(tracker, waiting, success, answer) {
   if (!entry || entry.result || !entry.pending.delete(waiting)) return;
   // One acknowledgement from the flow (or from an add-in that does not
   // say) is enough for SUCCESS
-  const auto =
-    answer !== null &&
-    typeof answer === 'object' &&
-    Object.hasOwn(answer, 'auto') &&
-    answer.auto === true;
-  if (!auto) entry.confirmed = true;
+  if (!isAutoAcknowledgement(answer)) entry.confirmed = true;
   if (!success) {
     failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {
@@ -455,7 +450,21 @@ function expire(tracker, request, at) {
   finishIfDone(tracker, request);
 }
 
+/**
+ * Whether an acknowledgement says the add-in sent it by itself (its own
+ * field auto is true), not the flow.
+ */
+function isAutoAcknowledgement(answer) {
+  return (
+    answer !== null &&
+    typeof answer === 'object' &&
+    Object.hasOwn(answer, 'auto') &&
+    answer.auto === true
+  );
+}
+
 module.exports = {
+  isAutoAcknowledgement,
   planAsync,
   dispatch,
   acknowledge,

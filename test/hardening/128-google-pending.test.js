@@ -218,6 +218,19 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    'only an own auto: true marks an automatic acknowledgement',
+    () => {
+      const { isAutoAcknowledgement } = require(
+        path.join(SRC, 'services', 'google-execute')
+      );
+      assert.equal(isAutoAcknowledgement({ auto: true }), true);
+      assert.equal(isAutoAcknowledgement(Object.create({ auto: true })), false);
+      for (const answer of [undefined, null, {}, { auto: 'true' }, { auto: 1 }])
+        assert.equal(isAutoAcknowledgement(answer), false, String(answer));
+    }
+  );
+
   await t.test('a failure is still an error, auto or not', async () => {
     const answer = await execute(one(hall, [ON]), [
       [hall, [{ auto: true, success: false }]],
