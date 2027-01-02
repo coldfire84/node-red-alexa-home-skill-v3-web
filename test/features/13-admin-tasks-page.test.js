@@ -136,8 +136,10 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     await t.test('nothing on the list scrolls sideways: task cards, and recent runs by day in a table that stacks', async () => {
       const at = (h) => new Date(Date.now() - h * 3600 * 1000);
       const day = (d) => d.toISOString().slice(0, 10);
+      const today = () => new Date(Math.max(Date.now() - 0.5 * 3600 * 1000, Date.parse(day(new Date()) + 'T00:00:00Z')));
       const runs = [
-        { _id: 'a0000000000000a1', task: 'refresh-analytics', mode: 'apply', trigger: 'admin', by: admin.username, status: 'ok', startedAt: at(0.5), finishedAt: at(0.49), counts: { accounts: 3, devices: 9 } },
+        // Today whatever the hour: not before 00:00 UTC
+        { _id: 'a0000000000000a1', task: 'refresh-analytics', mode: 'apply', trigger: 'admin', by: admin.username, status: 'ok', startedAt: today(), finishedAt: new Date(Math.min(today().getTime() + 36000, Date.now())), counts: { accounts: 3, devices: 9 } },
         { _id: 'a0000000000000a2', task: 'refresh-analytics', mode: 'apply', trigger: 'schedule', status: 'failed', reason: 'timed out', startedAt: at(26), finishedAt: at(25.9), counts: {} },
         { _id: 'a0000000000000a3', task: 'refresh-analytics', mode: 'apply', trigger: 'schedule', status: 'ok', startedAt: at(24 * 9), finishedAt: at(24 * 9 - 0.1), counts: { accounts: 3, devices: 9 } },
       ];

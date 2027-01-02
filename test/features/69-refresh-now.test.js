@@ -24,14 +24,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const asUser = await fixtures.login(app, user);
   const post = (agent) => agent.post(URL).set('Origin', SITE_ORIGIN).send({ mode: 'apply' });
 
-  await t.test('the button: on the three pages for admins, with the script', async () => {
+  await t.test('the button: on the three pages for admins, with the script, once figures are stored', async () => {
     await clear();
+    await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
     for (const page of ['/admin/analytics', '/admin/users', '/admin/user-devices']) {
       const res = await asAdmin.get(page);
       assert.equal(res.status, 200, page);
-      // The button sits with the stored figures; none yet: Count now
-      if (!/Figures to|From Refresh analytics/.test(res.text)) continue;
       assert.match(res.text, /data-count-task="refresh-analytics" data-count-page="[^"]+" data-count-poll>/, page);
+      assert.equal(res.text.split('data-count-task=').length - 1, 1, page + ': one button');
       assert.match(res.text, />Refresh now<\/button>/, page);
       assert.match(res.text, /\/static\/js\/admin-count\.js/, page);
     }
@@ -45,11 +45,36 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(anon.status, 302);
     assert.equal(anon.headers.location, '/login');
     assert.equal((await request(app).post(URL).set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 302);
-    // Another site, no origin, or a form post: refused
-    assert.notEqual((await asAdmin.post(URL).set('Origin', OTHER_ORIGIN).send({ mode: 'apply' })).status, 200);
-    assert.notEqual((await asAdmin.post(URL).type('form').set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 200);
-    const doc = await ScheduledTask.findById('refresh-analytics').lean();
-    assert.ok(!doc || !doc.request, 'no run asked for');
+  });
+
+  await t.test('origin and CSRF: each bad request refused, beside a valid one', async () => {
+    const asked = async () => {
+      const doc = await ScheduledTask.findById('refresh-analytics').lean();
+      return Boolean(doc && doc.request);
+    };
+    await clear();
+    // No Origin and no Referer
+    assert.equal((await asAdmin.post(URL).send({ mode: 'apply' })).status, 403, 'no origin');
+    // Another site
+    assert.equal((await asAdmin.post(URL).set('Origin', OTHER_ORIGIN).send({ mode: 'apply' })).status, 403, 'another site');
+    // A form post, not JSON
+    assert.notEqual((await asAdmin.post(URL).type('form').set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 200, 'a form post');
+    // A wrong CSRF token
+    assert.equal((await asAdmin.post(URL).set('Origin', SITE_ORIGIN).set('X-CSRF-Token', 'not-the-token').send({ mode: 'apply' })).status, 403, 'wrong token');
+    // No CSRF token
+    asAdmin.csrf = false;
+    try {
+      assert.equal((await asAdmin.post(URL).set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 403, 'no token');
+    } finally {
+      asAdmin.csrf = true;
+    }
+    assert.equal(await asked(), false, 'none of them asked for a run');
+    // The valid request: same origin, JSON, the token
+    const ok = await post(asAdmin);
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.requested, true);
+    assert.equal(await asked(), true);
+    await clear();
   });
 
   await t.test('one run: presses at once ask for one; another within a minute is refused', async () => {
