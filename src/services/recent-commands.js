@@ -25,11 +25,12 @@ const SWEEP_MS = 10 * 60 * 1000;
 const FENCE_MS = 60 * 60 * 1000;
 
 // The flag notice-recording (config/features.js); never in preview mode.
-// enabled(): whether recording runs; enabled(username): whether this
-// account's data is recorded (a test account's always, from the notice
-// date; config/features.js)
+// enabled(): whether any account may be recorded now (timers and shared
+// work only); enabled(account or username): whether this account's data
+// is recorded, asked at capture and again before each write (an
+// early-access account's at once; config/features.js)
 const enabledFromEnv = (...who) =>
-  require('../config/features').recording.gate(...who);
+  require('../config/features').accountOrAnyone(require('../config/features').recording, who);
 
 /** An id (text or ObjectId) or an account: { who (the account or undefined), accountId }. */
 function accountOf(account) {

@@ -60,9 +60,11 @@ const MAX_PER_ACCOUNT = 20;
 const MAX_RUNS = 8;
 
 // The flag duplicate-bridge-emails (config/features.js): emailEnabled()
-// whether it emails at all, emailEnabled(username) whether it emails this
-// account (a test account always, from the notice date)
-const enabledFromEnv = (...who) => require('../config/features').duplicateBridgeEmails.gate(...who);
+// whether any account may be emailed (shared work only),
+// emailEnabled(username) whether it emails this account, asked again
+// before each send (an early-access account at once)
+const enabledFromEnv = (...who) =>
+  require('../config/features').accountOrAnyone(require('../config/features').duplicateBridgeEmails, who);
 
 /**
  * Whether runs (oldest first, no two the same in a row) has A, B, A one

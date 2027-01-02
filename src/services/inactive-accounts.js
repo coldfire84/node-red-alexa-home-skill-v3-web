@@ -79,12 +79,11 @@ const config = require('../config/settings');
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
 //
-// Test accounts (FEATURE_TEST_ACCOUNTS, config/features.js): while the
-// flag unused-account-emails is off for everyone but on for them (from the
-// notice date), warnings, reminders and new deletions, in real runs, dry
-// runs and forecasts, are for the test accounts only (testScopeAsync:
-// their ids, found ignoring case as sign-up does; names not found match
-// nothing). Deletions already started and their confirmations are
+// Early-access accounts (FEATURE_TEST_ACCOUNTS, config/features.js):
+// while the flag unused-account-emails is off for everyone, a real run
+// sends them nothing and deletes none of them; it logs how many would
+// be warned, reminded or deleted (counts only). Deletions already
+// started (by their owner in My Account) and their confirmations are
 // finished as before, for every account.
 //
 // Never: superuser, admin and service accounts; accounts without a verified email address
@@ -99,6 +98,7 @@ const config = require('../config/settings');
 // Output and logs are counts only.
 ///////////////////////////////////////////////////////////////////////////
 const { setImmediate: yieldAsync } = require('node:timers/promises');
+const mongoose = require('mongoose');
 const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('./i18n');
@@ -132,9 +132,8 @@ const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
 const NO_ACCOUNT = Object.freeze({ _id: { $in: [] } });
 
 /**
- * While the flag unused-account-emails applies to test accounts only: the
- * filter that keeps just them, by id (none found: matches nothing);
- * otherwise null.
+ * Kept for callers from before early access: always null now (early-access
+ * accounts get no new work before the notice date).
  */
 async function testScopeAsync() {
   return (await newWorkAsync()).testScope;
@@ -144,8 +143,8 @@ async function testScopeAsync() {
  * The new work (warnings, reminders, new deletions) the flag
  * unused-account-emails allows now, read from the flag once, so whether it
  * runs and for whom cannot disagree: on, filter (null: every account;
- * off or no test account found: NO_ACCOUNT), testScope (the filter while
- * for test accounts only, otherwise null) and allows(account), checked
+ * off: NO_ACCOUNT), testScope (null), earlyScope (the early-access
+ * accounts, counted in the log while off for everyone) and allows(account), checked
  * again before each new deletion and email (the flag may have changed
  * since).
  */
@@ -154,21 +153,17 @@ async function newWorkAsync() {
   const f = features.unusedAccountEmails;
   if (f.forEveryone())
     return { on: true, filter: null, testScope: null, allows: () => f.forEveryone() };
-  if (!f.gate())
-    return { on: false, filter: NO_ACCOUNT, testScope: null, allows: () => false };
-  const names = features.testAccounts();
-  const found = names.length
-    ? await Account.find({ username: { $in: names } })
-        .collation(accountDeletion.CASE_INSENSITIVE)
-        .select('_id')
-        .lean()
-    : [];
-  const testScope = { _id: { $in: found.map((account) => account._id) } };
+  // Before the notice date early-access accounts get no warning and no
+  // deletion: a run only counts what would be due for them, in the log
+  // (earlyScope). So no warning sent before the date can count towards a
+  // deletion after it.
+  const ids = features.earlyAccessIds();
   return {
-    on: true,
-    filter: testScope,
-    testScope,
-    allows: (account) => !f.forEveryone() && f.gate(account),
+    on: false,
+    filter: NO_ACCOUNT,
+    testScope: null,
+    earlyScope: ids.length ? { _id: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) } } : null,
+    allows: () => false,
   };
 }
 
@@ -811,9 +806,29 @@ async function workFrom(newDeletions) {
   return { on: newDeletions, filter: await testScopeAsync(), allows: () => true };
 }
 
+// Early access before the notice date: what would be due for the
+// early-access accounts, logged as counts; nothing is sent or changed
+async function logEarlyAsync(earlyScope, start, settings) {
+  try {
+    const due = { warn: 0, remind: 0, delete: 0 };
+    const rows = await Account.find(withScope(candidatesQuery(start, settings), earlyScope))
+      .select(FIELDS)
+      .lean();
+    for (const account of rows) {
+      const { action } = planFor(account, start, settings);
+      if (Object.hasOwn(due, action)) due[action] += 1;
+    }
+    logger.log('info', '[Inactive] Early access: no email or deletion before the notice date', due);
+    return due;
+  } catch (e) {
+    logger.log('warn', '[Inactive] Early access: could not count', { error: e.message });
+    return null;
+  }
+}
+
 // A run's rules for new work: startsNew (a real run before NOTICE_LIVE
 // starts no warnings, reminders or new deletions), candidates(query) (only
-// test accounts while only they get it) and stillAllowed(account) (checked
+// none while off for everyone) and stillAllowed(account) (checked
 // again just before each new deletion and email)
 function newWorkRules(work, { apply, asReal, scoped }) {
   return {
@@ -854,6 +869,7 @@ async function runAsync({
   const aborted = () => Boolean(signal && signal.aborted);
   const counts = newCounts();
   const start = clock();
+  if (apply && work.earlyScope) await logEarlyAsync(work.earlyScope, start, settings);
   const maxDeletions = limits ? limits.maxDeletions : limit;
   // Paced in a real run with limits (a slot taken just before each email);
   // a dry run, or a run without limits (tests), counts down a budget
@@ -1441,11 +1457,12 @@ module.exports = {
   PreviewRefused,
   testScopeAsync,
   newWorkAsync,
+  logEarlyAsync,
 };
 // Until the privacy notice that states the one-year period takes effect,
 // real runs start no deletion for inactivity (see above): the flag
 // unused-account-emails, on from that day (config/features.js)
 Object.defineProperty(module.exports, 'NOTICE_LIVE', {
   enumerable: true,
-  get: () => require('../config/features').unusedAccountEmails.gate(),
+  get: () => require('../config/features').unusedAccountEmails.forEveryone(),
 });

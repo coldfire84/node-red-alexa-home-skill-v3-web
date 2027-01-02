@@ -38,9 +38,8 @@ function flagRows() {
   const features = require('../config/features');
   const preview = require('../services/preview').enabled();
   const decided = features.NOTICE_DECISIONS;
-  return require('../config/flags')
-    .flags()
-    .describe()
+  return features
+    .describeFlags()
     .map((f) => {
       let value = typeof f.value === 'boolean' ? (f.value ? 'On' : 'Off') : String(f.value);
       let reason = REASONS[f.reason] || f.reason;
@@ -51,11 +50,15 @@ function flagRows() {
           reason = preview ? 'off in the preview' : 'off until the privacy notice date';
         }
       }
-      // Test accounts: how many are named, never who
+      // Early-access accounts: how many are matched, never who. A
+      // switch-off applies to them too
       const fullest = features.fullestOf(f.key);
-      const named = features.testAccounts().length;
-      if (fullest !== undefined && named)
-        reason += '; ' + named + ' test ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest);
+      const named = features.earlyAccessIds().length;
+      const killed = f.reason === 'DISABLED' || f.reason === 'OVERRIDE' || (preview && features.NOTICE_FLAGS.includes(f.key));
+      if (named && !killed && fullest !== undefined)
+        reason += '; ' + named + ' early-access ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest) + ' now';
+      else if (named && !killed && decided[f.key] && !decided[f.key]())
+        reason += '; early-access accounts are only counted in the log';
       return Object.assign({}, f, { shown: value, reasonText: reason });
     });
 }

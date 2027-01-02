@@ -81,14 +81,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     await t.test('the flag off still shows them to test accounts, and to them only', async () => {
       const tester = await fixtures.createUser({ activeServices: ['Google'] });
       const testerSensor = await create(tester, 'Office Sensor', ['TemperatureSensor'], ['TEMPERATURE_SENSOR']);
-      process.env.FEATURE_TEST_ACCOUNTS = 'someone-else, ' + tester.username.toUpperCase();
+      await require('../flags').earlyAccess('someone-else, ' + tester.username.toUpperCase());
       try {
         const testerDevices = await sync(await fixtures.bearerToken(tester));
         assert.ok(testerDevices[String(testerSensor.endpointId)], 'a named account gets it');
         const devices = await sync();
         assert.equal(devices[String(celsius.endpointId)], undefined, 'others do not');
       } finally {
-        delete process.env.FEATURE_TEST_ACCOUNTS;
+        await require('../flags').earlyAccess();
       }
       assert.equal((await sync(await fixtures.bearerToken(tester)))[String(testerSensor.endpointId)], undefined, 'none named: none');
     });

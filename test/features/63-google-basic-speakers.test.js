@@ -74,15 +74,19 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(await support.supportsNewCommandsAsync(user), true, 'one 0.5.0 bridge online');
     testFlags.set('notice-recording', 'off');
     assert.equal(await support.supportsNewCommandsAsync(user), false, 'recording off');
-    // Recording on for a test account only: this account's records are
-    // not kept up to date, so they do not count
-    process.env.FEATURE_TEST_ACCOUNTS = 'someone-else';
+    // Switched off: early access does not bring it back
+    await testFlags.earlyAccess('someone-else, ' + user.username);
+    assert.equal(await support.supportsNewCommandsAsync(user), false, 'switched off beats early access');
+    // Before the notice date, recording on for early access only: this
+    // account's records are not kept up to date, so they do not count
+    testFlags.reset();
+    await testFlags.earlyAccess('someone-else');
     try {
       assert.equal(await support.supportsNewCommandsAsync(user), false, 'recording on for another account only');
-      process.env.FEATURE_TEST_ACCOUNTS = 'someone-else, ' + user.username;
-      assert.equal(await support.supportsNewCommandsAsync(user), true, 'recording on for this test account');
+      await testFlags.earlyAccess('someone-else, ' + user.username);
+      assert.equal(await support.supportsNewCommandsAsync(user), true, 'recording on for this early-access account');
     } finally {
-      delete process.env.FEATURE_TEST_ACCOUNTS;
+      await testFlags.earlyAccess();
     }
     testFlags.set('notice-recording', 'on');
   });

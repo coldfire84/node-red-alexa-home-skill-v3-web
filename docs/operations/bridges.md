@@ -67,7 +67,7 @@ the add-in version, the device count and the first-seen date.
    date. No restart is needed. The indexes are created at start.
 3. Check: after a few minutes, `db.bridges.countDocuments({status: 'online'})`
    is above 0, and the web log has no `[Bridges]` warnings.
-4. My Devices of a test account with add-in 0.5 lists its bridge as online.
+4. My Devices of an early-access account with add-in 0.5 lists its bridge as online.
 
 ## Switching it off, and rollback
 

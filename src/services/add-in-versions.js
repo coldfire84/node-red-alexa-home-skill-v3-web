@@ -38,11 +38,12 @@ const MIN_INTERVAL_MS = 60 * 1000;
 const MAX_THROTTLED = 100000;
 
 // The flag notice-recording (config/features.js); never in preview mode.
-// enabled(): whether recording runs; enabled(username): whether this
-// account's data is recorded (a test account's always, from the notice
-// date; config/features.js)
+// enabled(): whether any account may be recorded now (timers and shared
+// work only); enabled(account or username): whether this account's data
+// is recorded, asked at capture and again before each write (an
+// early-access account's at once; config/features.js)
 const enabledFromEnv = (...who) =>
-  require('../config/features').recording.gate(...who);
+  require('../config/features').accountOrAnyone(require('../config/features').recording, who);
 
 /**
  * Account(): the account model; enabled(): whether to record; now(): the

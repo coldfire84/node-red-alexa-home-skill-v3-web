@@ -95,7 +95,7 @@ const TABLE = [
   { name: 'BROKER_ACL_CACHE_SECONDS', type: 'whole', default: 30, show: 'value', about: "The broker's auth cache, for scripts/narrow-broker-acls.js." },
   // Feature flags: overrides only (config/flags.js)
   { name: 'FLAG_OVERRIDES', type: 'text', show: 'value', about: 'Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin.' },
-  { name: 'FEATURE_TEST_ACCOUNTS', type: 'text', show: 'set', about: 'User names, comma-separated, that get every account feature at its fullest setting. Set on the server only.' },
+  { name: 'FEATURE_TEST_ACCOUNTS', type: 'text', show: 'set', about: 'User names, comma-separated, of the early-access accounts, which get every account feature at its fullest setting, before a privacy notice date too. Only with each owner\'s written agreement. Set on the server only.' },
 ];
 
 // Retired names: reported once at start-up and ignored
