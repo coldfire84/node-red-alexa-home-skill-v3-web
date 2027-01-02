@@ -49,7 +49,7 @@ const { flags } = require('./flags');
 // detail, a few words on a value.
 const REGISTRY = Object.freeze({
   'notice-recording': Object.freeze({ name: 'Bridge and usage records', impact: Object.freeze(['collects', 'notice']), account: true, notice: true, off: false, fullest: true, values: [true, false] }),
-  'unused-account-emails': Object.freeze({ name: 'Unused-account warnings and deletion', impact: Object.freeze(['deletes', 'emails', 'notice']), account: true, notice: true, early: false, off: false, fullest: true, values: [true, false] }),
+  'unused-account-emails': Object.freeze({ name: 'Unused-account warnings and deletion', impact: Object.freeze(['deletes', 'emails', 'notice']), account: true, notice: true, early: false, off: false, fullest: true, values: [true, false], alsoNeeds: 'the Unused accounts task switched on in Admin, Tasks' }),
   'duplicate-bridge-emails': Object.freeze({ name: 'Duplicate-bridge emails', impact: Object.freeze(['emails', 'notice']), account: true, notice: true, off: false, fullest: true, values: [true, false] }),
   'fast-answers': Object.freeze({ name: 'Fast answers', impact: Object.freeze([]), dryRun: 'log', detail: Object.freeze({ silent: 'stopped bridges only' }), account: true, off: 'off', fullest: 'on', values: ['off', 'log', 'silent', 'on'] }),
   'google-sensors': Object.freeze({ name: 'Google Home sensors', impact: Object.freeze([]), account: true, off: 'off', fullest: 'all', values: ['off', 'all'] }),

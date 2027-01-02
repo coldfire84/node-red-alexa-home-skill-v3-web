@@ -83,6 +83,7 @@ function flagRows() {
     if (!operator && row.startsLater && spec.notice && position !== 'On')
       line += '. On for everyone from ' + dayText(row.rule.from);
     if (d.why === 'override' && !operator) line += '. Set by override';
+    if (spec.alsoNeeds && position !== 'On') line += '. It also needs ' + spec.alsoNeeds;
     return Object.assign({}, row, {
       name: spec.name || row.key,
       impact: (spec.impact || []).map((k) => Object.assign({ key: k }, features.IMPACTS[k])),
