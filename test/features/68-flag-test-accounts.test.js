@@ -155,22 +155,22 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       let page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
       assert.equal(page.status, 200);
       // One position each, the widest audience that gets it, and one line
-      assert.match(page.text, /data-flag="google-sensors">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account: all\.<\/p>/);
-      assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account\. On for everyone from 5 Jan 2027\.<\/p>/);
-      assert.match(page.text, /data-flag="fast-answers">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account: on\. Everyone else: dry run\.<\/p>/);
-      assert.match(page.text, /data-flag="email-first-sign-up">[\s\S]*?<span class="sp ok">On<\/span><\/p>\s*<p class="who">The whole site\.<\/p>/);
+      assert.match(page.text, /data-flag="google-sensors">[\s\S]*?<span class="sp info">Early access<\/span><\/td>\s*<td class="c-who"><p class="who">1 early-access account: all\.<\/p>/);
+      assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp info">Early access<\/span><\/td>\s*<td class="c-who"><p class="who">1 early-access account\.<\/p><\/td>\s*<td class="c-next"><b class="num">5 Jan 2027<\/b><span class="sec">On for everyone<\/span>/);
+      assert.match(page.text, /data-flag="fast-answers">[\s\S]*?<span class="sp info">Early access<\/span><\/td>\s*<td class="c-who"><p class="who">1 early-access account: on\. Everyone else: dry run\.<\/p>/);
+      assert.match(page.text, /data-flag="email-first-sign-up">[\s\S]*?<span class="sp ok">On<\/span><\/td>\s*<td class="c-who"><p class="who">The whole site\.<\/p>/);
       assert.match(page.text, /data-flag="unused-account-emails">[\s\S]*?early-access accounts are only counted in the log/);
       assert.ok(!page.text.includes(tester.username), 'no name on the page');
       assert.ok(!page.text.includes('another-name'), 'no name on the page');
       const row = (text, key) => {
         const start = text.indexOf('data-flag="' + key + '"');
-        return text.slice(start, text.indexOf('<li class="feat"', start + 1));
+        return text.slice(start, text.indexOf('</tr>', start));
       };
       testFlags.set('notice-recording', 'off');
       try {
         page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
         // An override to off is a kill switch
-        assert.match(row(page.text, 'notice-recording'), /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Switched off by the operator\.<\/p>/);
+        assert.match(row(page.text, 'notice-recording'), /<span class="sp warn">Off<\/span><\/td>\s*<td class="c-who"><p class="who">Switched off by the operator\.<\/p>/);
         assert.doesNotMatch(row(page.text, 'notice-recording'), /\d early-access account/, 'switched off: not claimed');
       } finally {
         testFlags.reset();
@@ -186,10 +186,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         testFlags.set('google-sensors', 'some');
         page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
         const fast = row(page.text, 'fast-answers');
-        assert.match(fast, /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Switched off by the operator\.<\/p>/);
+        assert.match(fast, /<span class="sp warn">Off<\/span><\/td>\s*<td class="c-who"><p class="who">Switched off by the operator\.<\/p>/);
         assert.doesNotMatch(fast, /\d early-access account/);
         const sensors = row(page.text, 'google-sensors');
-        assert.match(sensors, /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Not readable or not accepted: off is used\.<\/p>/);
+        assert.match(sensors, /<span class="sp warn">Off<\/span><\/td>\s*<td class="c-who"><p class="who">Not readable or not accepted: off is used\.<\/p>/);
         assert.doesNotMatch(sensors, /\d early-access account/);
       } finally {
         testFlags.reset();

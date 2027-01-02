@@ -80,16 +80,18 @@ function flagRows() {
       else if (row.early && row.early.why === 'date') line = 'Nobody yet: early-access accounts are only counted in the log';
       else line = 'Nobody';
     }
-    if (!operator && row.startsLater && spec.notice && position !== 'On')
-      line += '. On for everyone from ' + dayText(row.rule.from);
+    // What happens next, and when: its own column on the page
+    const next = !operator && row.startsLater && spec.notice && position !== 'On' ? { text: 'On for everyone', at: row.rule.from } : null;
     if (d.why === 'override' && !operator) line += '. Set by override';
-    if (spec.alsoNeeds && position !== 'On') line += '. It also needs ' + spec.alsoNeeds;
+    const needs = spec.alsoNeeds && position !== 'On' ? 'Also needs ' + spec.alsoNeeds + '.' : '';
     return Object.assign({}, row, {
       name: spec.name || row.key,
       impact: (spec.impact || []).map((k) => Object.assign({ key: k }, features.IMPACTS[k])),
       position,
       positionClass: warn ? 'warn' : CHIP[position],
       line: line + '.',
+      next,
+      needs,
     });
   });
 }

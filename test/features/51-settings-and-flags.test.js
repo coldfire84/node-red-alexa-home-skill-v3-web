@@ -265,7 +265,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const e of settings.TABLE) assert.ok(page.text.includes('data-setting="' + e.name + '"'), e.name);
     for (const key of Object.keys(flagsModule.readDefinitions().flags)) assert.ok(page.text.includes('data-flag="' + key + '"'), key);
     for (const value of settings.secretValues(settings.loaded().values)) assert.ok(!page.text.includes(value), 'a secret value');
-    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp off">Off<\/span><\/p>\s*<p class="who">Nobody\. On for everyone from 5 Jan 2027\.<\/p>[\s\S]*?On from 5 Jan 2027/);
+    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp off">Off<\/span><\/td>\s*<td class="c-who"><p class="who">Nobody\.<\/p><\/td>\s*<td class="c-next"><b class="num">5 Jan 2027<\/b><span class="sec">On for everyone<\/span>/);
+    assert.match(page.text, /data-about="notice-recording">[\s\S]*?On from 5 Jan 2027/);
     // Impact labels, with a key to what each means
     const features = require(path.join(SRC, 'config', 'features'));
     for (const [key, spec] of Object.entries(features.REGISTRY)) {
