@@ -154,7 +154,6 @@ async function previewAsync(ctx) {
     clock: ctx.clock,
     limits: ctx.limits,
     signal: ctx.signal,
-    newDeletions: await job.newWorkAsync(),
   });
   return {
     warnings: counts.warnings,
@@ -198,8 +197,6 @@ const task = {
       progress: ctx.progress,
       paceStore: ctx.paceStore,
       live: ctx.live,
-      // Whether new work may start, and for whom, read once
-      newDeletions: await job.newWorkAsync(),
       mailer: ctx.apply ? new Mailer() : undefined,
     });
   },

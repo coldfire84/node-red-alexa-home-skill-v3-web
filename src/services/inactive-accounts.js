@@ -74,7 +74,7 @@ const config = require('../config/settings');
 // sent or refused for good. Accounts left marked (a deletion stopped part
 // way, here or in My Account) are finished on later runs.
 //
-// NOTICE_LIVE false (newDeletions): a real run starts no new deletion for
+// NOTICE_LIVE false: a real run starts no new deletion for
 // inactivity, and sends no warning or reminder. It still finishes the
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
@@ -776,11 +776,10 @@ function boundedList(keep) {
  * a fixed time instead); sleep(ms, signal): waits for a send slot; mailer:
  * a mailer (services/mail mailerClass); signal: stops between accounts (the
  * counts so far are returned); progress(counts): told after each account;
- * scope: a further account filter by _id (tests); newDeletions: what
- * new work a real run may start, as newWorkAsync() resolves it (the task
- * resolves it once and passes it in; otherwise it is read here: there is
- * no other way to allow new work); asReal: with apply false, count what
- * a real run would do now, newDeletions included (the counts Run now
+ * scope: a further account filter by _id (tests). What new work a run may
+ * start, and for whom, is always read here from newWorkAsync(): no caller
+ * can pass it in. asReal: with apply false, count what
+ * a real run would do now, new work included (the counts Run now
  * confirms, and the preview from Find unused accounts). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
@@ -788,12 +787,6 @@ function boundedList(keep) {
 /** query, limited to the accounts of filter when there is one. */
 const withScope = (query, filter) =>
   filter ? { $and: [query, filter] } : query;
-
-// What new work may start, and for whom: always the one decision
-// (newWorkAsync), resolved once by the task and passed in, or read here
-async function workFrom(newDeletions) {
-  return newDeletions && typeof newDeletions === 'object' ? newDeletions : newWorkAsync();
-}
 
 // Early access before the notice date: what would be due for the
 // early-access accounts, logged as counts; nothing is sent or changed
@@ -842,11 +835,11 @@ async function runAsync({
   settings = SETTINGS,
   paceStore,
   live = () => true,
-  newDeletions,
   asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
-  const work = await workFrom(newDeletions);
+  // What new work may start, and for whom: the one decision, read once
+  const work = await newWorkAsync();
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);

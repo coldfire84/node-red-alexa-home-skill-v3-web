@@ -304,6 +304,30 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
   });
 
+  await t.test('before the notice date, matched early-access accounts due a warning or a deletion get no email and no new deletion', async () => {
+    const job = require(path.join(SRC, 'services', 'inactive-accounts'));
+    const at = (s) => new Date(s);
+    const make = async (extra) => {
+      const u = await fixtures.createUser({ username: 'Due' + Math.random().toString(36).slice(2, 8) });
+      await Account.collection.updateOne({ _id: u._id }, { $set: Object.assign({ created: at('2026-01-01'), lastSeen: { portal: at('2027-01-01') } }, extra) });
+      return u;
+    };
+    const warnDue = await make({});
+    const deleteDue = await make({ inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-25T03:00:00Z'), deleteOn: at('2028-05-01T03:00:00Z') } });
+    const ids = [warnDue._id, deleteDue._id];
+    const sent = [];
+    const mailer = { send: (to, from, subject, text, html, callback) => (sent.push(to), callback(true)) };
+    await withEarly(warnDue.username + ',' + deleteDue.username, async () => {
+      assert.equal(job.NOTICE_LIVE, false);
+      const c = await job.runAsync({ scope: { _id: { $in: ids } }, apply: true, now: at('2028-06-01T03:00:00Z'), mailer });
+      assert.deepEqual([c.warnings, c.reminders, c.deletions], [0, 0, 0]);
+      assert.deepEqual(sent, [], 'no email');
+      assert.equal((await Account.findById(warnDue._id).lean()).inactivity, undefined, 'no warning recorded');
+      assert.ok(await Account.findById(deleteDue._id), 'not deleted');
+    });
+    await Account.deleteMany({ _id: { $in: ids } });
+  });
+
   await t.test('the unused-account job, as the task runs it: early-access accounts only counted in the log; warned in full after the date, as everyone', async () => {
     const job = require(path.join(SRC, 'services', 'inactive-accounts'));
     const logger = require(path.join(SRC, 'loaders', 'logger'));
@@ -320,7 +344,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const mailer = { send: (to, from, subject, text, html, callback) => (sent.push(to), callback(true)) };
     // As the task: the new work read once, then a real run (run hour 03:00 UTC)
     const settings = Object.assign({}, job.SETTINGS, { runHourUtc: 3 });
-    const real = async (now) => job.runAsync({ scope, apply: true, now: at(now), mailer, settings, newDeletions: await job.newWorkAsync() });
+    const real = async (now) => job.runAsync({ scope, apply: true, now: at(now), mailer, settings });
     const lines = [];
     const log = logger.log;
     logger.log = function (level, message, meta) {

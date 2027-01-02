@@ -266,6 +266,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const key of Object.keys(flagsModule.readDefinitions().flags)) assert.ok(page.text.includes('data-flag="' + key + '"'), key);
     for (const value of settings.secretValues(settings.loaded().values)) assert.ok(!page.text.includes(value), 'a secret value');
     assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<p class="feat-why">Waits for the privacy notice date<\/p>[\s\S]*?<span class="sp off">Off<\/span>[\s\S]*?On from 5 Jan 2027/);
+    // Values and flag texts are escaped: markup in an environment value or a
+    // flag description comes out as text
+    const MARK = '<img src=x onerror="alert(1)">&';
+    const describe = settings.describe;
+    const defs = flagsModule.flags().definitions();
+    const savedDescription = defs.flags['fast-answers'].metadata.description;
+    settings.describe = () => describe().map((s) => (s.name === 'BRAND' ? Object.assign({}, s, { shown: MARK }) : s));
+    defs.flags['fast-answers'].metadata.description = MARK;
+    try {
+      const marked = (await asAdmin.get('/admin/settings').set('Accept', 'text/html')).text;
+      assert.ok(!marked.includes(MARK), 'no raw markup');
+      assert.match(marked, /data-setting="BRAND">[\s\S]*?&lt;img src=x onerror=&#34;alert\(1\)&#34;&gt;&amp;/);
+      assert.match(marked, /data-flag="fast-answers">[\s\S]*?<p>&lt;img src=x onerror=&#34;alert\(1\)&#34;&gt;&amp;<\/p>/);
+    } finally {
+      settings.describe = describe;
+      defs.flags['fast-answers'].metadata.description = savedDescription;
+    }
     const asUser = await fixtures.login(app, user);
     assert.equal((await asUser.get('/admin/settings').set('Accept', 'text/html')).status, 403);
     const request = require('supertest');

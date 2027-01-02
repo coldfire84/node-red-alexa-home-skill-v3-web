@@ -36,17 +36,10 @@ module.exports = async (t, { fixtures, SRC }) => {
 
   await t.test('the task asks for no new deletions while the texts are not live', async () => {
     assert.equal(job.NOTICE_LIVE, false);
-    const saved = job.runAsync;
-    let given;
-    job.runAsync = async (options) => ((given = options), {});
-    try {
-      await unusedTask.task.run({ apply: true, clock: () => when, limits: {}, live: () => true });
-      assert.equal(given.newDeletions.on, false);
-      assert.deepEqual(given.newDeletions.filter, { _id: { $in: [] } }, 'off selects no account');
-      assert.equal(unusedTask.task.applyBlocked, undefined, 'real runs are not refused');
-    } finally {
-      job.runAsync = saved;
-    }
+    const work = await job.newWorkAsync();
+    assert.equal(work.on, false);
+    assert.deepEqual(work.filter, { _id: { $in: [] } }, 'off selects no account');
+    assert.equal(unusedTask.task.applyBlocked, undefined, 'real runs are not refused');
   });
 
   await t.test('a real run before then: nothing new, an owner deletion finished', async () => {
