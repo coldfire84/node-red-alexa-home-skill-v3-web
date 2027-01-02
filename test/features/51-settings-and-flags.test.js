@@ -265,7 +265,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const e of settings.TABLE) assert.ok(page.text.includes('data-setting="' + e.name + '"'), e.name);
     for (const key of Object.keys(flagsModule.readDefinitions().flags)) assert.ok(page.text.includes('data-flag="' + key + '"'), key);
     for (const value of settings.secretValues(settings.loaded().values)) assert.ok(!page.text.includes(value), 'a secret value');
-    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?>Off<\/span> <span class="sec">from its rule<\/span>[\s\S]*?On from 5 Jan 2027/);
+    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<p class="feat-why">Waits for the privacy notice date<\/p>[\s\S]*?<span class="sp off">Off<\/span>[\s\S]*?On from 5 Jan 2027/);
     const asUser = await fixtures.login(app, user);
     assert.equal((await asUser.get('/admin/settings').set('Accept', 'text/html')).status, 403);
     const request = require('supertest');

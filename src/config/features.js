@@ -43,14 +43,16 @@ const { flags } = require('./flags');
 // yet). notice: tied to the privacy notice date. early: false keeps the
 // feature from early-access accounts (the unused-account job only logs
 // for them). off: the value when switched off; fullest: what early access
-// gets; values: every value the code accepts.
+// gets; values: every value the code accepts. name: its name in Admin,
+// Settings; changes: what it does to users when on, for the features that
+// email users or delete or change their data (Admin marks them).
 const REGISTRY = Object.freeze({
-  'notice-recording': Object.freeze({ account: true, notice: true, off: false, fullest: true, values: [true, false] }),
-  'unused-account-emails': Object.freeze({ account: true, notice: true, early: false, off: false, fullest: true, values: [true, false] }),
-  'duplicate-bridge-emails': Object.freeze({ account: true, notice: true, off: false, fullest: true, values: [true, false] }),
-  'fast-answers': Object.freeze({ account: true, off: 'off', fullest: 'on', values: ['off', 'log', 'silent', 'on'] }),
-  'google-sensors': Object.freeze({ account: true, off: 'off', fullest: 'all', values: ['off', 'all'] }),
-  'email-first-sign-up': Object.freeze({ account: false, off: false, values: [true, false] }),
+  'notice-recording': Object.freeze({ name: 'Bridge and usage records', account: true, notice: true, off: false, fullest: true, values: [true, false] }),
+  'unused-account-emails': Object.freeze({ name: 'Unused-account warnings and deletion', changes: 'emails users and deletes accounts', account: true, notice: true, early: false, off: false, fullest: true, values: [true, false] }),
+  'duplicate-bridge-emails': Object.freeze({ name: 'Duplicate-bridge emails', changes: 'emails users', account: true, notice: true, off: false, fullest: true, values: [true, false] }),
+  'fast-answers': Object.freeze({ name: 'Fast answers', account: true, off: 'off', fullest: 'on', values: ['off', 'log', 'silent', 'on'] }),
+  'google-sensors': Object.freeze({ name: 'Google Home sensors', account: true, off: 'off', fullest: 'all', values: ['off', 'all'] }),
+  'email-first-sign-up': Object.freeze({ name: 'Email-first sign-up', account: false, off: false, values: [true, false] }),
 });
 
 const NOTICE_FLAGS = Object.freeze(Object.keys(REGISTRY).filter((k) => REGISTRY[k].notice));
@@ -277,13 +279,17 @@ const fullestOf = (key) => {
  * Every flag with its state now, for Admin, Settings: the evaluator's row,
  * with decision (what everyone gets, from decide) and early (what the
  * early-access accounts get and why, from decide; null while none is
- * matched) and earlyCount.
+ * matched), earlyCount, spec (the registry entry, or an empty one) and
+ * startsLater (its date rule is still ahead).
  */
 function describeFlags(f = flags()) {
   const count = matched().size;
+  const now = f.now();
   return f.describe().map((row) => {
     const known = Object.hasOwn(REGISTRY, row.key);
     return Object.assign({}, row, {
+      spec: known ? REGISTRY[row.key] : {},
+      startsLater: Boolean(row.rule && row.rule.from.getTime() > now),
       decision: known ? decide(row.key, undefined, f) : { value: row.value, why: 'flag' },
       early: known && count ? decide(row.key, MEMBER, f) : null,
       earlyCount: count,

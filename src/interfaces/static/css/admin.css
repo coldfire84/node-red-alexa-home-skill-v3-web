@@ -480,3 +480,78 @@ button.switch{border:0;background:transparent;padding:0}
 @media (max-width:620px){.svc-settings .pairs>div{grid-template-columns:minmax(0,1fr);gap:2px}}
 .pnl>.note-line{margin:0;padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){.svc-settings>summary::before{transition:none}}
+
+/* Settings: features as rows (name, state, who, flag) and the settings as
+   small tables under headings. One page scroll: nothing scrolls on its own;
+   the rows and tables stack on narrow screens. */
+.sp.info{background:var(--arrive-soft);color:var(--arrive-ink)}
+.sp.risk{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 40%,transparent);gap:4px;padding:0 7px}
+.sp.risk::before{display:none}
+.sp.risk .ic{width:13px;height:13px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-6px 0 0;font-size:13.5px}
+.jump a{color:var(--ink-2);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.jump a:hover{color:var(--ink);border-bottom-color:var(--line-2)}
+.jump a:focus-visible,.feat-about summary:focus-visible{outline:2px solid var(--arrive);outline-offset:2px;border-radius:4px}
+.settings-page .pnl{scroll-margin-top:16px}
+.settings-page h2[id]{scroll-margin-top:16px}
+.feats{list-style:none;margin:0;padding:0!important}
+.feat{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,.85fr);grid-template-areas:"name state who life" "about about about about";gap:6px 28px;align-items:start;padding:16px 18px 12px;margin:0!important;border-top:1px solid var(--line)}
+.feat:first-child{border-top:0}
+.feat p{margin:0}
+.feat-head{padding:9px 18px;background:var(--sheet-2);font:600 12px/1.3 var(--f-text);color:var(--ink-3);grid-template-areas:none}
+.feat-name{grid-area:name;min-width:0}
+.feat-state{grid-area:state;min-width:0}
+.feat-who{grid-area:who;min-width:0}
+.feat-life{grid-area:life;min-width:0}
+.feat h3{margin:0!important;font:600 15px/1.35 var(--f-text)!important;letter-spacing:0;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.feat-key code{font:500 12px var(--f-mono);color:var(--ink-3)}
+.feat-key{margin-top:2px!important}
+.feat-why{margin-top:6px!important;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.feat .k{display:none;font:600 12px/1.3 var(--f-text);color:var(--ink-3);margin-bottom:6px}
+.feat .chips{display:flex;flex-wrap:wrap;gap:6px}
+.feat .who{font-size:13.5px;line-height:1.45;color:var(--ink)}
+.feat .sec{font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.feat-who .sec{margin-top:4px}
+.feat-about{grid-area:about;margin-top:4px}
+.feat-about summary{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-3);cursor:pointer;list-style:none;padding:2px 0}
+.feat-about summary::-webkit-details-marker{display:none}
+.feat-about summary:hover{color:var(--ink)}
+.feat-about summary .ic{width:12px;height:12px;transition:transform .15s ease-out}
+.feat-about[open] summary .ic{transform:rotate(90deg)}
+.feat-about p{max-width:78ch;font-size:13px;line-height:1.5;color:var(--ink-2);margin:4px 0 0 16px}
+.feat-about p.sec{color:var(--ink-3)}
+.set-group{padding:14px 18px 6px}
+.set-group+.set-group{border-top:1px solid var(--line)}
+.set-group h3{margin:0 0 8px!important;font:600 14px/1.3 var(--f-text)!important;letter-spacing:0;color:var(--ink)}
+.st{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px}
+.st col.c-name{width:46%}
+.st col.c-src{width:96px}
+.st thead th{font:600 12px var(--f-text);color:var(--ink-3);text-align:left;padding:0 12px 6px 0;border-bottom:1px solid var(--line-2)}
+.st tbody th,.st td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}
+.st tbody tr:last-child>*{border-bottom:0}
+.st tbody th code{display:block;font:600 12.5px/1.4 var(--f-mono);color:var(--ink);overflow-wrap:anywhere}
+.st tbody th .sec{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+.st td{color:var(--ink-2);overflow-wrap:anywhere}
+.st td.v-val{font:500 12.5px/1.5 var(--f-mono);color:var(--ink)}
+.st td.v-set{color:var(--ink)}
+.st td.v-none{color:var(--ink-3)}
+.st td .ic{width:13px;height:13px;margin-right:5px;vertical-align:-2px;color:var(--ink-3)}
+#tblRetired{margin:0 18px 14px;width:calc(100% - 36px)}
+.kv dd p{margin:0}
+@media (max-width:1100px){
+.feat{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"name name name" "state who life" "about about about";gap:12px 24px}
+.feat-head{display:none}
+.feat .k{display:block}
+}
+@media (max-width:640px){
+.feat{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "state" "who" "life" "about";gap:12px}
+.st col.c-name{width:auto}
+.st,.st tbody,.st tr,.st th,.st td{display:block;width:auto}
+.st colgroup,.st thead{display:none}
+.st tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.st tbody tr:last-child{border-bottom:0}
+.st tbody th{grid-column:1 / -1}
+.st tbody th,.st td{padding:0;border:0}
+#tblRetired{margin:0 18px 10px;width:auto}
+}
+.settings-page .pnl .statusline{border:0;border-radius:0;background:transparent;padding:12px 18px 8px}

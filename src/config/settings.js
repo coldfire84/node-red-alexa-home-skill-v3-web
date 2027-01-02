@@ -42,60 +42,61 @@ const HOST = /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$|^\[?[0-9A-Fa-f:.]+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Types: text, host, port, whole, email, url, bool. required: true,
-// 'production' or 'live' (not in preview mode). show: how Admin shows the
+// 'production' or 'live' (not in preview mode). group: the heading Admin,
+// Settings lists it under. show: how Admin shows the
 // value: 'value', 'set' (set or not set) or 'hostport'. Secrets are
 // always 'set'.
 const TABLE = [
   // The database
-  { name: 'MONGO_USER', type: 'text', required: true, show: 'value', about: 'MongoDB user name.' },
-  { name: 'MONGO_PASSWORD', type: 'text', required: true, secret: true, about: 'MongoDB password.' },
-  { name: 'MONGO_HOST', type: 'host', default: 'mongodb', show: 'value', about: 'MongoDB host.' },
-  { name: 'MONGO_PORT', type: 'port', default: 27017, show: 'value', about: 'MongoDB port.' },
+  { name: 'MONGO_USER', group: 'Database', type: 'text', required: true, show: 'value', about: 'MongoDB user name.' },
+  { name: 'MONGO_PASSWORD', group: 'Database', type: 'text', required: true, secret: true, about: 'MongoDB password.' },
+  { name: 'MONGO_HOST', group: 'Database', type: 'host', default: 'mongodb', show: 'value', about: 'MongoDB host.' },
+  { name: 'MONGO_PORT', group: 'Database', type: 'port', default: 27017, show: 'value', about: 'MongoDB port.' },
   // The MQTT broker
-  { name: 'MQTT_USER', type: 'text', required: 'live', show: 'value', about: "The service account: the web app's own broker login." },
-  { name: 'MQTT_PASSWORD', type: 'text', required: 'live', secret: true, about: "The service account's broker password. Change it with scripts/rotate-service-password.js." },
-  { name: 'MQTT_PORT', type: 'port', default: 1883, show: 'value', about: 'Broker port, used when MQTT_URL is not set.' },
-  { name: 'MQTT_URL', type: 'url', show: 'hostport', about: 'Broker address. Unset: mqtt://mosquitto with MQTT_PORT.' },
+  { name: 'MQTT_USER', group: 'Broker', type: 'text', required: 'live', show: 'value', about: "The service account: the web app's own broker login." },
+  { name: 'MQTT_PASSWORD', group: 'Broker', type: 'text', required: 'live', secret: true, about: "The service account's broker password. Change it with scripts/rotate-service-password.js." },
+  { name: 'MQTT_PORT', group: 'Broker', type: 'port', default: 1883, show: 'value', about: 'Broker port, used when MQTT_URL is not set.' },
+  { name: 'MQTT_URL', group: 'Broker', type: 'url', show: 'hostport', about: 'Broker address. Unset: mqtt://mosquitto with MQTT_PORT.' },
   // Sessions
-  { name: 'REDIS_SERVER', type: 'host', default: 'redis', show: 'value', about: 'Redis host for sessions and rate limits.' },
-  { name: 'COOKIE_SECRET', type: 'text', required: 'production', secret: true, about: 'Signs the session cookie and keys the CSRF token.' },
-  { name: 'COOKIE_SECRET_PREVIOUS', type: 'text', secret: true, about: 'The cookie secret before the last rotation. Cookies signed with it are still accepted, so a rotation signs nobody out. Remove it a day after the rotation.' },
+  { name: 'REDIS_SERVER', group: 'Sessions', type: 'host', default: 'redis', show: 'value', about: 'Redis host for sessions and rate limits.' },
+  { name: 'COOKIE_SECRET', group: 'Sessions', type: 'text', required: 'production', secret: true, about: 'Signs the session cookie and keys the CSRF token.' },
+  { name: 'COOKIE_SECRET_PREVIOUS', group: 'Sessions', type: 'text', secret: true, about: 'The cookie secret before the last rotation. Cookies signed with it are still accepted, so a rotation signs nobody out. Remove it a day after the rotation.' },
   // The website
-  { name: 'BRAND', type: 'text', required: true, show: 'value', about: "The service's name in pages and email." },
-  { name: 'WEB_HOSTNAME', type: 'host', required: 'production', show: 'value', about: 'The public host name of the site.' },
-  { name: 'WEB_APP_PORT', type: 'port', default: 3000, show: 'value', about: 'The port the web app listens on.' },
-  { name: 'WEB_APP_HOST', type: 'host', default: '0.0.0.0', show: 'value', about: 'The address the web app listens on.' },
-  { name: 'NODE_ENV', type: 'text', default: 'development', show: 'value', about: 'production in the image.' },
-  { name: 'TRUST_PROXY', type: 'text', show: 'value', about: 'Proxies in front of the app: a number of hops, or addresses. Unset: 1 in production.' },
-  { name: 'PREVIEW_MODE', type: 'bool', default: false, show: 'value', about: 'Run as a preview copy next to the live app: pages only, on the same database.' },
-  { name: 'ALEXA_DEBUG', type: 'text', show: 'value', about: 'true writes debug lines to the log.' },
-  { name: 'METRICS_PORT', type: 'port', default: 9464, zeroAllowed: true, show: 'value', about: 'Port of the internal metrics endpoint on 127.0.0.1. 0 turns it off.' },
+  { name: 'BRAND', group: 'Website', type: 'text', required: true, show: 'value', about: "The service's name in pages and email." },
+  { name: 'WEB_HOSTNAME', group: 'Website', type: 'host', required: 'production', show: 'value', about: 'The public host name of the site.' },
+  { name: 'WEB_APP_PORT', group: 'Website', type: 'port', default: 3000, show: 'value', about: 'The port the web app listens on.' },
+  { name: 'WEB_APP_HOST', group: 'Website', type: 'host', default: '0.0.0.0', show: 'value', about: 'The address the web app listens on.' },
+  { name: 'NODE_ENV', group: 'Website', type: 'text', default: 'development', show: 'value', about: 'production in the image.' },
+  { name: 'TRUST_PROXY', group: 'Website', type: 'text', show: 'value', about: 'Proxies in front of the app: a number of hops, or addresses. Unset: 1 in production.' },
+  { name: 'PREVIEW_MODE', group: 'Website', type: 'bool', default: false, show: 'value', about: 'Run as a preview copy next to the live app: pages only, on the same database.' },
+  { name: 'ALEXA_DEBUG', group: 'Website', type: 'text', show: 'value', about: 'true writes debug lines to the log.' },
+  { name: 'METRICS_PORT', group: 'Website', type: 'port', default: 9464, zeroAllowed: true, show: 'value', about: 'Port of the internal metrics endpoint on 127.0.0.1. 0 turns it off.' },
   // Alexa
-  { name: 'ALEXA_CLIENTID', type: 'text', show: 'set', about: 'Login with Amazon client ID, for Alexa events. Set with ALEXA_CLIENTSECRET or not at all.' },
-  { name: 'ALEXA_CLIENTSECRET', type: 'text', secret: true, about: 'Login with Amazon client secret.' },
+  { name: 'ALEXA_CLIENTID', group: 'Alexa', type: 'text', show: 'set', about: 'Login with Amazon client ID, for Alexa events. Set with ALEXA_CLIENTSECRET or not at all.' },
+  { name: 'ALEXA_CLIENTSECRET', group: 'Alexa', type: 'text', secret: true, about: 'Login with Amazon client secret.' },
   // Email
-  { name: 'MAIL_SERVER', type: 'host', show: 'value', about: 'SMTP server. Without it and MAIL_USER no email is sent.' },
-  { name: 'MAIL_USER', type: 'text', show: 'set', about: 'SMTP login, and the From address when MAIL_FROM is not set.' },
-  { name: 'MAIL_PASSWORD', type: 'text', secret: true, about: 'SMTP password.' },
-  { name: 'MAIL_FROM', type: 'email', show: 'value', about: 'From address of email. Unset: MAIL_USER.' },
-  { name: 'MAIL_PORT', type: 'port', default: 465, show: 'value', about: 'SMTP port. Unset: 465.' },
-  { name: 'MAIL_SECURE', type: 'bool', default: true, show: 'value', about: 'true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent.' },
-  { name: 'MAIL_PLAINTEXT_LOCAL', type: 'bool', default: false, show: 'value', about: 'Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start.' },
-  { name: 'MAIL_PER_SECOND', type: 'whole', min: 1, show: 'value', about: 'Emails a second, at most. Unset: 1.' },
-  { name: 'MAIL_SIGNUP_PER_HOUR', type: 'whole', min: 1, show: 'value', about: 'Sign-up link emails in any hour, site-wide, at most. Unset: 20.' },
-  { name: 'MAIL_HOURLY_LIMIT', type: 'whole', min: 1, show: 'value', about: 'Emails in any hour, at most. Unset: 45.' },
-  { name: 'MAIL_OPERATIONAL_PER_HOUR', type: 'whole', show: 'value', about: 'Emails an hour the scheduled tasks may use, below MAIL_HOURLY_LIMIT. Unset: 30.' },
-  { name: 'MAIL_LIMIT_SECRET', type: 'text', secret: true, about: 'Keys the per-address email limits. Unset: COOKIE_SECRET.' },
-  { name: 'SUPPORT_EMAIL', type: 'email', default: DEFAULT_SUPPORT_EMAIL, show: 'value', about: 'The help address in the email to the old address after an address change.' },
+  { name: 'MAIL_SERVER', group: 'Mail', type: 'host', show: 'value', about: 'SMTP server. Without it and MAIL_USER no email is sent.' },
+  { name: 'MAIL_USER', group: 'Mail', type: 'text', show: 'set', about: 'SMTP login, and the From address when MAIL_FROM is not set.' },
+  { name: 'MAIL_PASSWORD', group: 'Mail', type: 'text', secret: true, about: 'SMTP password.' },
+  { name: 'MAIL_FROM', group: 'Mail', type: 'email', show: 'value', about: 'From address of email. Unset: MAIL_USER.' },
+  { name: 'MAIL_PORT', group: 'Mail', type: 'port', default: 465, show: 'value', about: 'SMTP port. Unset: 465.' },
+  { name: 'MAIL_SECURE', group: 'Mail', type: 'bool', default: true, show: 'value', about: 'true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent.' },
+  { name: 'MAIL_PLAINTEXT_LOCAL', group: 'Mail', type: 'bool', default: false, show: 'value', about: 'Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start.' },
+  { name: 'MAIL_PER_SECOND', group: 'Mail', type: 'whole', min: 1, show: 'value', about: 'Emails a second, at most. Unset: 1.' },
+  { name: 'MAIL_SIGNUP_PER_HOUR', group: 'Mail', type: 'whole', min: 1, show: 'value', about: 'Sign-up link emails in any hour, site-wide, at most. Unset: 20.' },
+  { name: 'MAIL_HOURLY_LIMIT', group: 'Mail', type: 'whole', min: 1, show: 'value', about: 'Emails in any hour, at most. Unset: 45.' },
+  { name: 'MAIL_OPERATIONAL_PER_HOUR', group: 'Mail', type: 'whole', show: 'value', about: 'Emails an hour the scheduled tasks may use, below MAIL_HOURLY_LIMIT. Unset: 30.' },
+  { name: 'MAIL_LIMIT_SECRET', group: 'Mail', type: 'text', secret: true, about: 'Keys the per-address email limits. Unset: COOKIE_SECRET.' },
+  { name: 'SUPPORT_EMAIL', group: 'Mail', type: 'email', default: DEFAULT_SUPPORT_EMAIL, show: 'value', about: 'The help address in the email to the old address after an address change.' },
   // The unused-account task
-  { name: 'INACTIVE_SEND_WINDOW', type: 'text', show: 'value', about: 'UTC hours the unused-account task sends in. Unset: 03:00-07:00.' },
-  { name: 'INACTIVE_SEND_PER_HOUR', type: 'whole', show: 'value', about: 'Unused-account emails an hour. Unset: 30.' },
-  { name: 'INACTIVE_MAX_DELETIONS', type: 'whole', show: 'value', about: 'Unused-account deletions a run. Unset: 50.' },
+  { name: 'INACTIVE_SEND_WINDOW', group: 'Unused accounts', type: 'text', show: 'value', about: 'UTC hours the unused-account task sends in. Unset: 03:00-07:00.' },
+  { name: 'INACTIVE_SEND_PER_HOUR', group: 'Unused accounts', type: 'whole', show: 'value', about: 'Unused-account emails an hour. Unset: 30.' },
+  { name: 'INACTIVE_MAX_DELETIONS', group: 'Unused accounts', type: 'whole', show: 'value', about: 'Unused-account deletions a run. Unset: 50.' },
   // Scripts
-  { name: 'BROKER_ACL_CACHE_SECONDS', type: 'whole', default: 30, show: 'value', about: "The broker's auth cache, for scripts/narrow-broker-acls.js." },
+  { name: 'BROKER_ACL_CACHE_SECONDS', group: 'Scripts', type: 'whole', default: 30, show: 'value', about: "The broker's auth cache, for scripts/narrow-broker-acls.js." },
   // Feature flags: overrides only (config/flags.js)
-  { name: 'FLAG_OVERRIDES', type: 'text', show: 'value', about: 'Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin.' },
-  { name: 'FEATURE_TEST_ACCOUNTS', type: 'text', show: 'set', about: 'User names, comma-separated, of the early-access accounts, which get every account feature at its fullest setting, before a privacy notice date too. Only with each owner\'s written agreement. Set on the server only.' },
+  { name: 'FLAG_OVERRIDES', group: 'Features', type: 'text', show: 'value', about: 'Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin.' },
+  { name: 'FEATURE_TEST_ACCOUNTS', group: 'Features', type: 'text', show: 'set', about: 'User names, comma-separated, of the early-access accounts, which get every account feature at its fullest setting, before a privacy notice date too. Only with each owner\'s written agreement. Set on the server only.' },
 ];
 
 // Retired names: reported once at start-up and ignored
@@ -312,7 +313,7 @@ function reload() {
   return current;
 }
 
-/** The Admin rows: name, shown text, source, description. Never a secret. */
+/** The Admin rows: name, group, shown text, source, description. Never a secret's value. */
 function describe() {
   const { values, sources } = loaded();
   return TABLE.map((entry) => {
@@ -331,7 +332,7 @@ function describe() {
     } else shown = String(value);
     // The built-in development secret is not set by anyone
     if (entry.name === 'COOKIE_SECRET' && sources[entry.name] === 'default') shown = 'Not set';
-    return { name: entry.name, shown, source: sources[entry.name], about: entry.about };
+    return { name: entry.name, group: entry.group, secret: Boolean(entry.secret), shown, source: sources[entry.name], about: entry.about };
   });
 }
 

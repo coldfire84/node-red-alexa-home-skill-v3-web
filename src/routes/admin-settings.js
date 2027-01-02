@@ -26,41 +26,69 @@ function ensureAuthenticated(req, res, next) {
 const adminOnly = adminRole.adminOnly;
 
 const REASONS = {
-  STATIC: 'from the file',
-  TARGETING_MATCH: 'from its rule',
-  DISABLED: 'switched off in the file',
-  OVERRIDE: 'set by FLAG_OVERRIDES',
-  ERROR: 'not readable, the default used',
+  STATIC: 'Set in the flags file',
+  TARGETING_MATCH: 'Follows its start date',
+  DISABLED: 'Switched off in the flags file',
+  OVERRIDE: 'Set by FLAG_OVERRIDES',
+  ERROR: 'Not readable: the default is used',
 };
 
 /** The flags as the page shows them, with each decision the code makes. */
 // Why decide() (config/features.js) gave its value
 const WHY = {
-  preview: 'off in the preview',
-  disabled: 'switched off in the file',
-  error: 'not readable or not accepted, off used',
-  override: 'set by FLAG_OVERRIDES',
-  date: 'off until the privacy notice date',
+  preview: 'Off in the preview',
+  disabled: 'Switched off in the flags file',
+  error: 'Not readable or not accepted: off is used',
+  override: 'Set by FLAG_OVERRIDES',
+  date: 'Waits for the privacy notice date',
 };
-const valueText = (v) => (typeof v === 'boolean' ? (v ? 'On' : 'Off') : String(v));
+const valueText = (v) =>
+  typeof v === 'boolean' ? (v ? 'On' : 'Off') : String(v).charAt(0).toUpperCase() + String(v).slice(1);
 
-/** The flags as the page shows them: each value and reason from decide(). */
+/**
+ * The flags as the page shows them, each from decide(): the value, state
+ * chips, who it applies to and why, in one line each.
+ */
 function flagRows() {
   const features = require('../config/features');
-  return features.describeFlags().map((f) => {
-    const d = f.decision;
+  return features.describeFlags().map((row) => {
+    const d = row.decision;
+    const spec = row.spec;
+    const off = Object.hasOwn(spec, 'off') ? spec.off : false;
     // The flag's own reason when decide() agrees with it (a date rule
     // still off), otherwise why decide() differs
-    const own = d.why === 'flag' || (d.why === 'date' && d.value === f.value);
-    let reason = own ? REASONS[f.reason] || f.reason : WHY[d.why] || d.why;
+    const own = d.why === 'flag' || (d.why === 'date' && d.value === row.value);
+    let reason = own ? REASONS[row.reason] || row.reason : WHY[d.why] || d.why;
+    if (own && d.why === 'date') reason = WHY.date;
+    else if (own && row.reason === 'TARGETING_MATCH' && spec.notice) reason = 'On since the privacy notice date';
+    const isOn = d.value !== off;
+    const chips = [{ text: valueText(d.value), cls: isOn ? 'ok' : 'off' }];
+    if (d.why === 'disabled') chips.push({ text: 'Switched off', cls: 'warn' });
+    if (d.why === 'override') chips.push({ text: 'Override', cls: 'warn' });
+    if (d.why === 'error') chips.push({ text: 'Not readable', cls: 'crit' });
+    if (d.why === 'preview') chips.push({ text: 'Preview', cls: 'unk' });
     // Early-access accounts: how many are matched, never who
-    const n = f.earlyCount;
-    const accounts = n + ' early-access ' + (n === 1 ? 'account gets ' : 'accounts get ');
-    if (f.early && f.early.why === 'early')
-      reason += '; ' + accounts + (f.early.value === true ? 'on' : String(f.early.value)) + ' now';
-    else if (f.early && f.early.why === 'date')
-      reason += '; early-access accounts are only counted in the log';
-    return Object.assign({}, f, { shown: valueText(d.value), reasonText: reason });
+    const n = row.earlyCount;
+    const early = row.early && row.early.why === 'early';
+    if (early) chips.push({ text: 'Early access', cls: 'info' });
+    if (row.startsLater && !['disabled', 'override', 'error'].includes(d.why))
+      chips.push({ text: 'Starts ' + dayText(row.rule.from), cls: 'unk' });
+    let who;
+    if (spec.account === false) who = isOn ? 'The whole site' : 'Nobody: the earlier behaviour';
+    else if (isOn) who = 'Every account';
+    else if (early) who = n + ' early-access ' + (n === 1 ? 'account gets ' : 'accounts get ') + valueText(row.early.value).toLowerCase() + ' now';
+    else if (row.early && row.early.why === 'date') who = 'Nobody yet: early-access accounts are only counted in the log';
+    else who = 'Nobody';
+    if (isOn && early && row.early.value !== d.value)
+      who += '; ' + n + ' early-access ' + (n === 1 ? 'account gets ' : 'accounts get ') + valueText(row.early.value).toLowerCase();
+    return Object.assign({}, row, {
+      name: spec.name || row.key,
+      changes: spec.changes || '',
+      shown: valueText(d.value),
+      chips,
+      who,
+      reasonText: reason,
+    });
   });
 }
 
