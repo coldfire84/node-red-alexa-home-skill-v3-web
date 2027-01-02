@@ -58,7 +58,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // Another site
     assert.equal((await asAdmin.post(URL).set('Origin', OTHER_ORIGIN).send({ mode: 'apply' })).status, 403, 'another site');
     // A form post, not JSON
-    assert.notEqual((await asAdmin.post(URL).type('form').set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 200, 'a form post');
+    assert.equal((await asAdmin.post(URL).type('form').set('Origin', SITE_ORIGIN).send({ mode: 'apply' })).status, 415, 'a form post');
     // A wrong CSRF token
     assert.equal((await asAdmin.post(URL).set('Origin', SITE_ORIGIN).set('X-CSRF-Token', 'not-the-token').send({ mode: 'apply' })).status, 403, 'wrong token');
     // No CSRF token
