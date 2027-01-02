@@ -257,6 +257,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     res.render('pages/users', {
       user: req.user,
       users: rows,
+      count: await refreshStateAsync('/admin/users'),
       F: require('../services/admin-format'),
       viz: require('../services/analytics-charts'),
       summary: stored ? { at: stored.computedAt, accounts: stored.accounts } : null,
@@ -279,6 +280,18 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     res.status(500).send('Error rendering page!');
   }
 });
+///////////////////////////////////////////////////////////////////////////
+// Refresh now beside the figures from Refresh analytics
+// (fragments/count-refresh.ejs): the task's state, or null (no button)
+async function refreshStateAsync(page) {
+  if (require('../services/preview').enabled()) return null;
+  try {
+    const state = await require('../services/scheduled-tasks').runStateAsync('refresh-analytics');
+    return state ? { task: 'refresh-analytics', page, busy: state.running || state.waiting } : null;
+  } catch (e) {
+    return null;
+  }
+}
 ///////////////////////////////////////////////////////////////////////////
 // Service analytics: counts only, the last result of the Refresh analytics
 // task in the live app (services/admin-stats.js, routes/count-page.js).
@@ -605,6 +618,7 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
     res.render('pages/user-devices', {
       user: req.user,
       devices,
+      count: await refreshStateAsync('/admin/user-devices'),
       F: require('../services/admin-format'),
       stats: stored,
       charts,

@@ -36,4 +36,14 @@ function setClock(fn) {
   flagsModule().flags().testing.setClock(fn);
 }
 
-module.exports = { set, reset, setClock, PINNED, SRC };
+/**
+ * Names the early-access accounts (FEATURE_TEST_ACCOUNTS) and matches them
+ * to accounts, as start-up does; no names clears them.
+ */
+async function earlyAccess(names) {
+  if (names) process.env.FEATURE_TEST_ACCOUNTS = names;
+  else delete process.env.FEATURE_TEST_ACCOUNTS;
+  return features().resolveEarlyAccessAsync();
+}
+
+module.exports = { set, reset, setClock, earlyAccess, PINNED, SRC };

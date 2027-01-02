@@ -25,40 +25,79 @@ function ensureAuthenticated(req, res, next) {
 // Others get 403 (services/admin-role.js refuseNonAdmin)
 const adminOnly = adminRole.adminOnly;
 
-const REASONS = {
-  STATIC: 'from the file',
-  TARGETING_MATCH: 'from its rule',
-  DISABLED: 'switched off in the file',
-  OVERRIDE: 'set by FLAG_OVERRIDES',
-  ERROR: 'not readable, the default used',
-};
+const lower = (v) => (typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v));
+const accounts = (n) => n + ' early-access ' + (n === 1 ? 'account' : 'accounts');
+const CHIP = { Off: 'off', 'Dry run': 'unk', 'Early access': 'info', On: 'ok' };
 
-/** The flags as the page shows them, with each decision the code makes. */
+/**
+ * The flags as the page shows them, from decide() (config/features.js):
+ * one position (Off, Dry run, Early access, On: the widest audience that
+ * gets it), one line on who gets it and what happens next, and the
+ * impact labels. Display only: nothing here decides.
+ */
 function flagRows() {
   const features = require('../config/features');
-  const preview = require('../services/preview').enabled();
-  const decided = features.NOTICE_DECISIONS;
-  return require('../config/flags')
-    .flags()
-    .describe()
-    .map((f) => {
-      let value = typeof f.value === 'boolean' ? (f.value ? 'On' : 'Off') : String(f.value);
-      let reason = REASONS[f.reason] || f.reason;
-      if (decided[f.key]) {
-        const on = decided[f.key]();
-        if (on !== (f.value === true)) {
-          value = on ? 'On' : 'Off';
-          reason = preview ? 'off in the preview' : 'off until the privacy notice date';
-        }
-      }
-      // Test accounts: how many are named, never who
-      const fullest = features.fullestOf(f.key);
-      const named = features.testAccounts().length;
-      if (fullest !== undefined && named)
-        reason += '; ' + named + ' test ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest);
-      return Object.assign({}, f, { shown: value, reasonText: reason });
+  return features.describeFlags().map((row) => {
+    const d = row.decision;
+    const spec = row.spec;
+    const off = Object.hasOwn(spec, 'off') ? spec.off : false;
+    const place = (v) => (v === off ? 'Off' : Object.hasOwn(spec, 'dryRun') && v === spec.dryRun ? 'Dry run' : 'On');
+    const everyone = place(d.value);
+    const n = row.earlyCount;
+    const early = row.early && row.early.why === 'early' ? row.early.value : undefined;
+    const group = early === undefined ? 'Off' : place(early);
+    const detail = (v) => (spec.detail && spec.detail[v] ? ': ' + spec.detail[v] : '');
+    // A kill switch (switched off in the file, or overridden to off)
+    const operator = d.why === 'disabled' || (d.why === 'override' && d.value === off);
+    let position;
+    let line;
+    let warn = false;
+    if (operator) {
+      position = 'Off';
+      line = 'Switched off by the operator';
+      warn = true;
+    } else if (d.why === 'error') {
+      position = 'Off';
+      line = 'Not readable or not accepted: off is used';
+      warn = true;
+    } else if (d.why === 'preview') {
+      position = 'Off';
+      line = 'Off in the preview';
+    } else if (everyone === 'On') {
+      position = 'On';
+      line = (spec.account === false ? 'The whole site' : 'Everyone') + detail(d.value);
+      if (group === 'On' && early !== d.value) line += '. ' + accounts(n) + ': ' + lower(early) + detail(early);
+    } else if (group === 'On') {
+      position = 'Early access';
+      line = accounts(n) + (typeof early === 'boolean' ? '' : ': ' + lower(early) + detail(early));
+      if (everyone === 'Dry run') line += '. Everyone else: dry run';
+    } else if (everyone === 'Dry run') {
+      position = 'Dry run';
+      line = 'Everyone: it runs and changes nothing';
+    } else {
+      position = 'Off';
+      if (spec.account === false) line = 'Nobody: the earlier behaviour';
+      else if (row.early && row.early.why === 'date') line = 'Nobody yet: early-access accounts are only counted in the log';
+      else line = 'Nobody';
+    }
+    // What happens next, and when: its own column on the page
+    const next = !operator && row.startsLater && spec.notice && position !== 'On' ? { text: 'On for everyone', at: row.rule.from } : null;
+    if (d.why === 'override' && !operator) line += '. Set by override';
+    const needs = spec.alsoNeeds && position !== 'On' ? 'Also needs ' + spec.alsoNeeds + '.' : '';
+    return Object.assign({}, row, {
+      name: spec.name || row.key,
+      impact: (spec.impact || []).map((k) => Object.assign({ key: k }, features.IMPACTS[k])),
+      position,
+      positionClass: warn ? 'warn' : CHIP[position],
+      line: line + '.',
+      next,
+      needs,
     });
+  });
 }
+
+/** The impact labels and what each means, for the key on the page. */
+const impactKey = () => Object.entries(require('../config/features').IMPACTS).map(([key, v]) => Object.assign({ key }, v));
 
 // What every Admin page runs first
 const adminPage = [defaultLimiter, ensureAuthenticated, adminOnly];
@@ -81,6 +120,7 @@ router.get('/settings', ...adminPage, async (req, res) => {
       adminNotices,
       settingsRows: config.describe(),
       flagRows: flagRows(),
+      impactKey: impactKey(),
       releases: require('../config/add-in-releases').releases(),
       retired: config.loaded().legacy,
       release: require('../../package.json').version,

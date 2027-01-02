@@ -265,7 +265,33 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const e of settings.TABLE) assert.ok(page.text.includes('data-setting="' + e.name + '"'), e.name);
     for (const key of Object.keys(flagsModule.readDefinitions().flags)) assert.ok(page.text.includes('data-flag="' + key + '"'), key);
     for (const value of settings.secretValues(settings.loaded().values)) assert.ok(!page.text.includes(value), 'a secret value');
-    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?>Off<\/span> <span class="sec">from its rule<\/span>[\s\S]*?On from 5 Jan 2027/);
+    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp off">Off<\/span><\/td>\s*<td class="c-who"><p class="who">Nobody\.<\/p><\/td>\s*<td class="c-next"><b class="num">5 Jan 2027<\/b><span class="sec">On for everyone<\/span>/);
+    assert.match(page.text, /data-about="notice-recording">[\s\S]*?On from 5 Jan 2027/);
+    // Impact labels, with a key to what each means
+    const features = require(path.join(SRC, 'config', 'features'));
+    for (const [key, spec] of Object.entries(features.REGISTRY)) {
+      assert.ok(Array.isArray(spec.impact), key + ' has an impact list');
+      for (const k of spec.impact) assert.ok(Object.hasOwn(features.IMPACTS, k), key + ': ' + k);
+    }
+    for (const i of Object.values(features.IMPACTS)) assert.ok(page.text.includes('<dd>' + i.about + '</dd>'), i.label);
+    assert.match(page.text, /data-flag="unused-account-emails">[\s\S]*?<li class="imp imp-deletes"[^>]*>Deletes data<\/li><li class="imp imp-emails"[^>]*>Emails users<\/li><li class="imp imp-notice"[^>]*>Needs privacy notice<\/li>/);
+    // Values and flag texts are escaped: markup in an environment value or a
+    // flag description comes out as text
+    const MARK = '<img src=x onerror="alert(1)">&';
+    const describe = settings.describe;
+    const defs = flagsModule.flags().definitions();
+    const savedDescription = defs.flags['fast-answers'].metadata.description;
+    settings.describe = () => describe().map((s) => (s.name === 'BRAND' ? Object.assign({}, s, { shown: MARK }) : s));
+    defs.flags['fast-answers'].metadata.description = MARK;
+    try {
+      const marked = (await asAdmin.get('/admin/settings').set('Accept', 'text/html')).text;
+      assert.ok(!marked.includes(MARK), 'no raw markup');
+      assert.match(marked, /data-setting="BRAND">[\s\S]*?&lt;img src=x onerror=&#34;alert\(1\)&#34;&gt;&amp;/);
+      assert.match(marked, /data-flag="fast-answers">[\s\S]*?<p>&lt;img src=x onerror=&#34;alert\(1\)&#34;&gt;&amp;<\/p>/);
+    } finally {
+      settings.describe = describe;
+      defs.flags['fast-answers'].metadata.description = savedDescription;
+    }
     const asUser = await fixtures.login(app, user);
     assert.equal((await asUser.get('/admin/settings').set('Accept', 'text/html')).status, 403);
     const request = require('supertest');

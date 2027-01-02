@@ -79,7 +79,7 @@ function settingWarnings(values) {
       'FEATURE_TEST_ACCOUNTS names ' +
         testers +
         (testers === 1 ? ' account' : ' accounts') +
-        ', which get every account feature at its fullest'
+        ', which get every account feature at its fullest, once matched to an account'
     );
   return warnings;
 }

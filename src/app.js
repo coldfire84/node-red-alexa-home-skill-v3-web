@@ -102,6 +102,24 @@ const createServer = async () => {
       });
       process.exit(1);
     }
+    // Early-access accounts (config/features.js): each name matched to an
+    // account id before requests are taken; counts only in the log. A
+    // name not matched gets nothing
+    try {
+      const early = await require('./config/features').resolveEarlyAccessAsync();
+      if (early.named)
+        logger.log('info', '[Features] Early-access accounts', early);
+      // A name with no account: an account signed up later with it would
+      // join at the next restart, so the operator removes it
+      if (early.found < early.named)
+        logger.log('warn', '[Features] Early-access names with no account: remove them from FEATURE_TEST_ACCOUNTS', {
+          unmatched: early.named - early.found,
+        });
+    } catch (e) {
+      logger.log('warn', '[Features] Early-access accounts could not be matched: none get early access', {
+        error: e && e.name,
+      });
+    }
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);

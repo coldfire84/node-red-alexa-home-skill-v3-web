@@ -182,7 +182,7 @@ const NO_RECORDS = {
 /**
  * The modes of the two rule sets from the flag fast-answers
  * (config/features.js): offline (rules 1 to 5) and silent (rule 6), each
- * off, log or on. modesFromFlag(username): that account's (a test account
+ * off, log or on. modesFromFlag(username): that account's (an early-access account
  * gets on; no username, the flag's);
  * modesFromFlag(): the widest, for the work the accounts share (reading
  * the broker and the bridges' device lists).
@@ -630,7 +630,7 @@ function createFastAnswers(options = {}) {
     if (
       fast === 'off' ||
       !membershipKnown() ||
-      !settings.bridgeRecords.enabled()
+      !settings.bridgeRecords.enabled(username)
     )
       return null;
     if (account.overflow) return null;

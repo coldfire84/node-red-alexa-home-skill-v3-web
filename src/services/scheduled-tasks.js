@@ -76,6 +76,9 @@ const DEFAULTS = {
   // An alert (notifications.notify or resolve) is not waited for by the
   // run; it is given up after this long
   alertMs: 30 * 1000,
+  // Run now of a read-only task (Refresh analytics): at most one request
+  // a minute in this process (the app runs as one web process)
+  manualCooldownMs: MINUTE_MS,
 };
 const NAME = /^[a-z0-9-]{1,40}$/;
 // The reasons a run record or an alert may give: the runner's own, and
@@ -268,6 +271,8 @@ function createRunner({
   log = logger,
 } = {}) {
   const settings = Object.assign({}, DEFAULTS, options);
+  // Read-only tasks: when Run now was last asked for (manualCooldownMs)
+  const manualAt = new Map();
   const registry = new Map();
   let started = false;
   let stopping = false;
@@ -1140,6 +1145,15 @@ function createRunner({
     const blocked =
       mode === 'apply' && task.applyBlocked && task.applyBlocked();
     if (blocked) throw new TaskRequestError(409, blocked);
+    // A read-only task's Run now: one a minute, checked and taken before
+    // any wait, so two presses at once cannot both pass
+    if (mode === 'apply' && task.readOnly) {
+      const at = Number(clock());
+      const last = manualAt.get(name);
+      if (last !== undefined && at - last < settings.manualCooldownMs)
+        throw new TaskRequestError(429, 'A run was asked for less than a minute ago. Wait a minute and try again.');
+      manualAt.set(name, at);
+    }
     // Run now of a confirmCounts task names the counts it confirmed
     let expected = null;
     if (mode === 'apply' && task.confirmCounts) {
@@ -1361,6 +1375,8 @@ function createRunner({
     setEnabledAsync,
     setHourAsync,
     requestRunAsync,
+    /** Tests: forget when Run now of each read-only task was last asked for. */
+    forgetManualRuns: () => manualAt.clear(),
     statusAsync,
     runStateAsync,
     get running() {

@@ -441,6 +441,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const node = (attrs = {}) => ({
       attrs, children: [], textContent: '', className: '', disabled: false, listeners: {},
       getAttribute(n) { return this.attrs[n]; },
+      hasAttribute(n) { return Object.hasOwn(this.attrs, n); },
       setAttribute(n, v) { this.attrs[n] = v; },
       addEventListener(type, fn) { this.listeners[type] = fn; },
       appendChild(c) { this.children.push(c); this.textContent += c.textContent; return c; },
@@ -455,6 +456,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       window: {},
       document: {
         querySelector: () => box,
+        querySelectorAll: () => [box],
         createTextNode: (text) => ({ textContent: text }),
         createElement: () => ({ textContent: '', href: '' }),
       },

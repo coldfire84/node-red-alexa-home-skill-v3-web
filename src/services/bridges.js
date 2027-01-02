@@ -94,11 +94,12 @@ const LEGACY = 'legacy';
 const VERSION = /^[0-9A-Za-z.-]{1,32}$/;
 
 // The flag notice-recording (config/features.js); never in preview mode.
-// enabled(): whether recording runs; enabled(username): whether this
-// account's data is recorded (a test account's always, from the notice
-// date; config/features.js)
+// enabled(): whether any account may be recorded now (timers and shared
+// work only); enabled(account or username): whether this account's data
+// is recorded, asked at capture and again before each write (an
+// early-access account's at once; config/features.js)
 const enabledFromEnv = (...who) =>
-  require('../config/features').recording.gate(...who);
+  require('../config/features').accountOrAnyone(require('../config/features').recording, who);
 /** The run id as stored: 12 hex characters of its SHA-256, or null. */
 const runHash = (runId) =>
   typeof runId === 'string' && runId
@@ -834,7 +835,7 @@ function createBridges(options = {}) {
     // Only while the web can see the broker: a bridge marked online is
     // not renewed on a status the service cannot confirm
     const moved =
-      view.connected && view.reconciled
+      view.connected && view.reconciled && settings.enabled()
         ? await collection.updateMany(
             { status: 'online' },
             { $set: { expireAt: new Date(at + KEEP_MS) } }
@@ -1018,7 +1019,8 @@ function createBridges(options = {}) {
     client.on('connect', connected);
     client.on('close', disconnected);
     if (client.connected) connected();
-    if (!settings.enabled()) return;
+    // Started whatever the flag says now (each write asks again), so
+    // recording can start at its date with no restart
     ensureIndexesAsync();
     if (!dailyTimer) {
       const tidy = () =>
@@ -1044,7 +1046,7 @@ function createBridges(options = {}) {
 
   /** What early answers read (services/fast-answers.js bridgeRecords). */
   const recordsForFastAnswers = () => ({
-    enabled: () => settings.enabled(),
+    enabled: (...who) => settings.enabled(...who),
     loadAsync,
     noteLegacy: (username, at) => noteLegacyAsync(username, at),
   });

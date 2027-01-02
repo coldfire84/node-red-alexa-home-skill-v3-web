@@ -1,0 +1,9 @@
+<%# Refresh now beside a count's time (static/js/admin-count.js): asks for a
+    run of the count's task (Run now). Not in preview, which counts when
+    the page opens, nor while a run is waiting or running %>
+<% if (typeof count === 'object' && count && count.task && !count.preview && !count.busy) { %>
+<span class="count-again" data-count-task="<%= count.task %>" data-count-page="<%= count.page %>" data-count-poll>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-count-start data-count-refresh>Refresh now</button>
+  <span class="stats-note d-none" data-count-message role="status"></span>
+</span>
+<% } %>

@@ -70,6 +70,7 @@
         <% for (const key of ['today', '7', '30']) { %><a href="?range=<%= key %>"<%- key === v.range ? ' aria-current="page"' : '' %>><%= RANGE_WORDS[key] %></a><% } %>
       </nav>
       <span class="stamp">Figures to <%= F.when(stats.computedAt) %></span>
+      <%- include('../fragments/count-refresh', { count }) %>
     </div>
   </div>
   <% if (count.busy) { %><%- include('../fragments/count-busy', { count }) %><% } %>

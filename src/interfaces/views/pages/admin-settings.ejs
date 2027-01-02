@@ -2,105 +2,147 @@
 <%
   // Admin, Settings (routes/admin-settings.js): read-only. Every value is
   // escaped; the route passes only the display rows, never the settings
-  // object, so no secret reaches the page.
+  // object, so no secret reaches the page. One page scroll: no part of it
+  // scrolls on its own, and the rows stack on narrow screens.
   const day = (d) => (d ? dayText(new Date(d)) : '');
   const at = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
+  const KIND = { release: 'Release flag', ops: 'Operations flag' };
+  const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+  // The settings under their headings, in the order of config/settings.js
+  const groups = [];
+  settingsRows.forEach((s) => {
+    const title = s.group || 'Other';
+    if (!groups.length || groups[groups.length - 1].title !== title) groups.push({ title, rows: [] });
+    groups[groups.length - 1].rows.push(s);
+  });
+  const setCount = settingsRows.filter((s) => s.source === 'environment').length;
+  const slug = (t) => 'set-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 -%>
-<main id="main" class="con admin-page">
+<main id="main" class="con admin-page settings-page">
   <header class="con-head">
     <div>
       <h1>Settings</h1>
       <p class="scope">What this process read at start-up. To change a setting, edit the server's .env file and recreate the container.</p>
     </div>
+    <div class="con-tools"><span class="stamp">Release <%= release %> · started <%= at(started) %></span></div>
   </header>
+  <nav class="jump" aria-label="On this page">
+    <a href="#flags-h">Features</a>
+    <a href="#settings-h">Settings</a>
+    <a href="#releases-h">Add-in versions</a>
+    <% if (retired.length) { %><a href="#retired-h">Ignored variables</a><% } %>
+  </nav>
 
+  <%
+    // The summary: how many features sit at each position, the next dated
+    // change, and the size of the early-access group (a count, never names)
+    const PATH = ['Off', 'Dry run', 'Early access', 'On'];
+    const CLS = { Off: 'off', 'Dry run': 'unk', 'Early access': 'info', On: 'ok' };
+    const counts = PATH.map((p) => ({ p, n: flagRows.filter((f) => f.position === p).length }));
+    const held = flagRows.filter((f) => f.positionClass === 'warn').length;
+    const dated = flagRows.filter((f) => f.next).sort((x, y) => x.next.at - y.next.at);
+    const nextAt = dated.length ? dated[0].next.at : null;
+    const nextCount = dated.filter((f) => nextAt && f.next.at.getTime() === nextAt.getTime()).length;
+    const earlyN = flagRows.length ? flagRows[0].earlyCount : 0;
+  %>
   <section class="pnl" aria-labelledby="flags-h">
-    <div class="pnl-h"><h2 id="flags-h">Feature flags <span class="ctx"><%= flagRows.length %> flags, from src/config/flags.json</span></h2></div>
-    <div class="dt-wrap" tabindex="0" role="region" aria-label="Feature flags">
-      <table class="dt" id="tblFlags">
-        <thead>
-          <tr>
-            <th scope="col">Flag</th>
-            <th scope="col">Now</th>
-            <th scope="col">Rule</th>
-            <th scope="col">Kind</th>
-            <th scope="col">Owner</th>
-            <th scope="col">Created</th>
-            <th scope="col">Remove by</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% flagRows.forEach(function (f) { %>
-          <tr data-flag="<%= f.key %>">
-            <td><b><%= f.key %></b><br><span class="sec"><%= f.description %></span></td>
-            <td><span class="sp <%= f.shown === 'On' ? 'ok' : 'unk' %>"><%= f.shown %></span> <span class="sec"><%= f.reasonText %></span></td>
-            <td><%= f.rule ? f.rule.on.charAt(0).toUpperCase() + f.rule.on.slice(1) + ' from ' + day(f.rule.from) : 'None' %></td>
-            <td><%= f.kind %></td>
-            <td><%= f.owner %></td>
-            <td class="tnum"><%= day(f.created) %></td>
-            <td class="tnum"><% if (f.overdue) { %><span class="sp warn">Overdue since <%= day(f.removeBy) %></span><% } else { %><%= day(f.removeBy) %><% } %></td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
+    <div class="pnl-h"><h2 id="flags-h">Features <span class="ctx"><%= flagRows.length %> flags, from src/config/flags.json</span></h2></div>
+    <div class="fsum">
+      <div class="fsum-item">
+        <p class="k">Positions</p>
+        <ul class="fsum-pos" aria-label="Features at each position">
+          <% counts.forEach(function (c) { %><li<%= c.n ? '' : ' class="zero"' %>><span class="sp <%= CLS[c.p] %>"><%= c.p %></span><b class="num"><%= c.n %></b></li><% }) %>
+        </ul>
+        <% if (held) { %><p class="sec warn-t"><%= held %> switched off by the operator or not readable</p><% } %>
+      </div>
+      <div class="fsum-item">
+        <p class="k">Next change</p>
+        <% if (nextAt) { %><p class="fsum-v num"><%= day(nextAt) %></p><p class="sec"><%= nextCount %> <%= nextCount === 1 ? 'feature goes' : 'features go' %> on for everyone</p>
+        <% } else { %><p class="fsum-v">None dated</p><% } %>
+      </div>
+      <div class="fsum-item">
+        <p class="k">Early-access group</p>
+        <p class="fsum-v num"><%= earlyN %> <%= earlyN === 1 ? 'account' : 'accounts' %></p>
+        <p class="sec">Matched at start-up from FEATURE_TEST_ACCOUNTS</p>
+      </div>
     </div>
+    <table class="ft" id="tblFlags">
+      <thead>
+        <tr><th scope="col" class="c-feat">Feature</th><th scope="col" class="c-pos">Position</th><th scope="col" class="c-who">Who gets it</th><th scope="col" class="c-next">Next change</th><th scope="col" class="c-imp">Impact</th><th scope="col" class="c-life">Remove by</th></tr>
+      </thead>
+      <tbody>
+        <% flagRows.forEach(function (f) { %>
+        <tr data-flag="<%= f.key %>">
+          <th scope="row" class="c-feat"><span class="ft-name"><%= f.name %></span><code translate="no"><%= f.key %></code></th>
+          <td class="c-pos"><span class="sp <%= f.positionClass %>"><%= f.position %></span></td>
+          <td class="c-who"><p class="who"><%= f.line %></p><% if (f.needs) { %><p class="sec"><%= f.needs %></p><% } %></td>
+          <td class="c-next"><% if (f.next) { %><b class="num"><%= day(f.next.at) %></b><span class="sec"><%= f.next.text %></span><% } else { %><span class="none">None</span><% } %></td>
+          <td class="c-imp"><% if (f.impact.length) { %><ul class="imps" aria-label="Impact"><% f.impact.forEach(function (i) { %><li class="imp imp-<%= i.key %>" title="<%= i.about %>"><%= i.label %></li><% }) %></ul><% } else { %><span class="none">None</span><% } %></td>
+          <td class="c-life num<%= f.overdue ? ' overdue' : '' %>"><span class="lbl">Remove by </span><%= day(f.removeBy) %><% if (f.overdue) { %><span class="sec">Overdue</span><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div class="ft-foot">
+      <dl class="impact-key" aria-label="What the impact labels mean">
+        <% impactKey.forEach(function (i) { %><div><dt><span class="imp imp-<%= i.key %>"><%= i.label %></span></dt><dd><%= i.about %></dd></div><% }) %>
+      </dl>
+      <details class="ft-about">
+        <summary><%- icon('caret-right') %>About each flag</summary>
+        <dl>
+          <% flagRows.forEach(function (f) { %>
+          <div data-about="<%= f.key %>">
+            <dt><%= f.name %> <code translate="no"><%= f.key %></code></dt>
+            <dd><p><%= f.description %></p><p class="sec"><%= KIND[f.kind] || cap(f.kind || 'flag') %><% if (f.owner) { %>, <%= f.owner %><% } %>.<% if (f.rule) { %> <%= cap(f.rule.on) + ' from ' + day(f.rule.from) %>.<% } %><% if (f.replaces) { %> Replaces <%= f.replaces %>.<% } %> Added <%= day(f.created) %>.</p></dd>
+          </div>
+          <% }) %>
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <section class="pnl" aria-labelledby="settings-h">
+    <div class="pnl-h"><h2 id="settings-h">Settings <span class="ctx"><%= settingsRows.length %> environment variables, <%= setCount %> set in .env. Secrets show only whether they are set.</span></h2></div>
+    <table class="st" id="tblSettings">
+      <colgroup><col class="c-name"><col class="c-val"><col class="c-src"></colgroup>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
+      <% groups.forEach(function (g) { %>
+      <tbody aria-labelledby="<%= slug(g.title) %>">
+        <tr class="grp"><th scope="colgroup" colspan="3" id="<%= slug(g.title) %>"><%= g.title %> <span class="ctx"><%= g.rows.length %></span></th></tr>
+        <% g.rows.forEach(function (s) { const unset = s.shown === 'Not set'; %>
+        <tr data-setting="<%= s.name %>">
+          <th scope="row"><code translate="no"><%= s.name %></code><span class="sec"><%= s.about %></span></th>
+          <td class="<%= unset ? 'v-none' : s.secret || s.shown === 'Set' ? 'v-set' : 'v-val' %>"><% if (s.secret) { %><%- icon('lock-simple') %><% } %><%= s.shown %></td>
+          <td class="<%= s.source === 'environment' ? 's-env' : 's-def' %>"><%= s.source === 'environment' ? '.env' : 'Default' %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+      <% }) %>
+    </table>
   </section>
 
   <section class="pnl" aria-labelledby="releases-h">
     <div class="pnl-h"><h2 id="releases-h">Add-in versions <span class="ctx">from src/config/add-in-releases.json, updated <%= day(releases.updated) %></span></h2></div>
-    <div class="dt-wrap" tabindex="0" role="region" aria-label="Add-in versions">
-      <table class="dt" id="tblReleases">
-        <tbody>
-          <tr><th scope="row">Latest</th><td><%= releases.latest %></td></tr>
-          <tr><th scope="row">Oldest supported</th><td><%= releases.oldestSupported %></td></tr>
-          <tr><th scope="row">Release lines</th><td><%= releases.releaseLines.join(', ') %></td></tr>
-          <tr><th scope="row">Known problems</th><td><% if (!releases.knownProblems.length) { %>None<% } else { releases.knownProblems.forEach(function (p) { %><div><b><%= p.version %></b>: <%= p.summary %></div><% }) } %></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <dl class="kv" id="tblReleases">
+      <div><dt>Latest</dt><dd class="num"><%= releases.latest %></dd></div>
+      <div><dt>Oldest supported</dt><dd class="num"><%= releases.oldestSupported %></dd></div>
+      <div><dt>Release lines</dt><dd class="num"><%= releases.releaseLines.join(', ') %></dd></div>
+      <div><dt>Known problems</dt><dd><% if (!releases.knownProblems.length) { %>None<% } else { releases.knownProblems.forEach(function (p) { %><p><b><%= p.version %></b>: <%= p.summary %></p><% }) } %></dd></div>
+    </dl>
   </section>
 
   <% if (retired.length) { %>
   <section class="pnl" aria-labelledby="retired-h">
     <div class="pnl-h"><h2 id="retired-h">Ignored environment variables <span class="ctx"><%= retired.length %> still set</span></h2></div>
     <p class="statusline"><span class="sp warn">Ignored</span><span>These are no longer read. Keep them until 0.63 only if you may need to roll back to 0.61.1.</span></p>
-    <div class="dt-wrap" tabindex="0" role="region" aria-label="Ignored environment variables">
-      <table class="dt" id="tblRetired">
-        <thead><tr><th scope="col">Variable</th><th scope="col">Now</th></tr></thead>
-        <tbody>
-          <% retired.forEach(function (r) { %><tr><td><%= r.name %></td><td><%= r.replacedBy %></td></tr><% }) %>
-        </tbody>
-      </table>
-    </div>
+    <table class="st" id="tblRetired">
+      <colgroup><col class="c-name"><col></colgroup>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Now</th></tr></thead>
+      <tbody>
+        <% retired.forEach(function (r) { %><tr><th scope="row"><code translate="no"><%= r.name %></code></th><td><%= r.replacedBy %></td></tr><% }) %>
+      </tbody>
+    </table>
   </section>
   <% } %>
-
-  <section class="pnl" aria-labelledby="settings-h">
-    <div class="pnl-h"><h2 id="settings-h">Settings <span class="ctx"><%= settingsRows.length %> environment variables</span></h2></div>
-    <div class="dt-wrap" tabindex="0" role="region" aria-label="Settings">
-      <table class="dt" id="tblSettings">
-        <thead>
-          <tr>
-            <th scope="col">Variable</th>
-            <th scope="col">Value</th>
-            <th scope="col">From</th>
-            <th scope="col">What it does</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% settingsRows.forEach(function (s) { %>
-          <tr data-setting="<%= s.name %>">
-            <td><%= s.name %></td>
-            <td><%= s.shown %></td>
-            <td><%= s.source === 'environment' ? 'Environment' : 'Default' %></td>
-            <td class="sec"><%= s.about %></td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <p class="sec">Release <%= release %>. This process started <%= at(started) %> UTC.</p>
 </main>
 <%- include('../fragments/footer'); -%>

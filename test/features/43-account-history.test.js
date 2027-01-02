@@ -521,8 +521,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     off.command({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' }, 'alexa', 'success');
     off.stateUpdate('someone');
     assert.equal(off.size(), 0);
+    // The hourly write starts whatever the flag says, so recording can
+    // start at its date with no restart; it writes nothing while off
     await off.startAsync();
-    assert.equal(off.nextFlushAt(), null, 'no hourly write');
+    assert.ok(off.nextFlushAt() > Date.now(), 'the hourly write is scheduled');
+    await off.flushAsync();
+    assert.equal(off.size(), 0);
+    await off.stopAsync();
+    assert.equal(off.nextFlushAt(), null, 'stopped');
   });
 
   await t.test('the registry lists the new stores and the in-memory figures with no personal data', () => {

@@ -1229,7 +1229,7 @@ router.get(
       // Account history (services/account-activity.js), for ordinary
       // accounts while it is recorded
       var history = null;
-      if (activity.settings.enabled() && !adminRole.isOperator(user)) {
+      if (activity.settings.enabled(user) && !adminRole.isOperator(user)) {
         try {
           var [days, names] = await Promise.all([
             activity.readAsync(user._id),
@@ -1351,7 +1351,7 @@ router.get(
       }
       // The account's Node-RED bridges (services/bridge-view.js); the
       // last-seen line when bridges are not recorded or cannot be read
-      var bridgesOn = bridges.settings.enabled();
+      var bridgesOn = bridges.settings.enabled(req.user);
       var records = [];
       if (bridgesOn) {
         try {

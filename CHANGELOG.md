@@ -1,5 +1,33 @@
 # Changes
 
+## 0.66.1
+
+### Fixes
+
+- Early-access accounts get features tied to a future privacy notice
+  date at once, as their owners agreed in writing; every other account
+  still waits for the date. Early-access accounts get no unused-account
+  warning or deletion before that date: a run only counts them in the log.
+- A flag switched off in the file or by `FLAG_OVERRIDES` now applies to
+  early-access accounts too.
+- My Account and My Devices show account history and bridges only for
+  accounts they are recorded for.
+- Recording starts at the privacy notice date without a restart, and a
+  count is checked again before it is written.
+- Early-access names are matched to accounts at start-up; the log gives
+  the counts.
+
+### Admin
+
+- Refresh now on Service analytics, Accounts and Devices runs Refresh
+  analytics and loads the page again when the new figures are ready. One
+  request a minute.
+- Settings is easier to read: one row per feature with one position (Off,
+  Dry run, Early access or On), a line on who gets it and what comes
+  next, and labels for what it does to people (deletes data, emails
+  users, collects personal data, needs a privacy notice). The settings
+  sit in short tables under headings. The page scrolls as one.
+
 ## 0.66.0
 
 ### Users

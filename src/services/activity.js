@@ -96,11 +96,12 @@ const OUTCOME = {
 const PARTS = ['total', 'service', 'node_red', 'relay'];
 
 // The flag notice-recording (config/features.js); never in preview mode.
-// enabled(): whether recording runs; enabled(username): whether this
-// account's data is recorded (a test account's always, from the notice
-// date; config/features.js)
+// enabled(): whether any account may be recorded now (timers and shared
+// work only); enabled(account or username): whether this account's data
+// is recorded, asked at capture and again before each write (an
+// early-access account's at once; config/features.js)
 const enabledFromEnv = (...who) =>
-  require('../config/features').recording.gate(...who);
+  require('../config/features').accountOrAnyone(require('../config/features').recording, who);
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 const dayDate = (day) => new Date(day + 'T00:00:00Z');
 /** The _id range of one account's documents. */
@@ -122,7 +123,7 @@ function defaultAccounts() {
     findByIdsAsync: (ids) =>
       Account()
         .find({ _id: { $in: ids.map(asObjectId) } })
-        .select('_id deleting superuser active')
+        .select('_id username deleting superuser active')
         .lean(),
     bulkAsync: (ops) => Account().collection.bulkWrite(ops, { ordered: false }),
   };
@@ -214,7 +215,7 @@ function createActivity(options = {}) {
    */
   function add(who, field, n = 1) {
     try {
-      // Per account: a test account is known by its username only
+      // Per account: an early-access account is known by its username
       if (!who || !(n > 0) || !settings.enabled(who)) return;
       const id = who.id !== undefined ? who.id : who._id;
       const username = who.username;
@@ -443,8 +444,9 @@ function createActivity(options = {}) {
         // Checked again after the write (step 4)
       }
     }
-    // Eligibility before the write: gone, being deleted, a superuser or a
-    // disabled account is not written (counts made by id)
+    // Eligibility before the write: gone, being deleted, a superuser, a
+    // disabled account or one no longer recorded (the flag or early
+    // access changed since the count) is not written
     const ids2 = [...all.keys()];
     for (let i = 0; i < ids2.length; i += settings.batch) {
       const part = ids2.slice(i, i + settings.batch);
@@ -456,7 +458,8 @@ function createActivity(options = {}) {
               (r) =>
                 !(r.deleting && r.deleting.at) &&
                 r.superuser !== true &&
-                r.active !== false
+                r.active !== false &&
+                settings.enabled({ _id: r._id, username: r.username })
             )
             .map((r) => String(r._id))
         );
@@ -850,7 +853,9 @@ function createActivity(options = {}) {
    * stop without the final write marked as possibly incomplete.
    */
   async function startAsync() {
-    if (!settings.enabled() || started) return;
+    // Started whatever the flag says now: each write asks again, so a
+    // date, early access or a switch-off takes effect with no restart
+    if (started) return;
     started = true;
     await ensureIndexAsync();
     try {

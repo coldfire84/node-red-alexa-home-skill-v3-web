@@ -68,7 +68,7 @@ spaces included.
 | `INACTIVE_MAX_DELETIONS` | None | No | No | Unused-account deletions a run. Unset: 50. |
 | `BROKER_ACL_CACHE_SECONDS` | `30` | No | No | The broker's auth cache, for scripts/narrow-broker-acls.js. |
 | `FLAG_OVERRIDES` | None | No | No | Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin. |
-| `FEATURE_TEST_ACCOUNTS` | None | No | No | User names, comma-separated, that get every account feature at its fullest setting. Set on the server only. |
+| `FEATURE_TEST_ACCOUNTS` | None | No | No | User names, comma-separated, of the early-access accounts, which get every account feature at its fullest setting, before a privacy notice date too. Only with each owner's written agreement. Set on the server only. |
 
 ## Feature flags
 
@@ -106,17 +106,22 @@ Restart the web app after a change (`docker compose up -d --force-recreate
 red`). Each override is logged at start and shown in Admin, Settings.
 Remove it again once a release has fixed the cause.
 
-### Test accounts
+### Early-access accounts
 
-The accounts named in `FEATURE_TEST_ACCOUNTS` get every account feature
-at its fullest setting, whatever its flag says, so a change can be tried
-on your own account before everyone gets it. Every other account gets
-what the flag says.
+The accounts named in `FEATURE_TEST_ACCOUNTS` are early-access accounts.
+An account is named only when its owner has agreed in writing to early
+access to features, including data a feature records before the Privacy
+Policy that describes it takes effect. The operator keeps that written
+record outside this repository; never name an account without it.
 
-| Flag | A test account gets |
+An early-access account gets every account feature at its fullest setting
+at once, before a privacy notice date too. Every other account gets what
+the flag says, and waits for the date.
+
+| Flag | An early-access account gets |
 | --- | --- |
 | `notice-recording` | on: its bridge records, account history, add-in version group and last commands are written |
-| `unused-account-emails` | on: it can be warned, reminded and deleted once unused for a year |
+| `unused-account-emails` | nothing early: before the date a run only logs how many early-access accounts would be warned, reminded or deleted |
 | `duplicate-bridge-emails` | on: it is emailed when 2 copies of its bridge replace each other |
 | `fast-answers` | `on` |
 | `google-sensors` | `all`: its temperature and motion sensors in Google, in SYNC and QUERY |
@@ -124,32 +129,39 @@ what the flag says.
 `email-first-sign-up` is not an account feature: sign-up comes before
 there is an account, so it follows the flag for everyone.
 
+What wins, first to last: preview mode (the notice flags are off in a
+preview copy); a flag switched off (`DISABLED` in the file, or
+`FLAG_OVERRIDES`), for early-access accounts too; early access; the
+privacy notice date; the flag's own value. So a switch-off always stops a
+feature for everyone.
+
 1. Set `FEATURE_TEST_ACCOUNTS` in the server's `.env` to the user names,
    comma-separated, and restart. Letter case and spaces around the names
-   do not matter. Never put the names in the repository. The app logs
-   how many names are set at start, and Admin, Settings shows the count
-   beside each flag, never the names.
+   do not matter. Never put the names in the repository. At start the app
+   matches each name to an account and logs how many are named and how
+   many were found; a name with no account gets nothing. Admin, Settings
+   shows the count beside each flag, never the names. List only existing
+   accounts whose owners have agreed. A name with no account is logged as
+   a warning (a count): remove it, because an account signed up later
+   with that name would join at the next restart.
 2. Check the features on those accounts.
-3. Remove the names and restart when the test is done.
+3. To end early access for an account, remove its name and restart:
+   recording for it stops at once (counts held in memory are checked
+   again before they are written). What was recorded early expires on its
+   own (account history after 30 days, last commands after 24 hours,
+   bridge records as described in bridges.md). If the owner asks for it
+   to go sooner, erase the account from Admin, Data requests
+   (data-requests.md).
 
-The privacy notice date still applies to test accounts: before 5 January
-2027 00:00 UTC the three release flags are off for every account, and
-they are off in a preview copy. That date is when the Privacy Policy that
-describes the data and the emails takes effect; it does not pace the
-mail. The email limits (the task's sending window and hourly pace, the
-two-copies daily limit) apply to test accounts as to everyone.
-
-An account the app cannot name (only an id at hand) is never a test
-account. While `unused-account-emails` is off for everyone, warnings,
-reminders and new deletions, in real runs, dry runs and forecasts, are
-for the test accounts only (a run reads the flag once, and checks each
-account again before its email or deletion, so a change to the flag or
-the names during a run starts nothing for anyone else); an account in
-use is never due, so a real
-test needs a spare account unused for a year. Deletions already started
-are finished for every account, as when the flag is off. Records written
-earlier for other accounts stay until they expire, and are still read,
-exported and erased.
+The email limits (the task's sending window and hourly pace, the
+two-copies daily limit) apply to early-access accounts as to everyone.
+An account the app cannot name (only an id at hand) is never an
+early-access account, and a decision that carries an account id must
+carry the id the name was matched to. Records written earlier for other
+accounts stay until they expire, and are still read, exported and erased.
+Admin, Service analytics shows the early-access accounts' figures among
+the top accounts before the date (Admin only); no page another user sees
+shows them.
 
 ### Early answers
 
@@ -178,9 +190,9 @@ is stored.
 ### Google sensors
 
 1. After the deploy the flag is `off`: Google gets no temperature or
-   motion sensors, except for test accounts.
+   motion sensors, except for early-access accounts.
 2. Set `FEATURE_TEST_ACCOUNTS` to your own user name and restart (see
-   Test accounts). The flag stays `off` for everyone else. Save one
+   Early-access accounts). The flag stays `off` for everyone else. Save one
    temperature sensor with humidity and one motion sensor, or ask Google
    to sync. Check the Google Home app and a voice answer for each, the
    state before the first reading, and a scale change.
