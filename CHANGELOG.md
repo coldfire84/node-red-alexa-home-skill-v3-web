@@ -22,10 +22,11 @@
 - Refresh now on Service analytics, Accounts and Devices runs Refresh
   analytics and loads the page again when the new figures are ready. One
   request a minute.
-- Settings is easier to read: one row per feature with its state, who it
-  applies to and why, a mark on features that email users or delete
-  data, and the settings in short tables under headings. The page
-  scrolls as one.
+- Settings is easier to read: one row per feature with one position (Off,
+  Dry run, Early access or On), a line on who gets it and what comes
+  next, and labels for what it does to people (deletes data, emails
+  users, collects personal data, needs a privacy notice). The settings
+  sit in short tables under headings. The page scrolls as one.
 
 ## 0.66.0
 

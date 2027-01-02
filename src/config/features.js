@@ -43,16 +43,25 @@ const { flags } = require('./flags');
 // yet). notice: tied to the privacy notice date. early: false keeps the
 // feature from early-access accounts (the unused-account job only logs
 // for them). off: the value when switched off; fullest: what early access
-// gets; values: every value the code accepts. name: its name in Admin,
-// Settings; changes: what it does to users when on, for the features that
-// email users or delete or change their data (Admin marks them).
+// gets; values: every value the code accepts. Display only, for Admin,
+// Settings: name; impact, what it does to people (keys of IMPACTS; may be
+// empty); dryRun, the value that runs the logic and changes nothing;
+// detail, a few words on a value.
 const REGISTRY = Object.freeze({
-  'notice-recording': Object.freeze({ name: 'Bridge and usage records', account: true, notice: true, off: false, fullest: true, values: [true, false] }),
-  'unused-account-emails': Object.freeze({ name: 'Unused-account warnings and deletion', changes: 'emails users and deletes accounts', account: true, notice: true, early: false, off: false, fullest: true, values: [true, false] }),
-  'duplicate-bridge-emails': Object.freeze({ name: 'Duplicate-bridge emails', changes: 'emails users', account: true, notice: true, off: false, fullest: true, values: [true, false] }),
-  'fast-answers': Object.freeze({ name: 'Fast answers', account: true, off: 'off', fullest: 'on', values: ['off', 'log', 'silent', 'on'] }),
-  'google-sensors': Object.freeze({ name: 'Google Home sensors', account: true, off: 'off', fullest: 'all', values: ['off', 'all'] }),
-  'email-first-sign-up': Object.freeze({ name: 'Email-first sign-up', account: false, off: false, values: [true, false] }),
+  'notice-recording': Object.freeze({ name: 'Bridge and usage records', impact: Object.freeze(['collects', 'notice']), account: true, notice: true, off: false, fullest: true, values: [true, false] }),
+  'unused-account-emails': Object.freeze({ name: 'Unused-account warnings and deletion', impact: Object.freeze(['deletes', 'emails', 'notice']), account: true, notice: true, early: false, off: false, fullest: true, values: [true, false] }),
+  'duplicate-bridge-emails': Object.freeze({ name: 'Duplicate-bridge emails', impact: Object.freeze(['emails', 'notice']), account: true, notice: true, off: false, fullest: true, values: [true, false] }),
+  'fast-answers': Object.freeze({ name: 'Fast answers', impact: Object.freeze([]), dryRun: 'log', detail: Object.freeze({ silent: 'stopped bridges only' }), account: true, off: 'off', fullest: 'on', values: ['off', 'log', 'silent', 'on'] }),
+  'google-sensors': Object.freeze({ name: 'Google Home sensors', impact: Object.freeze([]), account: true, off: 'off', fullest: 'all', values: ['off', 'all'] }),
+  'email-first-sign-up': Object.freeze({ name: 'Email-first sign-up', impact: Object.freeze([]), account: false, off: false, values: [true, false] }),
+});
+
+// What a feature can do to people, for Admin, Settings (display only)
+const IMPACTS = Object.freeze({
+  deletes: Object.freeze({ label: 'Deletes data', about: 'Removes personal data or an account in a way the person cannot undo.' }),
+  emails: Object.freeze({ label: 'Emails users', about: 'Sends email the person did not just ask for (not sign-up links or password resets).' }),
+  collects: Object.freeze({ label: 'Collects personal data', about: 'Stores new data about a person, their bridges or their use of the service.' }),
+  notice: Object.freeze({ label: 'Needs privacy notice', about: 'May not be on for everyone before the privacy notice that covers it takes effect.' }),
 });
 
 const NOTICE_FLAGS = Object.freeze(Object.keys(REGISTRY).filter((k) => REGISTRY[k].notice));
@@ -306,6 +315,7 @@ const accountOrAnyone = (f, who) => (who.length ? f.gate(who[0]) : f.anyone());
 module.exports = {
   accountOrAnyone,
   REGISTRY,
+  IMPACTS,
   NOTICE_FLAGS,
   NOTICE_DECISIONS,
   noticeEffectiveMs,

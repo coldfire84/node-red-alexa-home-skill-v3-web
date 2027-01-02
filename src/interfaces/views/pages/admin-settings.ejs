@@ -35,29 +35,28 @@
 
   <section class="pnl" aria-labelledby="flags-h">
     <div class="pnl-h"><h2 id="flags-h">Features <span class="ctx"><%= flagRows.length %> flags, from src/config/flags.json</span></h2></div>
+    <dl class="impact-key" aria-label="What the labels mean">
+      <% impactKey.forEach(function (i) { %><div><dt><span class="imp imp-<%= i.key %>"><%= i.label %></span></dt><dd><%= i.about %></dd></div><% }) %>
+    </dl>
     <ul class="feats" id="tblFlags">
-      <li class="feat feat-head" aria-hidden="true"><span>Feature</span><span>State</span><span>Applies to</span><span>Flag</span></li>
+      <li class="feat feat-head" aria-hidden="true"><span>Feature</span><span>Position</span><span>Lifecycle</span></li>
       <% flagRows.forEach(function (f) { %>
       <li class="feat" data-flag="<%= f.key %>">
         <div class="feat-name">
-          <h3><%= f.name %><% if (f.changes) { %> <span class="sp risk"><%- icon('warning') %>Changes data</span><% } %></h3>
+          <h3><%= f.name %></h3>
           <p class="feat-key"><code translate="no"><%= f.key %></code></p>
-          <p class="feat-why"><%= f.reasonText %></p>
+          <% if (f.impact.length) { %><ul class="imps" aria-label="Impact"><% f.impact.forEach(function (i) { %><li class="imp imp-<%= i.key %>" title="<%= i.about %>"><%= i.label %></li><% }) %></ul><% } %>
         </div>
         <div class="feat-state">
-          <p class="k">State</p>
-          <p class="chips"><% f.chips.forEach(function (c) { %><span class="sp <%= c.cls %>"><%= c.text %></span><% }) %></p>
-        </div>
-        <div class="feat-who">
-          <p class="k">Applies to</p>
-          <p class="who"><%= f.who %></p>
-          <% if (f.changes) { %><p class="sec">When on: <%= f.changes %></p><% } %>
+          <p class="k">Position</p>
+          <p><span class="sp <%= f.positionClass %>"><%= f.position %></span></p>
+          <p class="who"><%= f.line %></p>
         </div>
         <div class="feat-life">
-          <p class="k">Flag</p>
+          <p class="k">Lifecycle</p>
           <p class="sec"><%= KIND[f.kind] || cap(f.kind || 'flag') %><% if (f.owner) { %>, <%= f.owner %><% } %></p>
           <% if (f.rule) { %><p class="sec"><%= cap(f.rule.on) + ' from ' + day(f.rule.from) %></p><% } %>
-          <p class="sec num"><% if (f.overdue) { %><span class="sp warn">Overdue since <%= day(f.removeBy) %></span><% } else { %>Remove by <%= day(f.removeBy) %><% } %></p>
+          <p class="sec num<%= f.overdue ? ' overdue' : '' %>">Remove by <%= day(f.removeBy) %></p>
         </div>
         <details class="feat-about">
           <summary><%- icon('caret-right') %>About this flag</summary>

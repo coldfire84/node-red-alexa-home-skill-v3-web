@@ -154,20 +154,24 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await withEarly(tester.username + ',another-name', async () => {
       let page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
       assert.equal(page.status, 200);
-      assert.match(page.text, /data-flag="google-sensors">[\s\S]*?Set in the flags file<\/p>[\s\S]*?<span class="sp off">Off<\/span><span class="sp info">Early access<\/span>[\s\S]*?1 early-access account gets all now/);
-      assert.match(page.text, /data-flag="notice-recording">[\s\S]*?1 early-access account gets on now/);
+      // One position each, the widest audience that gets it, and one line
+      assert.match(page.text, /data-flag="google-sensors">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account: all\.<\/p>/);
+      assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account\. On for everyone from 5 Jan 2027\.<\/p>/);
+      assert.match(page.text, /data-flag="fast-answers">[\s\S]*?<span class="sp info">Early access<\/span><\/p>\s*<p class="who">1 early-access account: on\. Everyone else: dry run\.<\/p>/);
+      assert.match(page.text, /data-flag="email-first-sign-up">[\s\S]*?<span class="sp ok">On<\/span><\/p>\s*<p class="who">The whole site\.<\/p>/);
       assert.match(page.text, /data-flag="unused-account-emails">[\s\S]*?early-access accounts are only counted in the log/);
       assert.ok(!page.text.includes(tester.username), 'no name on the page');
       assert.ok(!page.text.includes('another-name'), 'no name on the page');
       const row = (text, key) => {
         const start = text.indexOf('data-flag="' + key + '"');
-        return text.slice(start, text.indexOf('</li>', start));
+        return text.slice(start, text.indexOf('<li class="feat"', start + 1));
       };
       testFlags.set('notice-recording', 'off');
       try {
         page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
-        assert.match(row(page.text, 'notice-recording'), /<p class="feat-why">Set by FLAG_OVERRIDES<\/p>[\s\S]*?>Off<\/span><span class="sp warn">Override<\/span>/);
-        assert.doesNotMatch(row(page.text, 'notice-recording'), /early-access accounts? gets?/, 'switched off: not claimed');
+        // An override to off is a kill switch
+        assert.match(row(page.text, 'notice-recording'), /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Switched off by the operator\.<\/p>/);
+        assert.doesNotMatch(row(page.text, 'notice-recording'), /\d early-access account/, 'switched off: not claimed');
       } finally {
         testFlags.reset();
       }
@@ -182,11 +186,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         testFlags.set('google-sensors', 'some');
         page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
         const fast = row(page.text, 'fast-answers');
-        assert.match(fast, /<p class="feat-why">Switched off in the flags file<\/p>[\s\S]*?>Off<\/span><span class="sp warn">Switched off<\/span>/);
-        assert.doesNotMatch(fast, /early-access accounts? gets?/);
+        assert.match(fast, /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Switched off by the operator\.<\/p>/);
+        assert.doesNotMatch(fast, /\d early-access account/);
         const sensors = row(page.text, 'google-sensors');
-        assert.match(sensors, /<p class="feat-why">Not readable or not accepted: off is used<\/p>[\s\S]*?>Off<\/span><span class="sp crit">Not readable<\/span>/);
-        assert.doesNotMatch(sensors, /early-access accounts? gets?/);
+        assert.match(sensors, /<span class="sp warn">Off<\/span><\/p>\s*<p class="who">Not readable or not accepted: off is used\.<\/p>/);
+        assert.doesNotMatch(sensors, /\d early-access account/);
       } finally {
         testFlags.reset();
         Object.assign(defs.flags, JSON.parse(saved));

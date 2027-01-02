@@ -265,7 +265,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const e of settings.TABLE) assert.ok(page.text.includes('data-setting="' + e.name + '"'), e.name);
     for (const key of Object.keys(flagsModule.readDefinitions().flags)) assert.ok(page.text.includes('data-flag="' + key + '"'), key);
     for (const value of settings.secretValues(settings.loaded().values)) assert.ok(!page.text.includes(value), 'a secret value');
-    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<p class="feat-why">Waits for the privacy notice date<\/p>[\s\S]*?<span class="sp off">Off<\/span>[\s\S]*?On from 5 Jan 2027/);
+    assert.match(page.text, /data-flag="notice-recording">[\s\S]*?<span class="sp off">Off<\/span><\/p>\s*<p class="who">Nobody\. On for everyone from 5 Jan 2027\.<\/p>[\s\S]*?On from 5 Jan 2027/);
+    // Impact labels, with a key to what each means
+    const features = require(path.join(SRC, 'config', 'features'));
+    for (const [key, spec] of Object.entries(features.REGISTRY)) {
+      assert.ok(Array.isArray(spec.impact), key + ' has an impact list');
+      for (const k of spec.impact) assert.ok(Object.hasOwn(features.IMPACTS, k), key + ': ' + k);
+    }
+    for (const i of Object.values(features.IMPACTS)) assert.ok(page.text.includes('<dd>' + i.about + '</dd>'), i.label);
+    assert.match(page.text, /data-flag="unused-account-emails">[\s\S]*?<li class="imp imp-deletes"[^>]*>Deletes data<\/li><li class="imp imp-emails"[^>]*>Emails users<\/li><li class="imp imp-notice"[^>]*>Needs privacy notice<\/li>/);
     // Values and flag texts are escaped: markup in an environment value or a
     // flag description comes out as text
     const MARK = '<img src=x onerror="alert(1)">&';
