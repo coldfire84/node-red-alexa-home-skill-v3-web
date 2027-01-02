@@ -189,7 +189,7 @@
 
   <% if (stats) { const a = stats.accounts; const nr = stats.nodeRed; %>
   <section class="pnl" id="accounts-figures" aria-labelledby="accounts-figures-h">
-    <div class="pnl-h"><h2 id="accounts-figures-h">Account figures <span class="ctx">From Refresh analytics</span></h2></div>
+    <div class="pnl-h"><h2 id="accounts-figures-h">Account figures <span class="ctx">From Refresh analytics</span></h2><div class="acts"><%- include('../fragments/count-refresh', { count }) %></div></div>
     <div class="pnl-b legacy">
     <div class="stats-grid" id="accounts">
       <figure class="stats-figure">

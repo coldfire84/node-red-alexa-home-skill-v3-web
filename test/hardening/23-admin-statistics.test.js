@@ -393,10 +393,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
-    // When it was counted shows at the top only: no sentence and no Count
-    // again button at the bottom (the task's page has Run now)
-    assert.match(res.text, /<span class="stamp">Figures to [^<]+<\/span>/);
-    assert.doesNotMatch(res.text, /Dates are UTC|Counted at|Count again|data-count-task|admin-count\.js/);
+    // When it was counted shows at the top only, with Refresh now beside
+    // it (0.66.1): no sentence and no Count again button at the bottom
+    assert.match(res.text, /<span class="stamp">Figures to [^<]+<\/span>\s*<span class="count-again" data-count-task="refresh-analytics"/);
+    assert.equal(res.text.split('data-count-task=').length - 1, 1, 'one button');
+    assert.doesNotMatch(res.text, /Dates are UTC|Counted at|Count again/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {
