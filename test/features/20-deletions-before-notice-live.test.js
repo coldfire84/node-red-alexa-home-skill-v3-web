@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Before the one-year texts are live (NOTICE_LIVE false), a real run of
 // the unused-account job starts nothing new: no warning, no reminder, no
 // deletion for inactivity. It still finishes deletions already started,
@@ -55,7 +56,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     await fixtures.createDevice(owner);
     const ids = [warnDue._id, deleteDue._id, owner._id];
     const m = mailer();
-    const c = await job.runAsync({ apply: true, now: when, mailer: m, newDeletions: false, scope: { _id: { $in: ids } } });
+    const c = await job.runAsync({ apply: true, now: when, mailer: m, scope: { _id: { $in: ids } } });
     assert.equal(c.resumedDeletions, 1);
     assert.equal(c.warnings + c.reminders + c.deletions, 0);
     assert.deepEqual(m.sent, []);
@@ -63,14 +64,24 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(await Devices.countDocuments({ username: owner.username }), 0);
     assert.equal((await Account.findById(warnDue._id).lean()).inactivity, undefined, 'no warning');
     assert.ok(await Account.findById(deleteDue._id), 'not deleted');
-    // A dry run still counts what is due
-    const dry = await job.runAsync({ now: when, newDeletions: false, scope: { _id: { $in: ids } } });
-    assert.equal(dry.warnings, 1);
-    assert.equal(dry.deletions, 1);
+    // A dry run follows the same decision: nothing new before then, what is
+    // due once the flag is on
+    const dry = await job.runAsync({ now: when, scope: { _id: { $in: ids } } });
+    assert.equal(dry.warnings + dry.deletions, 0);
+    testFlags.set('unused-account-emails', 'on');
+    try {
+      const later = await job.runAsync({ now: when, scope: { _id: { $in: ids } } });
+      assert.equal(later.warnings, 1);
+      assert.equal(later.deletions, 1);
+    } finally {
+      testFlags.reset();
+    }
     await Account.deleteMany({ _id: { $in: ids } });
   });
 
   await t.test('a deletion for inactivity with the mail server down: the account is gone, the queue keeps three fields', async () => {
+    // From the notice date
+    testFlags.set('unused-account-emails', 'on');
     const due = await account({ language: 'de', inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-25T03:00:00Z'), deleteOn: at('2028-05-01T03:00:00Z') } });
     const down = mailer(() => 'unavailable');
     await assert.rejects(job.runAsync({ apply: true, now: when, mailer: down, scope: { _id: due._id } }), (e) => e.reason === 'mail unavailable');
@@ -89,5 +100,6 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(c.confirmations, 1);
     assert.deepEqual(up.sent, [due.email]);
     assert.equal(await DeletionNotice.countDocuments({ _id: due._id }), 0);
+    testFlags.reset();
   });
 };

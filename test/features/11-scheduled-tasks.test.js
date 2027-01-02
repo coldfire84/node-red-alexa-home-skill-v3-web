@@ -7,6 +7,9 @@ const assert = require('assert/strict');
 const path = require('path');
 
 module.exports = async (t, { fixtures, SRC }) => {
+  // The job's rules are tested with new work allowed: the flag
+  // unused-account-emails on, as from the notice date
+  require('../flags').set('unused-account-emails', 'on');
   const tasks = require(path.join(SRC, 'services', 'scheduled-tasks'));
   const { sleepAsync } = require(path.join(SRC, 'services', 'mail-pace'));
   const ScheduledTask = require(path.join(SRC, 'models', 'scheduled-task'));

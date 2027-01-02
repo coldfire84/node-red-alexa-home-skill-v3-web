@@ -9,6 +9,9 @@ const assert = require('assert/strict');
 const path = require('path');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The job's rules are tested with new work allowed: the flag
+  // unused-account-emails on, as from the notice date
+  require('../flags').set('unused-account-emails', 'on');
   const job = require(path.join(SRC, 'services', 'inactive-accounts'));
   const accountDeletion = require(path.join(SRC, 'services', 'account-deletion'));
   const { exportAccountAsync } = require(path.join(SRC, 'services', 'account-export'));

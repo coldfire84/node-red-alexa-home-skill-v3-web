@@ -132,18 +132,10 @@ const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
 const NO_ACCOUNT = Object.freeze({ _id: { $in: [] } });
 
 /**
- * Kept for callers from before early access: always null now (early-access
- * accounts get no new work before the notice date).
- */
-async function testScopeAsync() {
-  return (await newWorkAsync()).testScope;
-}
-
-/**
  * The new work (warnings, reminders, new deletions) the flag
  * unused-account-emails allows now, read from the flag once, so whether it
  * runs and for whom cannot disagree: on, filter (null: every account;
- * off: NO_ACCOUNT), testScope (null), earlyScope (the early-access
+ * off: NO_ACCOUNT), earlyScope (the early-access
  * accounts, counted in the log while off for everyone) and allows(account), checked
  * again before each new deletion and email (the flag may have changed
  * since).
@@ -152,7 +144,7 @@ async function newWorkAsync() {
   const features = require('../config/features');
   const f = features.unusedAccountEmails;
   if (f.forEveryone())
-    return { on: true, filter: null, testScope: null, allows: () => f.forEveryone() };
+    return { on: true, filter: null, allows: () => f.forEveryone() };
   // Before the notice date early-access accounts get no warning and no
   // deletion: a run only counts what would be due for them, in the log
   // (earlyScope). So no warning sent before the date can count towards a
@@ -161,7 +153,6 @@ async function newWorkAsync() {
   return {
     on: false,
     filter: NO_ACCOUNT,
-    testScope: null,
     earlyScope: ids.length ? { _id: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) } } : null,
     allows: () => false,
   };
@@ -786,10 +777,9 @@ function boundedList(keep) {
  * a mailer (services/mail mailerClass); signal: stops between accounts (the
  * counts so far are returned); progress(counts): told after each account;
  * scope: a further account filter by _id (tests); newDeletions: what
- * new work a real run may start, as newWorkAsync() resolves it (the
- * task), or a boolean (tests: false for a run that only finishes
- * deletions already started and sends their confirmations, as before the
- * notice; true, with the test-account scope read here); asReal: with apply false, count what
+ * new work a real run may start, as newWorkAsync() resolves it (the task
+ * resolves it once and passes it in; otherwise it is read here: there is
+ * no other way to allow new work); asReal: with apply false, count what
  * a real run would do now, newDeletions included (the counts Run now
  * confirms, and the preview from Find unused accounts). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
@@ -799,11 +789,10 @@ function boundedList(keep) {
 const withScope = (query, filter) =>
   filter ? { $and: [query, filter] } : query;
 
-// What new work may start, and for whom: resolved once (the task,
-// newWorkAsync), or from a boolean (tests)
+// What new work may start, and for whom: always the one decision
+// (newWorkAsync), resolved once by the task and passed in, or read here
 async function workFrom(newDeletions) {
-  if (newDeletions && typeof newDeletions === 'object') return newDeletions;
-  return { on: newDeletions, filter: await testScopeAsync(), allows: () => true };
+  return newDeletions && typeof newDeletions === 'object' ? newDeletions : newWorkAsync();
 }
 
 // Early access before the notice date: what would be due for the
@@ -853,7 +842,7 @@ async function runAsync({
   settings = SETTINGS,
   paceStore,
   live = () => true,
-  newDeletions = true,
+  newDeletions,
   asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
@@ -1285,7 +1274,7 @@ async function forecastAsync({
   const horizon = new Date(start.getTime() + 90 * DAY);
   const cursor = Account.find(
     scoped(
-      withScope(candidatesQuery(horizon, settings), await testScopeAsync())
+      candidatesQuery(horizon, settings)
     )
   )
     .select(FIELDS)
@@ -1455,7 +1444,6 @@ module.exports = {
   simulate,
   newCounts,
   PreviewRefused,
-  testScopeAsync,
   newWorkAsync,
   logEarlyAsync,
 };
