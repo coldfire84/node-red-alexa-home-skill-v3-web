@@ -68,9 +68,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(features.isTestAccount('no-such-account'), false, 'a name with no account');
     for (const who of [undefined, null, '', {}, { id: String(tester._id) }, { _id: tester._id }, String(tester._id), 42])
       assert.equal(features.isTestAccount(who), false, JSON.stringify(who));
-    // The setting changed since: none until matched again
+    // The setting changed since: none until matched again, also when it
+    // goes back to the value matched before (A, B, A)
     process.env.FEATURE_TEST_ACCOUNTS = tester.username + ',' + other.username;
     assert.equal(features.isTestAccount(tester), false);
+    process.env.FEATURE_TEST_ACCOUNTS = ' , ' + tester.username.toUpperCase() + ' ,,' + tester.username + ' , no-such-account ';
+    assert.equal(features.isTestAccount(tester), false, 'back to A without matching: nobody');
+    assert.deepEqual(features.earlyAccessIds(), []);
     await early();
     assert.equal(features.isTestAccount(tester), false);
   });
@@ -155,12 +159,37 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(page.text, /data-flag="unused-account-emails">[\s\S]*?early-access accounts are only counted in the log/);
       assert.ok(!page.text.includes(tester.username), 'no name on the page');
       assert.ok(!page.text.includes('another-name'), 'no name on the page');
+      const row = (text, key) => {
+        const start = text.indexOf('data-flag="' + key + '"');
+        return text.slice(start, text.indexOf('</tr>', start));
+      };
       testFlags.set('notice-recording', 'off');
       try {
         page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
-        assert.doesNotMatch(page.text, /data-flag="notice-recording">[^\n]*early-access account gets on/, 'switched off: not claimed');
+        assert.match(row(page.text, 'notice-recording'), /Off<\/span> <span class="sec">set by FLAG_OVERRIDES<\/span>/);
+        assert.doesNotMatch(row(page.text, 'notice-recording'), /early-access accounts? gets?/, 'switched off: not claimed');
       } finally {
         testFlags.reset();
+      }
+      // The rows are decide()'s: DISABLED in the file beats an override, and
+      // a value the code does not accept shows off, with no early access
+      const defs = flagsModule.flags().definitions();
+      const saved = JSON.stringify(defs.flags);
+      try {
+        defs.flags['fast-answers'].state = 'DISABLED';
+        testFlags.set('fast-answers', 'on');
+        defs.flags['google-sensors'].variants.some = 'some';
+        testFlags.set('google-sensors', 'some');
+        page = await asAdmin.get('/admin/settings').set('Accept', 'text/html');
+        const fast = row(page.text, 'fast-answers');
+        assert.match(fast, />off<\/span> <span class="sec">switched off in the file<\/span>/);
+        assert.doesNotMatch(fast, /early-access accounts? gets?/);
+        const sensors = row(page.text, 'google-sensors');
+        assert.match(sensors, />off<\/span> <span class="sec">not readable or not accepted, off used<\/span>/);
+        assert.doesNotMatch(sensors, /early-access accounts? gets?/);
+      } finally {
+        testFlags.reset();
+        Object.assign(defs.flags, JSON.parse(saved));
       }
     });
   });
@@ -251,12 +280,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const tester = await fixtures.createUser();
     const other = await fixtures.createUser();
     const { createBridges } = require(path.join(SRC, 'services', 'bridges'));
-    // Both have a bridge record (the other's from a time the flag was on)
-    await onVariant('notice-recording', 'on', async () => {
+    // Both have a bridge record, written after the notice date (the
+    // other's from a time the flag was on for everyone)
+    testFlags.setClock(after);
+    try {
+      assert.equal(features.recording.gate(other), true, 'on for everyone after the date');
       const b = createBridges({ windowMs: 0, perSecond: 1000, incident: () => false });
       for (const u of [tester, other]) b.handle('availability/' + u.username + '/' + INSTALL, availability(), {});
       await b.settledAsync();
-    });
+    } finally {
+      testFlags.reset();
+    }
+    for (const u of [tester, other]) assert.ok(await db.collection('bridges').findOne({ username: u.username, bridgeId: INSTALL }), 'seeded');
+    // Back before the date: recording is on for early access only
+    assert.equal(features.recording.gate(other), false);
     await withEarly(tester.username, async () => {
       const asTester = await fixtures.login(app, tester);
       const asOther = await fixtures.login(app, other);
@@ -267,8 +304,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
   });
 
-  await t.test('the unused-account job: early-access accounts are only counted in the log, and warned in full after the date', async () => {
+  await t.test('the unused-account job, as the task runs it: early-access accounts only counted in the log; warned in full after the date, as everyone', async () => {
     const job = require(path.join(SRC, 'services', 'inactive-accounts'));
+    const logger = require(path.join(SRC, 'loaders', 'logger'));
     const at = (s) => new Date(s);
     const unused = async () => {
       const account = await fixtures.createUser({ username: 'Old' + Math.random().toString(36).slice(2, 8) });
@@ -276,36 +314,52 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       return account;
     };
     const tester = await unused();
-    const scope = { _id: { $in: [tester._id] } };
+    const other = await unused();
+    const scope = { _id: { $in: [tester._id, other._id] } };
     const sent = [];
     const mailer = { send: (to, from, subject, text, html, callback) => (sent.push(to), callback(true)) };
-    const run = (now, work) => job.runAsync({ scope, apply: true, now: at(now), mailer, newDeletions: work });
+    // As the task: the new work read once, then a real run (run hour 03:00 UTC)
+    const settings = Object.assign({}, job.SETTINGS, { runHourUtc: 3 });
+    const real = async (now) => job.runAsync({ scope, apply: true, now: at(now), mailer, settings, newDeletions: await job.newWorkAsync() });
+    const lines = [];
+    const log = logger.log;
+    logger.log = function (level, message, meta) {
+      if (/Early access/.test(String(message))) lines.push(meta);
+      return log.apply(this, arguments);
+    };
     const tasks = require(path.join(SRC, 'services', 'tasks', 'inactive-accounts'));
-    await withEarly(tester.username, async () => {
-      assert.equal(job.NOTICE_LIVE, false);
-      assert.ok(tasks.facts({}).includes(tasks.EARLY_ONLY), 'the task page says so');
-      const work = await job.newWorkAsync();
-      assert.equal(work.on, false);
-      for (const now of ['2028-12-10T03:00Z', '2029-01-05T03:00Z', '2029-03-01T03:00Z']) {
-        const c = await run(now, work);
-        assert.deepEqual([c.warnings, c.reminders, c.deletions], [0, 0, 0], now);
-      }
-      assert.deepEqual(await job.logEarlyAsync(work.earlyScope, at('2028-12-10T03:00Z')), { warn: 1, remind: 0, delete: 0 }, 'counted in the log');
-      assert.deepEqual(sent, []);
-      assert.equal((await Account.findById(tester._id).lean()).inactivity, undefined, 'no warning recorded');
-      // After the date: the first warning, with the full notice
-      testFlags.setClock(after);
-      try {
-        const live = await job.newWorkAsync();
-        assert.equal(live.on, true);
-        assert.equal((await run('2029-03-01T03:00Z', live)).warnings, 1);
-        assert.deepEqual(sent, [tester.email]);
-        assert.equal((await run('2029-03-02T03:00Z', live)).deletions, 0, 'not deleted: the notice runs from the warning');
-        assert.ok(await Account.exists({ _id: tester._id }));
-      } finally {
-        testFlags.reset();
-      }
-    });
+    try {
+      await withEarly(tester.username, async () => {
+        assert.equal(job.NOTICE_LIVE, false);
+        assert.ok(tasks.facts({}).includes(tasks.EARLY_ONLY), 'the task page says so');
+        for (const now of ['2028-12-10T03:00Z', '2029-01-05T03:00Z', '2029-03-01T03:00Z']) {
+          const c = await real(now);
+          assert.deepEqual([c.warnings, c.reminders, c.deletions], [0, 0, 0], now);
+        }
+        assert.deepEqual(lines[0], { warn: 1, remind: 0, delete: 0 }, 'the real run logs the count');
+        assert.equal(lines.length, 3);
+        assert.deepEqual(sent, [], 'no email');
+        for (const u of [tester, other]) {
+          const stored = await Account.findById(u._id).lean();
+          assert.ok(stored, 'not deleted');
+          assert.equal(stored.inactivity, undefined, 'no warning recorded');
+        }
+        // After the date: each due account gets its first warning with the
+        // full notice, the early-access one as any other
+        testFlags.setClock(after);
+        try {
+          assert.equal(job.NOTICE_LIVE, true);
+          assert.equal((await real('2029-03-01T03:00Z')).warnings, 2);
+          assert.deepEqual(sent.sort(), [tester.email, other.email].sort());
+          assert.equal((await real('2029-03-02T03:00Z')).deletions, 0, 'not deleted: the notice runs from the warning');
+          for (const u of [tester, other]) assert.ok(await Account.exists({ _id: u._id }));
+        } finally {
+          testFlags.reset();
+        }
+      });
+    } finally {
+      logger.log = log;
+    }
   });
 
   await t.test('the duplicate-bridge email: early-access accounts only, before the date', async () => {

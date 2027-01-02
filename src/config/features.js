@@ -87,8 +87,15 @@ function testAccounts() {
 
 // The names matched to account ids, for the value they were matched from
 let resolved = { raw: null, ids: new Map() };
-/** The matched names (name -> id) while the setting is unchanged, else none. */
-const matched = () => (resolved.raw === rawNames() ? resolved.ids : new Map());
+/**
+ * The matched names (name -> id) while the setting is unchanged. A change
+ * seen once drops the matches, so going back to the earlier value grants
+ * nobody until matched again.
+ */
+function matched() {
+  if (resolved.raw !== rawNames()) resolved = { raw: null, ids: new Map() };
+  return resolved.ids;
+}
 
 /**
  * Matches each early-access name to an account id (case-insensitive, as
@@ -151,6 +158,7 @@ function decide(key, who, f = flags()) {
     return { value: off, why: 'error' };
   }
   // DISABLED in the file wins over an override too
+  if (who === MEMBER && !spec.account) who = undefined;
   let state;
   try {
     const def = f.definitions().flags[key];
@@ -265,8 +273,23 @@ const fullestOf = (key) => {
   return spec && spec.account && spec.early !== false ? spec.fullest : undefined;
 };
 
-/** Every flag with its state now, for Admin, Settings. */
-const describeFlags = () => flags().describe();
+/**
+ * Every flag with its state now, for Admin, Settings: the evaluator's row,
+ * with decision (what everyone gets, from decide) and early (what the
+ * early-access accounts get and why, from decide; null while none is
+ * matched) and earlyCount.
+ */
+function describeFlags(f = flags()) {
+  const count = matched().size;
+  return f.describe().map((row) => {
+    const known = Object.hasOwn(REGISTRY, row.key);
+    return Object.assign({}, row, {
+      decision: known ? decide(row.key, undefined, f) : { value: row.value, why: 'flag' },
+      early: known && count ? decide(row.key, MEMBER, f) : null,
+      earlyCount: count,
+    });
+  });
+}
 
 /**
  * A service's question: with an account, whether it applies to that

@@ -140,7 +140,10 @@ feature for everyone.
    do not matter. Never put the names in the repository. At start the app
    matches each name to an account and logs how many are named and how
    many were found; a name with no account gets nothing. Admin, Settings
-   shows the count beside each flag, never the names.
+   shows the count beside each flag, never the names. List only existing
+   accounts whose owners have agreed. A name with no account is logged as
+   a warning (a count): remove it, because an account signed up later
+   with that name would join at the next restart.
 2. Check the features on those accounts.
 3. To end early access for an account, remove its name and restart:
    recording for it stops at once (counts held in memory are checked

@@ -109,6 +109,12 @@ const createServer = async () => {
       const early = await require('./config/features').resolveEarlyAccessAsync();
       if (early.named)
         logger.log('info', '[Features] Early-access accounts', early);
+      // A name with no account: an account signed up later with it would
+      // join at the next restart, so the operator removes it
+      if (early.found < early.named)
+        logger.log('warn', '[Features] Early-access names with no account: remove them from FEATURE_TEST_ACCOUNTS', {
+          unmatched: early.named - early.found,
+        });
     } catch (e) {
       logger.log('warn', '[Features] Early-access accounts could not be matched: none get early access', {
         error: e && e.name,

@@ -34,33 +34,34 @@ const REASONS = {
 };
 
 /** The flags as the page shows them, with each decision the code makes. */
+// Why decide() (config/features.js) gave its value
+const WHY = {
+  preview: 'off in the preview',
+  disabled: 'switched off in the file',
+  error: 'not readable or not accepted, off used',
+  override: 'set by FLAG_OVERRIDES',
+  date: 'off until the privacy notice date',
+};
+const valueText = (v) => (typeof v === 'boolean' ? (v ? 'On' : 'Off') : String(v));
+
+/** The flags as the page shows them: each value and reason from decide(). */
 function flagRows() {
   const features = require('../config/features');
-  const preview = require('../services/preview').enabled();
-  const decided = features.NOTICE_DECISIONS;
-  return features
-    .describeFlags()
-    .map((f) => {
-      let value = typeof f.value === 'boolean' ? (f.value ? 'On' : 'Off') : String(f.value);
-      let reason = REASONS[f.reason] || f.reason;
-      if (decided[f.key]) {
-        const on = decided[f.key]();
-        if (on !== (f.value === true)) {
-          value = on ? 'On' : 'Off';
-          reason = preview ? 'off in the preview' : 'off until the privacy notice date';
-        }
-      }
-      // Early-access accounts: how many are matched, never who. A
-      // switch-off applies to them too
-      const fullest = features.fullestOf(f.key);
-      const named = features.earlyAccessIds().length;
-      const killed = f.reason === 'DISABLED' || f.reason === 'OVERRIDE' || (preview && features.NOTICE_FLAGS.includes(f.key));
-      if (named && !killed && fullest !== undefined)
-        reason += '; ' + named + ' early-access ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest) + ' now';
-      else if (named && !killed && decided[f.key] && !decided[f.key]())
-        reason += '; early-access accounts are only counted in the log';
-      return Object.assign({}, f, { shown: value, reasonText: reason });
-    });
+  return features.describeFlags().map((f) => {
+    const d = f.decision;
+    // The flag's own reason when decide() agrees with it (a date rule
+    // still off), otherwise why decide() differs
+    const own = d.why === 'flag' || (d.why === 'date' && d.value === f.value);
+    let reason = own ? REASONS[f.reason] || f.reason : WHY[d.why] || d.why;
+    // Early-access accounts: how many are matched, never who
+    const n = f.earlyCount;
+    const accounts = n + ' early-access ' + (n === 1 ? 'account gets ' : 'accounts get ');
+    if (f.early && f.early.why === 'early')
+      reason += '; ' + accounts + (f.early.value === true ? 'on' : String(f.early.value)) + ' now';
+    else if (f.early && f.early.why === 'date')
+      reason += '; early-access accounts are only counted in the log';
+    return Object.assign({}, f, { shown: valueText(d.value), reasonText: reason });
+  });
 }
 
 // What every Admin page runs first
